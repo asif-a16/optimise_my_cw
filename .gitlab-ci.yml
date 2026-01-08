@@ -38,21 +38,26 @@ build-job:       # This job runs in the build stage, which runs first.
 #
 # Is this something we can do?
 
-# build-docker:
-#   stage: build
-#   image: docker:24.0.5-cli
-#   services:
-#     - docker:24.0.5-dind
-#   # rules:
-#   #   - if: "$CI_COMMIT_BRANCH == 'master'"
-#   variables:
-#       IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
-#   before_script:
-#     - echo ""
-#   script:
-#     - 'echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin'
-#     - docker build -t $IMAGE_TAG .
-#     - docker push $IMAGE_TAG
+build-docker:
+  stage: build
+  image:
+    name: moby/buildkit:rootless
+    entrypoint: [""]
+  # rules:
+  #   - if: "$CI_COMMIT_BRANCH == 'master'"
+  variables:
+    IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+    BUILDKITD_FLAGS: --oci-worker-no-process-sandbox
+  before_script:
+    - mkdir -p ~/.docker
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > ~/.docker/config.json
+  script:
+    - |
+      buildctl-daemonless.sh build \
+        --frontend dockerfile.v0 \
+        --local context=. \
+        --local dockerfile=. \
+        --output type=image,name=$IMAGE_TAG,push=true
 
 unit-test-job:   # This job runs in the test stage.
   stage: test    # It only starts when the job in the build stage completes successfully.
