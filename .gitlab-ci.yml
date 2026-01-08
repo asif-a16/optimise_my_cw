@@ -25,9 +25,6 @@ variables:
   # variables:
   DOCKER_TLS_CERTDIR: "/certs"
 
-  # Use TLS https://docs.gitlab.com/ee/ci/docker/using_docker_build.html#tls-enabled
-  DOCKER_HOST: tcp://docker:2376
-
 build-job:       # This job runs in the build stage, which runs first.
   stage: build
   script:
