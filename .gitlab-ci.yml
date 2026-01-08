@@ -3,6 +3,11 @@ stages:          # List of stages for jobs, and their order of execution
   - test
   - deploy
 
+.install-prerequisites: &install_prerequisites
+  before_script:
+    - apt update
+    - apt install python
+
 build-job:       # This job runs in the build stage, which runs first.
   stage: build
   script:
