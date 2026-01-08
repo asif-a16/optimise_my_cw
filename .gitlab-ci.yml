@@ -16,9 +16,9 @@ build-job:       # This job runs in the build stage, which runs first.
 
 build-docker:
   stage: build
-  image: docker:latest
+  image: docker:24.0.5-cli
   services:
-    - docker:dind
+    - docker:24.0.5-dind
   # rules:
   #   - if: "$CI_COMMIT_BRANCH == 'master'"
   variables:
