@@ -18,15 +18,10 @@ unit-test-job:   # This job runs in the test stage.
     - python -m pip install -U pytest
     - pytest
 
-# lint-test-job:  
-#   stage: test   
-#   script:
-#     - echo "Linting code... This will take about 10 seconds."
-#     - sleep 10
-#     - echo "No lint issues found."
-
-deploy-job:      # This job runs in the deploy stage.
-  stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
-  environment: production
+lint-test-job:  
+  stage: test   
   script:
-    - echo "Ill figure this out later"
+    - python -m pip install ruff
+    - ruff check ./src
+
+## TODO: Deploy and Staging and all that stuff
