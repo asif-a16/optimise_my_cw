@@ -19,8 +19,8 @@ build-docker:
   image: docker:git
   services:
     - docker:dind
-  rules:
-    - if: "$CI_COMMIT_BRANCH == 'master'"
+  # rules:
+  #   - if: "$CI_COMMIT_BRANCH == 'master'"
   variables:
       IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
   script:
