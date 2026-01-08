@@ -8,27 +8,51 @@ default:
     - python -m venv .venv
     - source .venv/bin/activate
 
+variables:
+  # When you use the dind service, you must instruct Docker to talk with
+  # the daemon started inside of the service. The daemon is available
+  # with a network connection instead of the default
+  # /var/run/docker.sock socket. Docker 19.03 does this automatically
+  # by setting the DOCKER_HOST in
+  # https://github.com/docker-library/docker/blob/d45051476babc297257df490d22cbd806f1b11e4/19.03/docker-entrypoint.sh#L23-L29
+  #
+  # The 'docker' hostname is the alias of the service container as described at
+  # https://docs.gitlab.com/ee/ci/services/#accessing-the-services.
+  #
+  # Specify to Docker where to create the certificates. Docker
+  # creates them automatically on boot, and creates
+  # `/certs/client` to share between the service and job
+  # container, thanks to volume mount from config.toml
+  DOCKER_TLS_CERTDIR: "/certs"
+
 build-job:       # This job runs in the build stage, which runs first.
   stage: build
   script:
     - python -m pip install -r requirements.txt
     - python -m compileall ./src
 
-build-docker:
-  stage: build
-  image: docker:24.0.5-cli
-  services:
-    - docker:24.0.5-dind
-  # rules:
-  #   - if: "$CI_COMMIT_BRANCH == 'master'"
-  variables:
-      IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
-  before_script:
-    - echo ""
-  script:
-    - 'echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin'
-    - docker build -t $IMAGE_TAG .
-    - docker push $IMAGE_TAG
+# Theoretically this could be used to automatically build
+# docker images. However, it doesnt work unless its
+# being run on a dedicated runner and not the automatic
+# gitlab ones
+#
+# Is this something we can do?
+
+# build-docker:
+#   stage: build
+#   image: docker:24.0.5-cli
+#   services:
+#     - docker:24.0.5-dind
+#   # rules:
+#   #   - if: "$CI_COMMIT_BRANCH == 'master'"
+#   variables:
+#       IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+#   before_script:
+#     - echo ""
+#   script:
+#     - 'echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin'
+#     - docker build -t $IMAGE_TAG .
+#     - docker push $IMAGE_TAG
 
 unit-test-job:   # This job runs in the test stage.
   stage: test    # It only starts when the job in the build stage completes successfully.
