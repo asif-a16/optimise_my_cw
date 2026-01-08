@@ -5,7 +5,8 @@ stages:          # List of stages for jobs, and their order of execution
   - test
   - deploy
 
-before-script:
+default:
+  before_script:
   - python -m venv .venv
   - source .venv/Scripts/activate
 
