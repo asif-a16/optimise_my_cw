@@ -25,7 +25,7 @@ build-docker:
       IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
   script:
     - 'echo "$CI_REGISTRY_PASSWORD | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin'
-    - docker build -t $IMAGE_TAG
+    - docker build -t $IMAGE_TAG .
     - docker push $IMAGE_TAG
 
 unit-test-job:   # This job runs in the test stage.
