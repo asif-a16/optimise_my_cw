@@ -34,30 +34,23 @@ build-job:       # This job runs in the build stage, which runs first.
 # Theoretically this could be used to automatically build
 # docker images. However, it doesnt work unless its
 # being run on a dedicated runner and not the automatic
-# gitlab ones
 #
-# Is this something we can do?
 
 build-docker:
   stage: build
-  image:
-    name: moby/buildkit:rootless
-    entrypoint: [""]
+  image: docker:29.1.3-cli
+  services:
+    - docker:29.1.3-dind-rootless
   # rules:
   #   - if: "$CI_COMMIT_BRANCH == 'master'"
   variables:
-    IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
-    BUILDKITD_FLAGS: --oci-worker-no-process-sandbox
+      IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
   before_script:
-    - mkdir -p ~/.docker
-    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > ~/.docker/config.json
+    - echo ""
   script:
-    - |
-      buildctl-daemonless.sh build \
-        --frontend dockerfile.v0 \
-        --local context=. \
-        --local dockerfile=. \
-        --output type=image,name=$IMAGE_TAG,push=true
+    - 'echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin'
+    - docker build -t $IMAGE_TAG .
+    - docker push $IMAGE_TAG
 
 unit-test-job:   # This job runs in the test stage.
   stage: test    # It only starts when the job in the build stage completes successfully.
