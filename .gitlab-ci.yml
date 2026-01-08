@@ -33,10 +33,10 @@ build-job:       # This job runs in the build stage, which runs first.
 
 build-docker:
   stage: build
-  # rules:
-  #   - if: "$CI_COMMIT_BRANCH == 'master'"
+  rules:
+    - if: "$CI_COMMIT_BRANCH == 'master'"
   variables:
-      IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+      IMAGE_TAG: $CI_REGISTRY_IMAGE:latest
   before_script:
     - echo ""
   script:
