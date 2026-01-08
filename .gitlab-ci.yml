@@ -7,7 +7,7 @@ stages:          # List of stages for jobs, and their order of execution
 
 before-script:
   - python -m venv .venv
-  - source .venv/Scripts/activate
+  - source .venv/bin/activate
 
 build-job:       # This job runs in the build stage, which runs first.
   stage: build
