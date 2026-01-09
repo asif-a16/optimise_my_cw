@@ -46,7 +46,7 @@ build-docker:
     - docker info
   script:
     - 'echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin'
-    - docker build -t $IMAGE_TAG .
+    - docker build --provenance=false -t $IMAGE_TAG .
     - docker push $IMAGE_TAG
 
 unit-test-job:   # This job runs in the test stage.
