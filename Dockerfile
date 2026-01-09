@@ -8,4 +8,4 @@ COPY src ./src
 RUN useradd app
 USER app
 
-CMD ["python", "./src/main.py"]
+CMD ["fastapi", "run", "./src/main.py"]
