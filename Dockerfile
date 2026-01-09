@@ -11,4 +11,4 @@ EXPOSE 80
 RUN useradd app
 USER app
 
-CMD ["fastapi", "run", "./src/main.py", "--port", "80"]
+CMD ["fastapi", "run", "./src/main.py", "--port", "80", "--proxy-headers"]
