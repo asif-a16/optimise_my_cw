@@ -11,4 +11,4 @@ EXPOSE 8000
 RUN useradd app
 USER app
 
-CMD ["python", "-m", "fastapi", "run", "./src/main.py"]
+CMD ["fastapi", "run", "./src/main.py"]
