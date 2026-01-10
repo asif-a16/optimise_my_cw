@@ -2,6 +2,7 @@ stages:          # List of stages for jobs, and their order of execution
   - build
   - test
   - publish
+  - deploy
 
 default:
   image: python:3.13
@@ -51,8 +52,8 @@ build-docker:
   services:
     - name: docker:29.1.3-dind
       alias: docker
-  rules:
-    - if: "$CI_COMMIT_BRANCH == 'master'"
+  # rules:
+  #   - if: "$CI_COMMIT_BRANCH == 'master'"
   variables:
       IMAGE_TAG: $CI_REGISTRY_IMAGE:latest
   before_script:
@@ -63,3 +64,16 @@ build-docker:
     - docker push $IMAGE_TAG
 
 # There might need to be some deployment here, but that'll mainly just involve pushing the
+
+deploy:
+  stage: deploy
+  before_script:
+    - 'command -v ssh-agent >/dev/null || ( apk add --update openssh )'
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan $VM_IPADDRESS >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+    - ssh $SSH_USER@$VM_IPADDRESS "cd /home/segp/optimise-cw-docker && echo '$CI_REGISTRY_PASSWORD' | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin && docker compose pull && docker compose up -d"
