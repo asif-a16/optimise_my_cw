@@ -1,23 +1,78 @@
-# For Developers
-
-To run the api locally, use
-
-```fastapi dev ./src/main.py ```
-
-
-Or, alternatively, build the docker image using
-
-```docker build -t optimise-cw . ```
-
-and run with
-
-```docker run -d --name optimise-cw -p 80:80 optimise-cw```
-
 # For Users
+The api is deployed to "http://cloud-vm-42-246".
+This can only be accessed from **within the DoC network**.
 
-The api (should) be deployed to "http://cloud-vm-42-246:80/", but this can only be accessed from within the DoC network.
-Alternatively, build and deploy the docker image yourself, using:
+Alternatively, build and deploy the docker image yourself:
+> First ensure you are authenticated using
+> ```bash
+> docker login gitlab.doc.ic.ac.uk:4567
+> ```
+> Then run
+> ```bash
+> docker run -d --name optimise-cw -p 80:80 gitlab.doc.ic.ac.uk:4567/ac3822/optimise_my_cw:latest
+> ```
 
-```docker run -d --name optimise-cw -p 80:80 gitlab.doc.ic.ac.uk:4567/ac3822/optimise_my_cw:latest```
+# For Developers
+## Running the API
+To run the api locally, use
+```bash
+fastapi dev ./src/main.py
+```
+Or, alternatively, build the docker image using
+```bash
+docker build -t optimise-cw .
+```
+and run with
+```bash
+docker run -d --name optimise-cw -p 80:80 optimise-cw
+```
+## Code Style
+### Python
+Please adhere to the Python [PEP8 Style Guide]
+(https://peps.python.org/pep-0008/).
+In particular:
+- Use type annotations for *all* functions
+- Write
+  [docstrings](https://google.github.io/styleguide/pyguide.html#381-docstrings)
+  for *all* modules and *most* functions, using
+  [Google-Style docstrings](https://google.github.io/styleguide/pyguide.html#383-functions-and-methods)
+  for functions and methods.
+  <details>
+  <summary>Example of Google-Style docstring</summary>
 
-(ensure that you are properly authenticated using ```docker login gitlab.doc.ic.ac.uk:4567```)
+  ```python
+    def fetch_smalltable_rows(
+    table_handle: smalltable.Table,
+    keys: Sequence[bytes | str],
+    require_all_keys: bool = False,
+    ) -> Mapping[bytes, tuple[str, ...]]:
+        """Fetches rows from a Smalltable.
+    
+        Retrieves rows pertaining to the given keys from the Table instance
+        represented by table_handle.  String keys will be UTF-8 encoded.
+    
+        Args:
+            table_handle: An open smalltable.Table instance.
+            keys: A sequence of strings representing the key of each table
+            row to fetch.  String keys will be UTF-8 encoded.
+            require_all_keys: If True only rows with values set for all keys will be
+            returned.
+    
+        Returns:
+            A dict mapping keys to the corresponding table row data
+            fetched. Each row is represented as a tuple of strings. For
+            example:
+    
+            {b'Serak': ('Rigel VII', 'Preparer'),
+            b'Zim': ('Irk', 'Invader'),
+            b'Lrrr': ('Omicron Persei 8', 'Emperor')}
+    
+            Returned keys are always bytes.  If a key from the keys argument is
+            missing from the dictionary, then that row was not found in the
+            table (and require_all_keys must have been False).
+    
+        Raises:
+            IOError: An error occurred accessing the smalltable.
+        """
+  ```
+  </details>
