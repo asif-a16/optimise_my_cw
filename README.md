@@ -28,8 +28,7 @@ docker run -d --name optimise-cw -p 80:80 optimise-cw
 ```
 ## Code Style
 ### Python
-Please adhere to the Python [PEP8 Style Guide]
-(https://peps.python.org/pep-0008/).
+Please adhere to the Python [PEP8 Style Guide](https://peps.python.org/pep-0008/).
 In particular:
 - Use type annotations for *all* functions
 - Write
