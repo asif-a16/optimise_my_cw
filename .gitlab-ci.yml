@@ -2,6 +2,7 @@ stages:          # List of stages for jobs, and their order of execution
   - build
   - test
   - publish
+  - deploy
 
 default:
   image: python:3.13
@@ -34,7 +35,7 @@ build-job:       # This job runs in the build stage, which runs first.
     - python -m compileall ./src
 
 unit-test-job:   # This job runs in the test stage.
-  stage: test    # It only starts when the job in the build stage completes successfully.
+  stage: test
   script:
     - python -m pip install -U pytest
     - pytest
@@ -52,7 +53,7 @@ build-docker:
     - name: docker:29.1.3-dind
       alias: docker
   rules:
-    - if: "$CI_COMMIT_BRANCH == 'master'"
+    - if: "$CI_COMMIT_BRANCH == 'master'" # Only run the publishing on commit to master
   variables:
       IMAGE_TAG: $CI_REGISTRY_IMAGE:latest
   before_script:
@@ -63,3 +64,19 @@ build-docker:
     - docker push $IMAGE_TAG
 
 # There might need to be some deployment here, but that'll mainly just involve pushing the
+
+deploy:
+  stage: deploy
+  image: docker:29.1.3-cli
+  services:
+    - name: docker:29.1.3-dind
+      alias: docker
+  rules:
+    - if: "$CI_COMMIT_BRANCH == 'master'"
+  before_script:
+     - docker info
+  script:
+     - cd /deployment # This is where the compose file is mounted to. See Docker Socket Binding for more.
+     - 'echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin'
+     - docker compose pull
+     - docker compose up -d
