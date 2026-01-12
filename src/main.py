@@ -6,6 +6,10 @@ app = FastAPI()
 async def testing():
     return { "Hello": "World" }
 
+@app.get("/test2")
+async def testing2():
+    return { "Matthew": "Decesare" }
+
 def main():
     print("Hello, world!")
 
