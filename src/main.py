@@ -4,6 +4,11 @@ from typing import List, Optional
 
 app = FastAPI()
 
+class ScheduleRequest(BaseModel):
+    coursework_name: str
+    estimated_hours: int
+    deadline: str
+
 @app.get("/test")
 def testing():
     return { "Hello": "World" }
