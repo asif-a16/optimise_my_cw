@@ -1,0 +1,47 @@
+from pydantic import BaseModel, Field, model_validator
+from datetime import datetime
+
+
+class Coursework(BaseModel):
+    ## BaseModel helps type enforcement and basic validation
+    name: str = Field(..., description="The name of the coursework")
+    module: str = Field(..., description="The module associated with the coursework")
+    start: datetime
+    end: datetime
+    expected_time : float = Field(..., gt= 0,description="Expected time to complete the coursework in hours")
+    
+    ## hard constraint validation
+    @model_validator(mode="after")
+    ## mode == "after" means the validation runs after BaseModel validations and parsing
+    def validate_coursework_logic(self):
+        # 1. check date logic
+        if self.end <= self.start:
+            raise ValueError("End date must be after start date")
+        
+        # 2. check feasibility
+        available_window = (self.end - self.start).total_seconds() / 3600
+        if self.expected_time > available_window:
+            raise ValueError(
+                f"Coursework '{self.name}' impossible: "
+                f"Needs {self.expected_time}h, but window is only {available_window:.2f}h."
+            )
+            
+        return self
+    
+## user preference / constraints
+class Config(BaseModel):
+    daily_work_hours: float = Field(..., gt=0, le=24, description="Maximum number of work hours per day")
+    ## days that want to take a break or don't want to work on coursework
+    blocked_days: list[str] = Field(default_factory=list, description="List of days when no work can be scheduled")
+    
+    @model_validator(mode="after")
+    def validate_config(self):
+        if len(self.blocked_days) >= 7:
+            raise ValueError("All days are blocked. At least one working day is required.")
+        return self
+    
+    
+class ScheduleRequest(BaseModel):
+    courseworks: list[Coursework] = Field(..., description="List of coursework items to be scheduled")  
+    config: Config
+    
