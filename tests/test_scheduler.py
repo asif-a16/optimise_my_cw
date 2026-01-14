@@ -1,9 +1,10 @@
 import datetime
 import sys
+sys.path.insert(0, '../src')
 from pathlib import Path
 
 from src.coursework import Coursework
-from src.datetime_helpers import dt, daily_interval, weekly_interval
+from src.datetime_helpers import *
 from src.schedule import edf_schedule
 
 # Tests edf_schedule and daily_interval
