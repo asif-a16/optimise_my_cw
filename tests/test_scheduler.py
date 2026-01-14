@@ -222,4 +222,4 @@ def edf_scheduler_test_2():
     assert cw8.work_intervals == expected_cw8_intervals, f"CW8 schedule incorrect: {cw8.work_intervals}"
     assert cw9.work_intervals == expected_cw9_intervals, f"CW9 schedule incorrect: {cw9.work_intervals}"
     assert cw10.work_intervals == expected_cw10_intervals, f"CW10 schedule incorrect: {cw10.work_intervals}"
-    print("EDF test 2 passed")g
+    print("EDF test 2 passed")
