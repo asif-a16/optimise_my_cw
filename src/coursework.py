@@ -1,5 +1,5 @@
 import datetime
-
+from typing import List
 
 class Coursework:
     course_name: str
@@ -8,6 +8,7 @@ class Coursework:
     release_date: datetime.datetime
     due_date: datetime.datetime
     duration: int
+    work_intervals: List[(datetime.datetime,datetime.datetime)]
 
     def  __init__(self, course_name, course_id, coursework_name, release_date, due_date, duration):
         self.course_name = course_name
@@ -16,3 +17,4 @@ class Coursework:
         self.release_date = release_date
         self.due_date = due_date
         self.duration = duration
+        self.work_intervals = []
