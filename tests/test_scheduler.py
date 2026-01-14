@@ -1,7 +1,4 @@
 import datetime
-import sys
-sys.path.insert(0, '../src')
-from pathlib import Path
 
 from src.coursework import Coursework
 from src.datetime_helpers import *
