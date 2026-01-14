@@ -8,7 +8,7 @@ class Coursework:
     release_date: datetime.datetime
     due_date: datetime.datetime
     duration: int
-    work_intervals: List[(datetime.datetime,datetime.datetime)]
+    work_intervals: List[tuple[datetime.datetime,datetime.datetime]]
 
     def  __init__(self, course_name, course_id, coursework_name, release_date, due_date, duration):
         self.course_name = course_name
