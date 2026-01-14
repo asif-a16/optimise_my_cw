@@ -1,8 +1,8 @@
 import datetime
 
-from src.coursework import Coursework
-from src.datetime_helpers import *
-from src.schedule import edf_schedule
+from coursework import Coursework
+from datetime_helpers import *
+from schedule import edf_schedule
 
 # Tests edf_schedule and daily_interval
 def edf_scheduler_test_1():
