@@ -1,8 +1,17 @@
 # Architecture Overview
 
 ## High-Level Architecture
-
-![High-level system architecture](architecture.png)
+```mermaid
+graph TD
+  n1["External Systems (Scientia, Blackboard, Other Dept. Systems)"];
+  n2[Integration Adapter];
+  n3["FastAPI Service (API Layer)"];
+  n4["Pydantic Models (Validation)"];
+  n5[Scheduler Core];
+  n6[Scheduling Strategy];
+  n7[Schedule Result];
+  n1 --> n2 --> n3 --> n4 --> n5 --> n6 --> n7;
+```
 
 ## Separation of Concerns
 
