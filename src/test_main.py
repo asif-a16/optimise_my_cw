@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 from datetime import datetime, timedelta
-from src.main import app  # Import your FastAPI app
+from main import app  # Import your FastAPI app
 
 # Initialize the test client
 client = TestClient(app)
