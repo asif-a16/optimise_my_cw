@@ -6,6 +6,7 @@ from src.schedule import edf_schedule
 
 # Tests edf_schedule and daily_interval
 def edf_scheduler_test_1():
+    # Defines coursework examples
     cw1 = Coursework(
         course_name = "How to Become a Yogurt Male",
         course_id = 1,
@@ -24,12 +25,15 @@ def edf_scheduler_test_1():
         duration = 12
     )
 
+    # Defines daily working intervals
     working_intervals = daily_interval(2026, 1, 19,
                                        2026, 1, 21,
                                        [(8,13), (14, 18)])
 
+    # Runs the scheduler
     edf_schedule([cw1, cw2], working_intervals)
 
+    # These are the expected results of the intended algorithm
     expected_cw1_intervals = [
         (dt(2026, 1, 19, 11), dt(2026, 1, 19, 13)),
         (dt(2026, 1, 19, 14), dt(2026, 1, 19, 18)),
@@ -44,12 +48,14 @@ def edf_scheduler_test_1():
         (dt(2026, 1, 21, 8), dt(2026, 1, 21, 12)),
     ]
 
+    # Ensures results are as expected
     assert cw1.work_intervals == expected_cw1_intervals, f"CW1 schedule incorrect: {cw1.work_intervals}"
     assert cw2.work_intervals == expected_cw2_intervals, f"CW2 schedule incorrect: {cw2.work_intervals}"
     print("EDF test 1 passed")
 
 # Tests edf_schedule and weekly_interval
 def edf_scheduler_test_2():
+    # Defines coursework examples
     cw1 = Coursework(
         course_name = "Deep Learning",
         course_id = 60034,
@@ -131,11 +137,15 @@ def edf_scheduler_test_2():
         duration = 20
     )
 
+    # Defines weekly working intervals
     working_intervals = weekly_interval(2026, 1, 5, 2026, 3, 13,
                                         [(0, 11, 14), (0, 17, 18), (1, 12, 20), (2, 13, 18),
                                          (3, 14, 16), (4, 16, 20), (5, 12, 20), (6, 14, 19)])
+
+    # Runs the scheduler
     edf_schedule([cw1, cw2, cw3, cw4, cw5, cw6, cw7, cw8, cw9, cw10], working_intervals)
 
+    # These are the expected results of the intended algorithm
     expected_cw1_intervals = [
         (dt(2026, 1, 5, 11), dt(2026, 1, 5, 14)),
         (dt(2026, 1, 5, 17), dt(2026, 1, 5, 18)),
@@ -212,6 +222,7 @@ def edf_scheduler_test_2():
         (dt(2026, 2, 16, 11), dt(2026, 2, 16, 14))
     ]
 
+    # Ensures results are as intended
     assert cw1.work_intervals == expected_cw1_intervals, f"CW1 schedule incorrect: {cw1.work_intervals}"
     assert cw2.work_intervals == expected_cw2_intervals, f"CW2 schedule incorrect: {cw2.work_intervals}"
     assert cw3.work_intervals == expected_cw3_intervals, f"CW3 schedule incorrect: {cw3.work_intervals}"
