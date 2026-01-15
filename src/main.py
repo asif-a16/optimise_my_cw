@@ -1,6 +1,6 @@
 import datetime as dt
 
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, HTTPException, Response
 from pydantic import BaseModel
 
 from chart import ChartFormat, ScheduleItem, plot_schedule
@@ -14,15 +14,12 @@ class ScheduleRequest(BaseModel):
     deadline: str
 
 @app.get(
-    "/chart",
-
-    # set the media type
-    responses = {200: {"content": {"image/png": {}}}},
+    "/chart/{img_format}",
 
     # stop FastAPI from trying to convert the response to JSON
     response_class=Response,
 )
-def get_chart() -> Response:
+def get_chart(img_format: ChartFormat) -> Response:
     """Generates a png schedule."""
     test_data = [
     (
@@ -38,7 +35,8 @@ def get_chart() -> Response:
             ScheduleItem(module="Network and Web Security", duration=90),
         ],
     ),
-]
-    img_bytes: bytes = plot_schedule(test_data, ChartFormat.PNG)
+    ]
 
-    return Response(content=img_bytes, media_type="image/png")
+    return Response(content = plot_schedule(test_data, img_format), media_type=img_format.media_type())
+
+    raise HTTPException(status_code=400, detail=f"Unsupported image format: {img_format}")

@@ -1,6 +1,6 @@
 import datetime as dt
 from dataclasses import dataclass
-from enum import Enum, auto
+from enum import Enum
 
 import plotly.express as px
 
@@ -21,8 +21,21 @@ Schedule = list[tuple[dt.date, list[ScheduleItem]]]
 class ChartFormat(Enum):
     """The format in which a chart is generated."""
 
-    SVG = auto()
-    PNG = auto()
+    SVG = "svg"
+    PNG = "png"
+    WEBP = "webp"
+
+    def media_type(self) -> str:
+        """Returns the media type for this format."""
+        match self:
+            case ChartFormat.SVG:
+                return "image/svg+xml"
+            case ChartFormat.SVG:
+                return "image/svg+xml"
+            case ChartFormat.PNG:
+                return "image/png"
+            case ChartFormat.WEBP:
+                return "image/webp"
 
 
 def plot_schedule(schedule: Schedule, img_format: ChartFormat) -> bytes:
@@ -45,10 +58,4 @@ def plot_schedule(schedule: Schedule, img_format: ChartFormat) -> bytes:
         title="Schedule Overview",
     )
 
-    if img_format == ChartFormat.SVG:
-        return fig.to_image(format="svg")
-    if img_format == ChartFormat.PNG:
-        return fig.to_image(format="png")
-
-    error = f"Unsupported chart format: {img_format}"
-    raise ValueError(error)
+    return fig.to_image(format=img_format.value)
