@@ -3,12 +3,11 @@ from models import ScheduleRequest
 
 app = FastAPI()
 
-@app.post("/schedule")
+@app.post("/schedule", status_code=200)
 def create_schedule(request: ScheduleRequest):
     print(f"Received request: {request}"
           f" with {len(request.courseworks)} courseworks.")
     return { 
-        "status": "success",
         "message": "Data validation passed, scheduling in process..",
         "data_summary": {
             "task_count": len(request.courseworks),

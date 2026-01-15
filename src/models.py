@@ -1,15 +1,22 @@
 from pydantic import BaseModel, Field, model_validator
 from datetime import datetime
+from enum import Enum
 
-
+class DayOfWeek(str, Enum):
+    MONDAY = "Monday"
+    TUESDAY = "Tuesday"
+    WEDNESDAY = "Wednesday"
+    THURSDAY = "Thursday"
+    FRIDAY = "Friday"
+    SATURDAY = "Saturday"
+    SUNDAY = "Sunday"
 class Coursework(BaseModel):
     ## BaseModel helps type enforcement and basic validation
     name: str = Field(..., description="The name of the coursework")
     module: str = Field(..., description="The module associated with the coursework")
     start: datetime
     end: datetime
-    expected_time : float = Field(..., gt= 0,description="Expected time to complete the coursework in hours")
-    
+    expected_time: int = Field(..., gt=0, description="Expected time to complete in MINUTES")    
     ## hard constraint validation
     @model_validator(mode="after")
     ## mode == "after" means the validation runs after BaseModel validations and parsing
@@ -19,7 +26,7 @@ class Coursework(BaseModel):
             raise ValueError("End date must be after start date")
         
         # 2. check feasibility
-        available_window = (self.end - self.start).total_seconds() / 3600
+        available_window = (self.end - self.start).total_seconds() / 60
         if self.expected_time > available_window:
             raise ValueError(
                 f"Coursework '{self.name}' impossible: "
@@ -32,8 +39,7 @@ class Coursework(BaseModel):
 class Config(BaseModel):
     daily_work_hours: float = Field(..., gt=0, le=24, description="Maximum number of work hours per day")
     ## days that want to take a break or don't want to work on coursework
-    blocked_days: list[str] = Field(default_factory=list, description="List of days when no work can be scheduled")
-    
+    blocked_days: list[DayOfWeek] = Field(default_factory=list, description="List of days when no work can be scheduled")    
     @model_validator(mode="after")
     def validate_config(self):
         if len(self.blocked_days) >= 7:
