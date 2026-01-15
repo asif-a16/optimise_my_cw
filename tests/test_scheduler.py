@@ -1,12 +1,11 @@
 import datetime
 
-from src.coursework import Coursework
-from src.datetime_helpers import *
-from src.schedule import edf_schedule
+from coursework import Coursework
+from datetime_helpers import *
+from schedule import edf_schedule
 
 # Tests edf_schedule and daily_interval
-def edf_scheduler_test_1():
-    # Defines coursework examples
+def test_edf_scheduler_1():
     cw1 = Coursework(
         course_name = "How to Become a Yogurt Male",
         course_id = 1,
@@ -54,8 +53,7 @@ def edf_scheduler_test_1():
     print("EDF test 1 passed")
 
 # Tests edf_schedule and weekly_interval
-def edf_scheduler_test_2():
-    # Defines coursework examples
+def test_edf_scheduler_2():
     cw1 = Coursework(
         course_name = "Deep Learning",
         course_id = 60034,
