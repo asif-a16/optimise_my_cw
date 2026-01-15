@@ -38,7 +38,7 @@ unit-test-job:   # This job runs in the test stage.
   stage: test
   script:
     - python -m pip install -U pytest
-    - pytest
+    - python -m pytest
 
 lint-test-job:
   stage: test
