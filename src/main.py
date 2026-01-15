@@ -1,21 +1,27 @@
 from fastapi import FastAPI
-from pydantic import BaseModel
-# from typing import List, Optional
+from models import ScheduleRequest
 
 app = FastAPI()
 
-class ScheduleRequest(BaseModel):
-    coursework_name: str
-    estimated_hours: int
-    deadline: str
-
+@app.post("/schedule", status_code=200)
+def create_schedule(request: ScheduleRequest):
+    print(f"Received request: {request}"
+          f" with {len(request.courseworks)} courseworks.")
+    return { 
+        "message": "Data validation passed, scheduling in process..",
+        "data_summary": {
+            "task_count": len(request.courseworks),
+            "config": request.config.model_dump()
+        }
+    }
+   
 @app.get("/test")
 def testing():
     return { "Hello": "World" }
 
-@app.get("/test2")
-def testing2():
-    return { "Matthew": "Decesare" }
+# @app.get("/test2")
+# def testing2():
+#     return { "Matthew": "Decesare" }
 
 def main():
     print("Hello, world!")
