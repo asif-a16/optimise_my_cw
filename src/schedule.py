@@ -1,10 +1,38 @@
-import datetime
+import datetime as dt
+from dataclasses import dataclass, field
+from typing import Self
 
-from src.coursework import Coursework
+import models
+
+
+@dataclass
+class Coursework:
+    """Internal class representing a piece of coursework for the scheduling algorithm."""
+
+    course_name: str
+    course_id: int
+    coursework_name: str
+    release_date: dt.datetime
+    due_date: dt.datetime
+    duration: int
+    work_intervals: list[tuple[dt.datetime, dt.datetime]] = field(default_factory=list)
+
+    @classmethod
+    def from_api_coursework(cls, coursework: models.Coursework) -> Self:
+        """Constructor changing API Coursework to the internal object expected by the scheduling algorithm."""
+        return cls(
+            coursework.name,
+            0, # TODO(Matthew): where to get course ID
+            "", # TODO(Matthew): where to get coursework name
+            coursework.start,
+            coursework.end,
+            coursework.expected_time,
+        )
 
 
 def edf_schedule(
-    courseworks: list[Coursework], working_intervals: list[tuple[datetime.datetime, datetime.datetime]],
+    courseworks: list[Coursework],
+    working_intervals: list[tuple[dt.datetime, dt.datetime]],
 ) -> list[Coursework]:
     """Earliest Deadline First Scheduler - Assumes there are enough intervals to finish all pieces of coursework."""
     remaining_time = {cw: cw.duration for cw in courseworks}
@@ -16,16 +44,18 @@ def edf_schedule(
 
             if not available:
                 next_release = min(
-                    (cw.release_date for cw in courseworks if cw.release_date > current_time), default=work_end,
+                    (cw.release_date for cw in courseworks if cw.release_date > current_time),
+                    default=work_end,
                 )
                 current_time = min(next_release, work_end)
                 continue
 
             cw = min(available, key=lambda cw: (cw.due_date, remaining_time[cw], cw.course_id))
 
-            finish_time = current_time + datetime.timedelta(hours=remaining_time[cw])
+            finish_time = current_time + dt.timedelta(hours=remaining_time[cw])
             next_release = min(
-                (cw.release_date for cw in courseworks if cw.release_date > current_time), default=work_end,
+                (cw.release_date for cw in courseworks if cw.release_date > current_time),
+                default=work_end,
             )
 
             interval_end = min(finish_time, next_release, work_end)
