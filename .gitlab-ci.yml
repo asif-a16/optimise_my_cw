@@ -37,7 +37,7 @@ build-job:       # This job runs in the build stage, which runs first.
 unit-test-job:   # This job runs in the test stage.
   stage: test
   script:
-    - python -m pip install -U pytest
+    - python -m pip install -r requirements.txt 
     - python -m pytest
 
 lint-test-job:
