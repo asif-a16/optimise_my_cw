@@ -1,11 +1,9 @@
 import datetime as dt
-from dataclasses import dataclass, field
 from typing import Self
 
 import models
 
 
-@dataclass
 class Coursework:
     """Internal class representing a piece of coursework for the scheduling algorithm."""
 
@@ -15,20 +13,47 @@ class Coursework:
     release_date: dt.datetime
     due_date: dt.datetime
     duration: int
-    work_intervals: list[tuple[dt.datetime, dt.datetime]] = field(default_factory=list)
+    work_intervals: list[tuple[dt.datetime, dt.datetime]]
 
     @classmethod
     def from_api_coursework(cls, coursework: models.Coursework) -> Self:
         """Constructor changing API Coursework to the internal object expected by the scheduling algorithm."""
         return cls(
             coursework.name,
-            0, # TODO(Matthew): where to get course ID
-            "", # TODO(Matthew): where to get coursework name
+            0,  # where to get course ID???
+            "", # where to get coursework name
             coursework.start,
             coursework.end,
             coursework.expected_time,
         )
 
+    def __init__(  # noqa: PLR0913
+        self,
+        course_name: str,
+        course_id: int,
+        coursework_name: str,
+        release_date: dt.datetime,
+        due_date: dt.datetime,
+        duration: int,
+    ) -> None:
+        """Docstinrg."""
+        self.course_name = course_name
+        self.course_id = course_id
+        self.coursework_name = coursework_name
+        self.release_date = release_date
+        self.due_date = due_date
+        self.duration = duration
+        self.work_intervals = []
+
+def edf_schedule_api(
+        courseworks: list[models.Coursework],
+        working_intervals: list[tuple[dt.datetime, dt.datetime]],
+) -> list[Coursework]:
+    """Overload for edf_schedule called by the api."""
+    return edf_schedule(
+        [Coursework.from_api_coursework(cw) for cw in courseworks],
+        working_intervals,
+    )
 
 def edf_schedule(
     courseworks: list[Coursework],
