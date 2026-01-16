@@ -4,14 +4,9 @@ from fastapi import FastAPI, HTTPException, Response
 from pydantic import BaseModel
 
 from chart import ChartFormat, ScheduleItem, plot_schedule
+from models import ScheduleRequest
 
 app = FastAPI()
-
-class ScheduleRequest(BaseModel):
-    """Docstring for ScheduleRequest."""
-    coursework_name: str
-    estimated_hours: int
-    deadline: str
 
 @app.get(
     "/chart/{img_format}",
@@ -39,4 +34,14 @@ def get_chart(img_format: ChartFormat) -> Response:
 
     return Response(content = plot_schedule(test_data, img_format), media_type=img_format.media_type())
 
-    raise HTTPException(status_code=400, detail=f"Unsupported image format: {img_format}")
+@app.post("/schedule", status_code=200)
+def create_schedule(request: ScheduleRequest):
+    print(f"Received request: {request}"
+          f" with {len(request.courseworks)} courseworks.")
+    return { 
+        "message": "Data validation passed, scheduling in process..",
+        "data_summary": {
+            "task_count": len(request.courseworks),
+            "config": request.config.model_dump()
+        }
+    }
