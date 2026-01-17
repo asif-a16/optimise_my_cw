@@ -61,7 +61,7 @@ def edf_schedule(courseworks: List[Coursework],
             # and the current time is adjusted
             if interval_end > current_time:
                 coursework.work_intervals.append((current_time, interval_end))
-                worked_hours = (interval_end - current_time).total_seconds() / 3600
+                worked_hours = (interval_end - current_time).total_seconds() // 3600
                 remaining_time[coursework] -= worked_hours
                 current_time = interval_end
             else:
