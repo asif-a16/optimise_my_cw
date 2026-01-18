@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from models import ScheduleRequest
+from .models import ScheduleRequest
 
 app = FastAPI()
 
