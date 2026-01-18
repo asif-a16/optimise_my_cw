@@ -1,21 +1,10 @@
-import datetime as dt
-from dataclasses import dataclass
 from enum import Enum
 
 import plotly.express as px
 
+import schedule
 
-# At the moment this class is a placeholder because the exact format of
-# a schedule has not been written yet.
-@dataclass
-class ScheduleItem:
-    """Represents one task that can be scheduled."""
-
-    module: str
-    duration: int  # duration in minutes
-
-
-Schedule = list[tuple[dt.date, list[ScheduleItem]]]
+Schedule = list[schedule.Coursework]
 
 
 class ChartFormat(Enum):
@@ -44,11 +33,10 @@ def plot_schedule(schedule: Schedule, img_format: ChartFormat) -> bytes:
     modules = []
     durations = []
 
-    for date, items in schedule:
-        for item in items:
-            dates.append(date)
-            modules.append(item.module)
-            durations.append(item.duration)
+    for cw in schedule:
+        dates.append(cw.release_date.date())
+        modules.append(cw.course_name)
+        durations.append(cw.duration)
 
     fig = px.bar(
         x=dates,
@@ -57,5 +45,8 @@ def plot_schedule(schedule: Schedule, img_format: ChartFormat) -> bytes:
         labels={"x": "Date", "y": "Estimated Workload (minutes)", "color": "Module"},
         title="Schedule Overview",
     )
+
+    one_day_ms = 86400000 * 0.8
+    fig.update_traces(width=one_day_ms)
 
     return fig.to_image(format=img_format.value)
