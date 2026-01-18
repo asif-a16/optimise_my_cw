@@ -1,28 +1,15 @@
-import sys
-
-sys.path.append("./src")
 import datetime as dt
 
-from chart import ChartFormat, ScheduleItem, plot_schedule
+from chart import ChartFormat, Schedule, plot_schedule
+from schedule import Coursework
 
-test_data = [
-    (
-        dt.date(2026, 1, 1),
-        [ScheduleItem(module="SEGP", duration=60), ScheduleItem(module="Natural Language Processing", duration=60)],
-    ),
-    (dt.date(2026, 1, 3), [ScheduleItem(module="SEGP", duration=150)]),
-    (
-        dt.date(2026, 1, 4),
-        [
-            ScheduleItem(module="Deep Learning", duration=30),
-            ScheduleItem(module="SEGP", duration=120),
-            ScheduleItem(module="Network and Web Security", duration=90),
-        ],
-    ),
+test_data: Schedule = [
+    Coursework("Intro to Machine Learning", 1, "CW1",
+               dt.datetime(2026, 1, 19, 9), dt.datetime(2026, 1, 25, 23, 59), 120),  # noqa: DTZ001
 ]
 
 
-def test_plot_schedule():
+def test_plot_schedule() -> None:
     plot_schedule(test_data, ChartFormat.SVG)
 
 
