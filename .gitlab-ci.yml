@@ -1,6 +1,7 @@
 stages:          # List of stages for jobs, and their order of execution
   - build
   - test
+  - docs
   - publish
   - deploy
 
@@ -45,6 +46,17 @@ lint-test-job:
   script:
     - python -m pip install ruff
     - ruff check ./src
+
+docs-job:
+  stage: docs
+  script:
+    - python -m pip install -r requirements.txt
+    - python tools/generate_docs.py
+  artifacts:
+    when: always
+    expire_in: 180 days
+    paths:
+      - docs/generated
 
 build-docker:
   stage: publish
