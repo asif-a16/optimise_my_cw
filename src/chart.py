@@ -19,8 +19,6 @@ class ChartFormat(Enum):
         match self:
             case ChartFormat.SVG:
                 return "image/svg+xml"
-            case ChartFormat.SVG:
-                return "image/svg+xml"
             case ChartFormat.PNG:
                 return "image/png"
             case ChartFormat.WEBP:
