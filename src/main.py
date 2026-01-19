@@ -7,8 +7,21 @@ from schedule import edf_schedule_api
 
 app = FastAPI()
 
+@app.post("/schedule", status_code=200)
+def create_schedule(request: ScheduleRequest) -> dict:
+    """Returns a schedule given the input tasks."""
+    # For Thames: Have this properly pass through the scheduler
+    return {
+        "message": "Data validation passed, scheduling in process..",
+        "data_summary": {
+            "task_count": len(request.courseworks),
+            "config": request.config.model_dump(),
+        },
+    }
+
+
 @app.post("/schedule/{img_format}", response_class=Response)
-def create_schedule(request: ScheduleRequest, img_format: ChartFormat = ChartFormat.PNG) -> Response:
+def create_schedule_graph(request: ScheduleRequest, img_format: ChartFormat = ChartFormat.PNG) -> Response:
     """Returns a schedule chart based on the provided coursework and working intervals."""
     # hardcoded in for now
     working_intervals = daily_interval(2026, 1, 19,
