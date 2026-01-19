@@ -1,18 +1,18 @@
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, Response, status
 
-from chart import ChartFormat, plot_schedule
+from chart import ChartFormat, plot_schedules
 from datetime_helpers import daily_interval
 from models import ScheduleRequest
 from schedule import edf_schedule_api
 
 app = FastAPI()
 
-@app.post("/schedule", status_code=200)
+@app.post("/schedule", status_code=status.HTTP_501_NOT_IMPLEMENTED)
 def create_schedule(request: ScheduleRequest) -> dict:
     """Returns a schedule given the input tasks."""
     # For Thames: Have this properly pass through the scheduler
     return {
-        "message": "Data validation passed, scheduling in process..",
+        "message": "This endpoint is a WIP",
         "data_summary": {
             "task_count": len(request.courseworks),
             "config": request.config.model_dump(),
