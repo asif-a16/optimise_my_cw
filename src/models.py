@@ -102,18 +102,21 @@ class Config(BaseModel):
             we_mins = self.preferred_weekend_minutes if self.preferred_weekend_minutes is not None else 300
             new_schedule = []
             def make_slot(day_idx, minutes, end_hour):
-                if minutes <= 0: return None
+                if minutes <= 0: 
+                    return None
                 hours_needed = minutes / 60
                 start_hour = max(0, int(end_hour - hours_needed))
                 return (day_idx, start_hour, end_hour)
             # Weekdays (End at 22:00)
             for d in range(5):
                 slot = make_slot(d, wd_mins, end_hour=22)
-                if slot: new_schedule.append(slot)
+                if slot: 
+                    new_schedule.append(slot)
             # Weekends (End at 19:00)
             for d in range(5, 7):
                 slot = make_slot(d, we_mins, end_hour=19)
-                if slot: new_schedule.append(slot)
+                if slot: 
+                    new_schedule.append(slot)
         
             self.weekly_availability = new_schedule
 
