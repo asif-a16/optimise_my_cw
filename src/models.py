@@ -1,10 +1,12 @@
 from datetime import datetime
 from enum import IntEnum
 from typing import Self
+
 from pydantic import BaseModel, Field, model_validator
 
 
 class DayOfWeek(IntEnum):
+    """Days of the Week, for validation."""
     MONDAY = 0
     TUESDAY = 1
     WEDNESDAY = 2
@@ -46,30 +48,28 @@ class Coursework(BaseModel):
 
 
 def _default_availability() -> list[tuple[int, int, int]]:
-    """
-    Generates the default schedule:
+    """Generates the default schedule:
     - Weekdays (0-4): 19:00 to 21:00
-    - Weekends (5-6): 14:00 to 19:00
-    """
+    - Weekends (5-6): 14:00 to 19:00.
+    """  # noqa: D205
     schedule = []
     # Weekdays: Mon(0) to Fri(4)
     for day in range(5):
-        schedule.append((day, 19, 21))
+        schedule = [ *schedule, (day, 19, 21) ]
 
     # Weekends: Sat(5) to Sun(6)
     for day in range(5, 7):
-        schedule.append((day, 14, 19))
+        schedule = [ *schedule, (day, 14, 19) ]
 
     return schedule
 
 
 # user preference / constraints
 class Config(BaseModel):
-    """
-    User configuration.
+    """User configuration.
     Enforces MUTUAL EXCLUSION between granular 'weekly_availability'
     and high-level 'preferred_minutes'.
-    """
+    """  # noqa: D205
 
     weekly_availability: list[tuple[int, int, int]] = Field(
         default_factory=_default_availability,
@@ -84,11 +84,10 @@ class Config(BaseModel):
     preferred_weekend_minutes: int | None = Field(None, description="Target minutes for Sat-Sun")
 
     @model_validator(mode="after")
-    def resolve_and_validate_config(self) -> Self:
-        """
-        Validates that user didn't mix manual availability with preferred minutes,
+    def process_config(self) -> Self:  # noqa: C901
+        """Validates that user didn't mix manual availability with preferred minutes,
         then normalizes the data.
-        """
+        """  # noqa: D205
         # Check which fields were explicitly provided by the user
         user_set_fields = self.model_fields_set
 
@@ -99,9 +98,12 @@ class Config(BaseModel):
 
         # Mutually Exclusive Check
         if has_manual_availability and has_preferred_minutes:
-            raise ValueError(
+            msg = (
                 "Ambiguous Configuration: You cannot provide 'weekly_availability' "
                 "AND 'preferred_minutes' at the same time. Please use one method."
+            )
+            raise ValueError(
+                msg,
             )
 
         # Handle "Preferred Minutes" -> Generate Schedule
@@ -111,7 +113,7 @@ class Config(BaseModel):
             we_mins = self.preferred_weekend_minutes if self.preferred_weekend_minutes is not None else 300
             new_schedule = []
 
-            def make_slot(day_idx, minutes, end_hour):
+            def make_slot(day_idx: int, minutes: int, end_hour: int) -> tuple[int, int, int] | None:
                 if minutes <= 0:
                     return None
                 hours_needed = minutes / 60
@@ -133,20 +135,26 @@ class Config(BaseModel):
 
         # Validation checks (Blocked days & Time logic)
         if len(self.blocked_days) >= 7:
-            raise ValueError("All days are blocked. At least one working day is required.")
+            msg = "All days are blocked. At least one working day is required."
+            raise ValueError(msg)
 
+        day_hours = 24
         for day, start, end in self.weekly_availability:
-            if not (0 <= day <= 6):
-                raise ValueError(f"Day index must be 0-6. Found: {day}")
-            if not (0 <= start < 24) or not (0 <= end <= 24):
-                raise ValueError(f"Hours must be 0-24. Found: {start}-{end}")
+            if day not in range(len(DayOfWeek)):
+                msg = f"Day index must be 0-6. Found: {day}"
+                raise ValueError(msg)
+            if start not in range(day_hours) or end not in range(day_hours):
+                msg = f"Hours must be 0-24. Found: {start}-{end}"
+                raise ValueError(msg)
             if start >= end:
-                raise ValueError(f"Start hour ({start}) must be before end hour ({end}).")
+                msg = f"Start hour ({start}) must be before end hour ({end})."
+                raise ValueError(msg)
 
         return self
 
 
 class ScheduleRequest(BaseModel):
+    """The basic input to the scheduler."""
     courseworks: list[Coursework] = Field(..., description="List of coursework items to be scheduled")
     config: Config = Field(default_factory=Config.model_construct)
     # config is optional, if no config provided, assume 2 hr weekday, 5hr weekend workload
