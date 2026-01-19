@@ -25,6 +25,6 @@ def create_schedule(request: ScheduleRequest) -> dict:
 def create_schedule_graph(request: ScheduleRequest, img_format: ChartFormat = ChartFormat.PNG) -> Response:
     """Returns a schedule chart based on the provided coursework and working intervals."""
     # hardcoded in for now
-    working_intervals = daily_interval(2026, 1, 19, 2026, 1, 21, [(8, 13), (14, 18)])
+    working_intervals = daily_interval((2026, 1, 19), (2026, 1, 21), [(8, 13), (14, 18)])
     schedule = edf_schedule_api(request.courseworks, working_intervals)
     return Response(content=plot_schedule(schedule, img_format), media_type=img_format.media_type())

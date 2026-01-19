@@ -1,5 +1,6 @@
 import datetime
 
+# Maybe in the future this could be turned into a very thin wrapper rather than a type alias
 DateTriple = tuple[int, int, int]
 
 def daily_interval(

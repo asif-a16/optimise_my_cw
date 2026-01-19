@@ -134,7 +134,7 @@ class Config(BaseModel):
             self.weekly_availability = new_schedule
 
         # Validation checks (Blocked days & Time logic)
-        if len(self.blocked_days) >= 7:
+        if len(self.blocked_days) >= len(DayOfWeek):
             msg = "All days are blocked. At least one working day is required."
             raise ValueError(msg)
 
