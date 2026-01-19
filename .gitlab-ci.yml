@@ -97,6 +97,7 @@ deploy docs:
   stage: deploy
   # The Docker image that will be used to build your app
   image: node:lts
+  script: echo "Publishing Docs"
   artifacts:
       paths:
         - public
