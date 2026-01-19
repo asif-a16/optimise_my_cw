@@ -1,12 +1,12 @@
 from datetime import datetime, timedelta
 
+from fastapi import status
 from fastapi.testclient import TestClient
 
 from main import app
 
 # Initialize the test client
 client = TestClient(app)
-
 
 def test_valid_schedule_request() -> None:
     """Test a valid schedule request (Happy Path).
@@ -38,10 +38,10 @@ def test_valid_schedule_request() -> None:
     response = client.post("/schedule/png", json=payload)
 
     # Assertions
-    assert response.status_code == 200
+    assert response.status_code == status.HTTP_200_OK
 
 
-def test_invalid_date_logic():
+def test_invalid_date_logic() -> None:
     """Test Hard Constraint: End date cannot be before start date.
 
     Scenario:
@@ -69,12 +69,12 @@ def test_invalid_date_logic():
 
     response = client.post("/schedule/png", json=payload)
 
-    assert response.status_code == 422
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     # Verify the specific error message from models.py
     assert "End date must be after start date" in response.text
 
 
-def test_impossible_feasibility():
+def test_impossible_feasibility() -> None:
     """Test Hard Constraint: Duration exceeds physical time window.
 
     Scenario:
@@ -103,7 +103,7 @@ def test_impossible_feasibility():
 
     response = client.post("/schedule/png", json=payload)
 
-    assert response.status_code == 422
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert "impossible" in response.text
 
 
@@ -138,5 +138,5 @@ def test_invalid_config_blocked_days() -> None:
 
     response = client.post("/schedule/png", json=payload)
 
-    assert response.status_code == 422
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert "At least one working day is required" in response.text
