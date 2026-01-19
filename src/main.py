@@ -1,14 +1,9 @@
-<<<<<<< HEAD
-from fastapi import FastAPI
-from src.models import ScheduleRequest
-=======
 from fastapi import FastAPI, Response, status
 
 from chart import ChartFormat, plot_schedule
 from datetime_helpers import daily_interval
 from models import ScheduleRequest
 from schedule import edf_schedule_api
->>>>>>> master
 
 app = FastAPI()
 
