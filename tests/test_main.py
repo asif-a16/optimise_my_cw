@@ -3,140 +3,188 @@ from datetime import datetime, timedelta
 from fastapi import status
 from fastapi.testclient import TestClient
 
-from main import app
+from src.main import app
 
-# Initialize the test client
 client = TestClient(app)
 
-def test_valid_schedule_request() -> None:
-    """Test a valid schedule request (Happy Path).
 
-    Scenario:
-    - Valid start and end dates (end > start).
-    - Expected time is within the available window.
-    - Config has valid working hours and blocked days.
-    Expected Result:
-    - Status code 200 (OK).
-    - JSON response status is "success".
+# Helper to generate fresh dates
+def get_dates():
+    start = datetime.now()
+    end = start + timedelta(days=5)
+    return start.isoformat(), end.isoformat()
+
+
+def test_valid_schedule_defaults():
+    """Test 1: Zero Config (Happy Path).
+
+    User sends NO config. Should use default factory (19-21 weekdays).
     """
-    # Create dynamic dates to ensure the test works in the future
-    start_time = datetime.now()
-    end_time = start_time + timedelta(days=5)
-    payload = {
-        "courseworks": [
-            {
-                "name": "Math Assignment",
-                "module": "MATH101",
-                "start": start_time.isoformat(),
-                "end": end_time.isoformat(),
-                "expected_time": 600,  # 10 hours is feasible in 5 days
-            },
-        ],
-        "config": {"daily_work_hours": 8, "blocked_days": ["Saturday", "Sunday"]},
-    }
-
-    response = client.post("/schedule/png", json=payload)
-
-    # Assertions
-    assert response.status_code == status.HTTP_200_OK
-
-
-def test_invalid_date_logic() -> None:
-    """Test Hard Constraint: End date cannot be before start date.
-
-    Scenario:
-    - end date is set to 1 day BEFORE start date.
-
-    Expected Result:
-    - Status code 422 (Unprocessable Entity).
-    - Error message should mention date order issue.
-    """
-    start_time = datetime.now()
-    end_time = start_time - timedelta(days=1)  # Error: End is before Start
+    start_str, end_str = get_dates()
 
     payload = {
         "courseworks": [
-            {
-                "name": "Invalid Date Task",
-                "module": "TEST101",
-                "start": start_time.isoformat(),
-                "end": end_time.isoformat(),
-                "expected_time": 300,  # 300 minutes
-            },
+            {"name": "Default Task", "module": "DEF101", "start": start_str, "end": end_str, "expected_time": 60},
         ],
-        "config": {"daily_work_hours": 8, "blocked_days": []},
+        # No 'config' field provided
     }
 
-    response = client.post("/schedule/png", json=payload)
+    response = client.post("/schedule", json=payload)
 
+    # Change status on line once scheduler hooked into endpoint
+    assert response.status_code == status.HTTP_501_NOT_IMPLEMENTED
+
+
+def test_valid_schedule_preferred_minutes():
+    """Test 2: Preferred Minutes (Happy Path).
+
+    User sends 'preferred_weekday_minutes'.
+    Model should accept this and generate the schedule internally.
+    """
+    start_str, end_str = get_dates()
+
+    payload = {
+        "courseworks": [
+            {"name": "Quick Task", "module": "PREF101", "start": start_str, "end": end_str, "expected_time": 60},
+        ],
+        "config": {
+            # User wants 1 hour (60 mins) per weekday
+            "preferred_weekday_minutes": 60,
+            # Block Sunday (6)
+            "blocked_days": [6],
+        },
+    }
+
+    response = client.post("/schedule", json=payload)
+
+    # Change status on line once scheduler hooked into endpoint
+    assert response.status_code == status.HTTP_501_NOT_IMPLEMENTED
+
+
+def test_valid_schedule_manual_availability():
+    """Test 3: Manual Availability (Happy Path).
+
+    User sends explicit 'weekly_availability' list.
+    """
+    start_str, end_str = get_dates()
+
+    payload = {
+        "courseworks": [
+            {"name": "Manual Task", "module": "MAN101", "start": start_str, "end": end_str, "expected_time": 60},
+        ],
+        "config": {
+            # Monday (0): 9am to 5pm (17:00)
+            "weekly_availability": [[0, 9, 17]],
+        },
+    }
+
+    response = client.post("/schedule", json=payload)
+
+    # Change status on line once scheduler hooked into endpoint
+    assert response.status_code == status.HTTP_501_NOT_IMPLEMENTED
+
+
+def test_conflict_config_ambiguity():
+    """Test 4: Ambiguous Configuration (Error).
+
+    User sends BOTH 'weekly_availability' AND 'preferred_weekday_minutes'.
+    Should fail validation.
+    """
+    start_str, end_str = get_dates()
+
+    payload = {
+        "courseworks": [
+            {"name": "Confused Task", "module": "ERR101", "start": start_str, "end": end_str, "expected_time": 60},
+        ],
+        "config": {
+            # ERROR: Cannot provide both!
+            "weekly_availability": [[0, 9, 17]],
+            "preferred_weekday_minutes": 60,
+        },
+    }
+
+    response = client.post("/schedule", json=payload)
+
+    # 422 Unprocessable Entity is standard for Pydantic validation errors
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
-    # Verify the specific error message from models.py
+    assert "Ambiguous Configuration" in response.text
+
+
+def test_invalid_date_logic():
+    """Test 5: Hard Constraint (End < Start)."""
+    start = datetime.now()
+    end = start - timedelta(days=1)  # Error
+
+    payload = {
+        "courseworks": [
+            {
+                "name": "Time Travel Task",
+                "module": "ERR102",
+                "start": start.isoformat(),
+                "end": end.isoformat(),
+                "expected_time": 60,
+            },
+        ],
+    }
+
+    response = client.post("/schedule", json=payload)
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert "End date must be after start date" in response.text
 
 
-def test_impossible_feasibility() -> None:
-    """Test Hard Constraint: Duration exceeds physical time window.
-
-    Scenario:
-    - Task requires 100 hours.
-    - Available window is only 1 hour.
-
-    Expected Result:
-    - Status code 422 (Unprocessable Entity).
-    - Error message should mention 'impossible'.
-    """
-    start_time = datetime.now()
-    end_time = start_time + timedelta(hours=1)  # Only 1 hour window
+def test_impossible_feasibility():
+    """Test 6: Physics Constraint (Needs 100h, has 1h)."""
+    start = datetime.now()
+    end = start + timedelta(hours=1)
 
     payload = {
         "courseworks": [
             {
                 "name": "Impossible Task",
-                "module": "TEST102",
-                "start": start_time.isoformat(),
-                "end": end_time.isoformat(),
-                "expected_time": 6000,  # Needs 100 hours
+                "module": "ERR103",
+                "start": start.isoformat(),
+                "end": end.isoformat(),
+                # Needs 100 hours (6000 mins) in a 1 hour window
+                "expected_time": 6000,
             },
         ],
-        "config": {"daily_work_hours": 8, "blocked_days": []},
     }
 
-    response = client.post("/schedule/png", json=payload)
-
+    response = client.post("/schedule", json=payload)
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert "impossible" in response.text
 
 
-def test_invalid_config_blocked_days() -> None:
-    """Test Config Constraint: Cannot block all days of the week.
+def test_invalid_config_blocked_days_limit():
+    """Test 7: Blocking all 7 days."""
+    start_str, end_str = get_dates()
 
-    Scenario:
-    - blocked_days list contains 7 days.
-
-    Expected Result:
-    - Status code 422.
-    - Error message regarding working days.
-    """
-    start_time = datetime.now()
-    end_time = start_time + timedelta(days=5)
     payload = {
-        "courseworks": [
-            {
-                "name": "Task",
-                "module": "TEST103",
-                "start": start_time.isoformat(),
-                "end": end_time.isoformat(),
-                "expected_time": 120,  # 2 hours
-            },
-        ],
+        "courseworks": [{"name": "Task", "module": "T1", "start": start_str, "end": end_str, "expected_time": 60}],
         "config": {
-            "daily_work_hours": 8,
-            # Blocking 7 days
-            "blocked_days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            # Block 0-6 (Mon-Sun)
+            "blocked_days": [0, 1, 2, 3, 4, 5, 6],
         },
     }
 
-    response = client.post("/schedule/png", json=payload)
-
+    response = client.post("/schedule", json=payload)
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
-    assert "At least one working day is required" in response.text
+    assert "All days are blocked" in response.text
+
+
+def test_invalid_availability_times():
+    """Test 8: Invalid Time Logic (Start > End or Out of Bounds)."""
+    start_str, end_str = get_dates()
+
+    payload = {
+        "courseworks": [{"name": "Task", "module": "T1", "start": start_str, "end": end_str, "expected_time": 60}],
+        "config": {
+            # Invalid: Start (18) is after End (9)
+            "weekly_availability": [[0, 18, 9]],
+        },
+    }
+
+    response = client.post("/schedule", json=payload)
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+    # Matches the error message from your model
+    assert "must be before end hour" in response.text
