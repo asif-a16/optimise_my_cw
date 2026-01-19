@@ -1,6 +1,7 @@
 stages:          # List of stages for jobs, and their order of execution
   - build
   - test
+  - docs
   - publish
   - deploy
 
@@ -46,6 +47,16 @@ lint-test-job:
     - python -m pip install ruff
     - ruff check ./src
 
+docs-job:
+  stage: docs
+  script:
+    - python -m pip install -r requirements.txt
+    - python -m pdoc -d google -o public/generated/ ./src/
+  artifacts:
+    when: always
+    paths:
+      - public/generated/
+
 build-docker:
   stage: publish
   image: docker:29.1.3-cli
@@ -53,7 +64,7 @@ build-docker:
     - name: docker:29.1.3-dind
       alias: docker
   rules:
-    - if: "$CI_COMMIT_BRANCH == 'master'" # Only run the publishing on commit to master
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH # Only run the publishing on commit to master
   variables:
       IMAGE_TAG: $CI_REGISTRY_IMAGE:latest
   before_script:
@@ -72,7 +83,7 @@ deploy:
     - name: docker:29.1.3-dind
       alias: docker
   rules:
-    - if: "$CI_COMMIT_BRANCH == 'master'"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   before_script:
      - docker info
   script:
@@ -81,3 +92,20 @@ deploy:
      - docker compose pull
      - docker compose down
      - docker compose up -d
+
+deploy docs:
+  stage: deploy
+  # The Docker image that will be used to build your app
+  image: node:lts
+  before_script: []
+  script: echo "Publishing Docs"
+  pages:
+    # The folder that contains the files to be exposed at the Page URL
+    publish: public
+  artifacts:
+      paths:
+        - public
+  rules:
+    # This ensures that only pushes to the default branch will trigger
+    # a pages deploy
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH

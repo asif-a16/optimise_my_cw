@@ -2,7 +2,7 @@ from enum import Enum
 
 import plotly.express as px
 
-import schedule
+from src import schedule
 
 Schedule = list[schedule.Coursework]
 
