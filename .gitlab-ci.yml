@@ -98,6 +98,7 @@ deploy docs:
   stage: deploy
   # The Docker image that will be used to build your app
   image: node:lts
+  script: echo "Publishing docs"
   create-pages:
     pages:
       # The folder that contains the files to be exposed at the Page URL
