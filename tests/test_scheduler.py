@@ -1,7 +1,7 @@
 import datetime as dt
 
-from datetime_helpers import daily_interval, weekly_interval
-from schedule import Coursework, edf_schedule
+from src.datetime_helpers import daily_interval, weekly_interval
+from src.schedule import Coursework, edf_schedule
 
 
 # Tests edf_schedule and daily_interval
@@ -24,7 +24,7 @@ def test_edf_scheduler_1() -> None:
         duration=12,
     )
 
-    working_intervals = daily_interval(2026, 1, 19, 2026, 1, 21, [(8, 13), (14, 18)])
+    working_intervals = daily_interval((2026, 1, 19), (2026, 1, 21), [(8, 13), (14, 18)])
 
     edf_schedule([cw1, cw2], working_intervals)
 
@@ -131,12 +131,12 @@ def test_edf_scheduler_2() -> None:
     )
 
     working_intervals = weekly_interval(
-        2026,
+        (2026,
         1,
-        5,
-        2026,
+        5),
+        (2026,
         3,
-        13,
+        13),
         [(0, 11, 14), (0, 17, 18), (1, 12, 20), (2, 13, 18), (3, 14, 16), (4, 16, 20), (5, 12, 20), (6, 14, 19)],
     )
     edf_schedule([cw1, cw2, cw3, cw4, cw5, cw6, cw7, cw8, cw9, cw10], working_intervals)
