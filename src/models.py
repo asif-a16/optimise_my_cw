@@ -1,5 +1,5 @@
-from pydantic import BaseModel, Field, model_validator
 from datetime import datetime
+<<<<<<< HEAD
 from enum import IntEnum
 from typing import Self, List, Tuple, Optional
 
@@ -11,29 +11,52 @@ class DayOfWeek(IntEnum):
     FRIDAY = 4
     SATURDAY = 5
     SUNDAY = 6
+=======
+from enum import Enum
+from typing import Self
+
+from pydantic import BaseModel, Field, model_validator
+
+
+class DayOfWeek(str, Enum):
+    """Days of the week."""
+    MONDAY = "Monday"
+    TUESDAY = "Tuesday"
+    WEDNESDAY = "Wednesday"
+    THURSDAY = "Thursday"
+    FRIDAY = "Friday"
+    SATURDAY = "Saturday"
+    SUNDAY = "Sunday"
+
+
+>>>>>>> master
 class Coursework(BaseModel):
-    # BaseModel helps type enforcement and basic validation
+    """Docstring for Coursework."""
+
     name: str = Field(..., description="The name of the coursework")
     module: str = Field(..., description="The module associated with the coursework")
     start: datetime
     end: datetime
-    expected_time: int = Field(..., gt=0, description="Expected time to complete in MINUTES")    
+    expected_time: int = Field(..., gt=0, description="Expected time to complete in MINUTES")
     # hard constraint validation
     @model_validator(mode="after")
     # mode == "after" means the validation runs after BaseModel validations and parsing
-    def validate_coursework_logic(self):
+    def validate_coursework_logic(self) -> Self:
+        """INSERT DOCSTRING HERE."""
         # 1. check date logic
         if self.end <= self.start:
-            raise ValueError("End date must be after start date")
-        
+            msg = "End date must be after start date"
+            raise ValueError(msg)
+
         # 2. check feasibility
         available_window = (self.end - self.start).total_seconds() / 60
         if self.expected_time > available_window:
-            raise ValueError(
+            msg = (
                 f"Coursework '{self.name}' impossible: "
                 f"Needs {self.expected_time}h, but window is only {available_window:.2f}h."
             )
-            
+            raise ValueError(msg)
+
         return self
 
 def _default_availability() -> List[Tuple[int, int, int]]:
@@ -46,21 +69,21 @@ def _default_availability() -> List[Tuple[int, int, int]]:
     # Weekdays: Mon(0) to Fri(4)
     for day in range(5):
         schedule.append((day, 19, 21))
-    
+
     # Weekends: Sat(5) to Sun(6)
     for day in range(5, 7):
         schedule.append((day, 14, 19))
-        
+
     return schedule
 
 # user preference / constraints
 class Config(BaseModel):
     """
-    User configuration. 
-    Enforces MUTUAL EXCLUSION between granular 'weekly_availability' 
+    User configuration.
+    Enforces MUTUAL EXCLUSION between granular 'weekly_availability'
     and high-level 'preferred_minutes'.
     """
-    
+
     weekly_availability: List[Tuple[int, int, int]] = Field(
         default_factory=_default_availability,
         description="List of (day_index, start_hour, end_hour)."
@@ -72,7 +95,7 @@ class Config(BaseModel):
     )
     preferred_weekday_minutes: Optional[int] = Field(None, description="Target minutes for Mon-Fri")
     preferred_weekend_minutes: Optional[int] = Field(None, description="Target minutes for Sat-Sun")
-    
+
     @model_validator(mode="after")
     def resolve_and_validate_config(self) -> Self:
         """
@@ -81,10 +104,10 @@ class Config(BaseModel):
         """
         # Check which fields were explicitly provided by the user
         user_set_fields = self.model_fields_set
-        
+
         has_manual_availability = "weekly_availability" in user_set_fields
         has_preferred_minutes = (
-            "preferred_weekday_minutes" in user_set_fields or 
+            "preferred_weekday_minutes" in user_set_fields or
             "preferred_weekend_minutes" in user_set_fields
         )
 
@@ -102,7 +125,7 @@ class Config(BaseModel):
             we_mins = self.preferred_weekend_minutes if self.preferred_weekend_minutes is not None else 300
             new_schedule = []
             def make_slot(day_idx, minutes, end_hour):
-                if minutes <= 0: 
+                if minutes <= 0:
                     return None
                 hours_needed = minutes / 60
                 start_hour = max(0, int(end_hour - hours_needed))
@@ -110,14 +133,14 @@ class Config(BaseModel):
             # Weekdays (End at 22:00)
             for d in range(5):
                 slot = make_slot(d, wd_mins, end_hour=22)
-                if slot: 
+                if slot:
                     new_schedule.append(slot)
             # Weekends (End at 19:00)
             for d in range(5, 7):
                 slot = make_slot(d, we_mins, end_hour=19)
-                if slot: 
+                if slot:
                     new_schedule.append(slot)
-        
+
             self.weekly_availability = new_schedule
 
         # Validation checks (Blocked days & Time logic)
@@ -131,14 +154,19 @@ class Config(BaseModel):
                 raise ValueError(f"Hours must be 0-24. Found: {start}-{end}")
             if start >= end:
                 raise ValueError(f"Start hour ({start}) must be before end hour ({end}).")
-        
+
         return self
-    
-    
+
 class ScheduleRequest(BaseModel):
-    courseworks: list[Coursework] = Field(..., description="List of coursework items to be scheduled")  
+<<<<<<< HEAD
+    courseworks: list[Coursework] = Field(..., description="List of coursework items to be scheduled")
     config: Config = Field(default_factory=Config)
     #config is optional, if no config provided, assume 2 hr weekday, 5hr weekend workload
     # but i feel kinda bad, assume people are accepting this, if not they have to give the config
     # tell what intervals they are available to work on tasks
-    
+
+=======
+    """INSERTDOCSTRIN."""
+    courseworks: list[Coursework] = Field(..., description="List of coursework items to be scheduled")
+    config: Config
+>>>>>>> master

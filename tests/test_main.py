@@ -1,6 +1,9 @@
-from fastapi.testclient import TestClient
 from datetime import datetime, timedelta
-from main import app 
+
+from fastapi import status
+from fastapi.testclient import TestClient
+
+from src.main import app
 
 client = TestClient(app)
 
@@ -16,7 +19,7 @@ def test_valid_schedule_defaults():
     User sends NO config. Should use default factory (19-21 weekdays).
     """
     start_str, end_str = get_dates()
-    
+
     payload = {
         "courseworks": [
             {
@@ -29,7 +32,7 @@ def test_valid_schedule_defaults():
         ]
         # No 'config' field provided
     }
-    
+
     response = client.post("/schedule", json=payload)
     assert response.status_code == 200
 
@@ -37,11 +40,11 @@ def test_valid_schedule_defaults():
 def test_valid_schedule_preferred_minutes():
     """
     Test 2: Preferred Minutes (Happy Path).
-    User sends 'preferred_weekday_minutes'. 
+    User sends 'preferred_weekday_minutes'.
     Model should accept this and generate the schedule internally.
     """
     start_str, end_str = get_dates()
-    
+
     payload = {
         "courseworks": [
             {
@@ -59,7 +62,7 @@ def test_valid_schedule_preferred_minutes():
             "blocked_days": [6]
         }
     }
-    
+
     response = client.post("/schedule", json=payload)
     assert response.status_code == 200
 
@@ -69,7 +72,7 @@ def test_valid_schedule_manual_availability():
     User sends explicit 'weekly_availability' list.
     """
     start_str, end_str = get_dates()
-    
+
     payload = {
         "courseworks": [
             {
@@ -82,10 +85,10 @@ def test_valid_schedule_manual_availability():
         ],
         "config": {
             # Monday (0): 9am to 5pm (17:00)
-            "weekly_availability": [[0, 9, 17]] 
+            "weekly_availability": [[0, 9, 17]]
         }
     }
-    
+
     response = client.post("/schedule", json=payload)
     assert response.status_code == 200
 
@@ -96,7 +99,7 @@ def test_conflict_config_ambiguity():
     Should fail validation.
     """
     start_str, end_str = get_dates()
-    
+
     payload = {
         "courseworks": [
             {
@@ -113,11 +116,11 @@ def test_conflict_config_ambiguity():
             "preferred_weekday_minutes": 60
         }
     }
-    
+
     response = client.post("/schedule", json=payload)
-    
+
     # 422 Unprocessable Entity is standard for Pydantic validation errors
-    assert response.status_code == 422 
+    assert response.status_code == 422
     assert "Ambiguous Configuration" in response.text
 
 def test_invalid_date_logic():
@@ -126,7 +129,7 @@ def test_invalid_date_logic():
     """
     start = datetime.now()
     end = start - timedelta(days=1) # Error
-    
+
     payload = {
         "courseworks": [
             {
@@ -134,11 +137,11 @@ def test_invalid_date_logic():
                 "module": "ERR102",
                 "start": start.isoformat(),
                 "end": end.isoformat(),
-                "expected_time": 60
-            }
-        ]
+                "expected_time": 60,
+            },
+        ],
     }
-    
+
     response = client.post("/schedule", json=payload)
     assert response.status_code == 422
     assert "End date must be after start date" in response.text
@@ -149,7 +152,7 @@ def test_impossible_feasibility():
     """
     start = datetime.now()
     end = start + timedelta(hours=1)
-    
+
     payload = {
         "courseworks": [
             {
@@ -158,11 +161,11 @@ def test_impossible_feasibility():
                 "start": start.isoformat(),
                 "end": end.isoformat(),
                 # Needs 100 hours (6000 mins) in a 1 hour window
-                "expected_time": 6000 
+                "expected_time": 6000
             }
         ]
     }
-    
+
     response = client.post("/schedule", json=payload)
     assert response.status_code == 422
     assert "impossible" in response.text
@@ -172,7 +175,7 @@ def test_invalid_config_blocked_days_limit():
     Test 7: Blocking all 7 days.
     """
     start_str, end_str = get_dates()
-    
+
     payload = {
         "courseworks": [
             { "name": "Task", "module": "T1", "start": start_str, "end": end_str, "expected_time": 60 }
@@ -182,7 +185,7 @@ def test_invalid_config_blocked_days_limit():
             "blocked_days": [0, 1, 2, 3, 4, 5, 6]
         }
     }
-    
+
     response = client.post("/schedule", json=payload)
     assert response.status_code == 422
     assert "All days are blocked" in response.text
@@ -192,7 +195,7 @@ def test_invalid_availability_times():
     Test 8: Invalid Time Logic (Start > End or Out of Bounds).
     """
     start_str, end_str = get_dates()
-    
+
     payload = {
         "courseworks": [
             { "name": "Task", "module": "T1", "start": start_str, "end": end_str, "expected_time": 60 }
@@ -202,7 +205,7 @@ def test_invalid_availability_times():
             "weekly_availability": [[0, 18, 9]]
         }
     }
-    
+
     response = client.post("/schedule", json=payload)
     assert response.status_code == 422
     # Matches the error message from your model
