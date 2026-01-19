@@ -2,20 +2,19 @@ from datetime import datetime, timedelta
 
 from fastapi.testclient import TestClient
 
-from main import app  # Import your FastAPI app
+from main import app
 
 # Initialize the test client
 client = TestClient(app)
 
 
-def test_valid_schedule_request():
+def test_valid_schedule_request() -> None:
     """Test a valid schedule request (Happy Path).
 
     Scenario:
     - Valid start and end dates (end > start).
     - Expected time is within the available window.
     - Config has valid working hours and blocked days.
-
     Expected Result:
     - Status code 200 (OK).
     - JSON response status is "success".
@@ -23,7 +22,6 @@ def test_valid_schedule_request():
     # Create dynamic dates to ensure the test works in the future
     start_time = datetime.now()
     end_time = start_time + timedelta(days=5)
-
     payload = {
         "courseworks": [
             {
@@ -121,7 +119,6 @@ def test_invalid_config_blocked_days() -> None:
     """
     start_time = datetime.now()
     end_time = start_time + timedelta(days=5)
-
     payload = {
         "courseworks": [
             {
