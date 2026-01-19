@@ -51,12 +51,12 @@ docs-job:
   stage: docs
   script:
     - python -m pip install -r requirements.txt
-    - python -m pdoc src -o docs/generated/pdoc
+    - python -m pdoc -d google -o docs/generated/ ./src/
   artifacts:
     when: always
     expire_in: 180 days
     paths:
-      - docs/generated/pdoc
+      - docs/generated/
 
 build-docker:
   stage: publish
@@ -65,7 +65,7 @@ build-docker:
     - name: docker:29.1.3-dind
       alias: docker
   rules:
-    - if: "$CI_COMMIT_BRANCH == 'master'" # Only run the publishing on commit to master
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH # Only run the publishing on commit to master
   variables:
       IMAGE_TAG: $CI_REGISTRY_IMAGE:latest
   before_script:
@@ -84,7 +84,7 @@ deploy:
     - name: docker:29.1.3-dind
       alias: docker
   rules:
-    - if: "$CI_COMMIT_BRANCH == 'master'"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   before_script:
      - docker info
   script:
@@ -93,3 +93,16 @@ deploy:
      - docker compose pull
      - docker compose down
      - docker compose up -d
+
+deploy docs:
+  stage: deploy
+  # The Docker image that will be used to build your app
+  image: node:lts
+  create-pages:
+    pages:
+      # The folder that contains the files to be exposed at the Page URL
+      publish: docs
+  rules:
+    # This ensures that only pushes to the default branch will trigger
+    # a pages deploy
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
