@@ -11,6 +11,3 @@ test_data: Schedule = [
 
 def test_plot_schedule() -> None:
     plot_schedule(test_data, ChartFormat.SVG)
-
-
-test_plot_schedule()
