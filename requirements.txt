@@ -3,5 +3,5 @@ plotly[express] == 6.5.1
 pandas == 2.3.3
 kaleido == 1.2.0
 fastapi[standard]==0.128.0
-httpx
-pytest
+httpx==0.28.1
+pytest==9.0.2
