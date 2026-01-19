@@ -5,7 +5,7 @@ from schedule import Coursework
 
 test_data: Schedule = [
     Coursework(
-        "Intro to Machine Learning", 1, "CW1", dt.datetime(2026, 1, 19, 9), dt.datetime(2026, 1, 25, 23, 59), 120
+        "Intro to Machine Learning", 1, "CW1", dt.datetime(2026, 1, 19, 9), dt.datetime(2026, 1, 25, 23, 59), 120,
     ),
 ]
 

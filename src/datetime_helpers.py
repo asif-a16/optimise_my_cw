@@ -4,7 +4,7 @@ import datetime
 def daily_interval(
     first_y: int,
     first_m: int,
-    first_d: int,  # noqa: PLR0913
+    first_d: int,
     last_y: int,
     last_m: int,
     last_d: int,
@@ -24,8 +24,8 @@ def daily_interval(
                 (
                     datetime.datetime(current.year, current.month, current.day, start_h),  # noqa: DTZ001
                     datetime.datetime(current.year, current.month, current.day, end_h),
-                )
-            )  # noqa: DTZ001
+                ),
+            )
         current += datetime.timedelta(days=1)
     return result
 
@@ -33,7 +33,7 @@ def daily_interval(
 def weekly_interval(
     first_y: int,
     first_m: int,
-    first_d: int,  # noqa: PLR0913
+    first_d: int,
     last_y: int,
     last_m: int,
     last_d: int,
@@ -55,7 +55,7 @@ def weekly_interval(
                     (
                         datetime.datetime(current.year, current.month, current.day, start_h),  # noqa: DTZ001
                         datetime.datetime(current.year, current.month, current.day, end_h),
-                    )
-                )  # noqa: DTZ001
+                    ),
+                )
         current += datetime.timedelta(days=1)
     return result
