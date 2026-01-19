@@ -79,4 +79,5 @@ deploy:
      - cd /deployment # This is where the compose file is mounted to. See Docker Socket Binding for more.
      - 'echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin'
      - docker compose pull
+     - docker compose down
      - docker compose up -d
