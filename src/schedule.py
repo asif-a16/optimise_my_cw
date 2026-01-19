@@ -1,7 +1,7 @@
 import datetime as dt
 from typing import Self
 
-import models
+from src import models
 
 
 class Coursework:
