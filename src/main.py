@@ -1,30 +1,31 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Response, status
+
+from chart import ChartFormat, plot_schedule
+from datetime_helpers import daily_interval
 from models import ScheduleRequest
+from schedule import edf_schedule_api
 
 app = FastAPI()
 
-@app.post("/schedule", status_code=200)
-def create_schedule(request: ScheduleRequest):
-    print(f"Received request: {request}"
-          f" with {len(request.courseworks)} courseworks.")
-    return { 
-        "message": "Data validation passed, scheduling in process..",
+@app.post("/schedule", status_code=status.HTTP_501_NOT_IMPLEMENTED)
+def create_schedule(request: ScheduleRequest) -> dict:
+    """Returns a schedule given the input tasks."""
+    # For Thames: Have this properly pass through the scheduler
+    return {
+        "message": "This endpoint is a WIP",
         "data_summary": {
             "task_count": len(request.courseworks),
-            "config": request.config.model_dump()
-        }
+            "config": request.config.model_dump(),
+        },
     }
-   
-@app.get("/test")
-def testing():
-    return { "Hello": "World" }
 
-# @app.get("/test2")
-# def testing2():
-#     return { "Matthew": "Decesare" }
 
-def main():
-    print("Hello, world!")
-
-if __name__ == "__main__":
-    main()
+@app.post("/schedule/{img_format}", response_class=Response)
+def create_schedule_graph(request: ScheduleRequest, img_format: ChartFormat = ChartFormat.PNG) -> Response:
+    """Returns a schedule chart based on the provided coursework and working intervals."""
+    # hardcoded in for now
+    working_intervals = daily_interval(2026, 1, 19,
+                                       2026, 1, 21,
+                                       [(8,13), (14, 18)])
+    schedule = edf_schedule_api(request.courseworks, working_intervals)
+    return Response(content=plot_schedule(schedule, img_format), media_type=img_format.media_type())
