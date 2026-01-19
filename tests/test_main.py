@@ -30,7 +30,7 @@ def test_valid_schedule_defaults():
     }
 
     response = client.post("/schedule", json=payload)
-    assert response.status_code == 200
+    assert response.status_code == status.HTTP_200_OK
 
 
 def test_valid_schedule_preferred_minutes():
@@ -75,7 +75,7 @@ def test_valid_schedule_manual_availability():
     }
 
     response = client.post("/schedule", json=payload)
-    assert response.status_code == 200
+    assert response.status_code == status.HTTP_200_OK
 
 
 def test_conflict_config_ambiguity():
@@ -100,7 +100,7 @@ def test_conflict_config_ambiguity():
     response = client.post("/schedule", json=payload)
 
     # 422 Unprocessable Entity is standard for Pydantic validation errors
-    assert response.status_code == 422
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert "Ambiguous Configuration" in response.text
 
 
@@ -122,7 +122,7 @@ def test_invalid_date_logic():
     }
 
     response = client.post("/schedule", json=payload)
-    assert response.status_code == 422
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert "End date must be after start date" in response.text
 
 
@@ -145,7 +145,7 @@ def test_impossible_feasibility():
     }
 
     response = client.post("/schedule", json=payload)
-    assert response.status_code == 422
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert "impossible" in response.text
 
 
@@ -162,7 +162,7 @@ def test_invalid_config_blocked_days_limit():
     }
 
     response = client.post("/schedule", json=payload)
-    assert response.status_code == 422
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert "All days are blocked" in response.text
 
 
@@ -179,6 +179,6 @@ def test_invalid_availability_times():
     }
 
     response = client.post("/schedule", json=payload)
-    assert response.status_code == 422
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     # Matches the error message from your model
     assert "must be before end hour" in response.text
