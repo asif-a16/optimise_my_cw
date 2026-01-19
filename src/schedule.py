@@ -21,7 +21,7 @@ class Coursework:
         return cls(
             coursework.name,
             0,  # where to get course ID???
-            "", # where to get coursework name
+            "",  # where to get coursework name
             coursework.start,
             coursework.end,
             coursework.expected_time,
@@ -45,15 +45,17 @@ class Coursework:
         self.duration = duration
         self.work_intervals = []
 
+
 def edf_schedule_api(
-        courseworks: list[models.Coursework],
-        working_intervals: list[tuple[dt.datetime, dt.datetime]],
+    courseworks: list[models.Coursework],
+    working_intervals: list[tuple[dt.datetime, dt.datetime]],
 ) -> list[Coursework]:
     """Overload for edf_schedule called by the api."""
     return edf_schedule(
         [Coursework.from_api_coursework(cw) for cw in courseworks],
         working_intervals,
     )
+
 
 def edf_schedule(
     courseworks: list[Coursework],

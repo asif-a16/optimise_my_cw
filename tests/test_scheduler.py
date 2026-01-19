@@ -7,26 +7,24 @@ from schedule import Coursework, edf_schedule
 # Tests edf_schedule and daily_interval
 def test_edf_scheduler_1() -> None:
     cw1 = Coursework(
-        course_name = "How to Become a Yogurt Male",
-        course_id = 1,
-        coursework_name = "Making Your Own Yogurt",
-        release_date = dt.datetime(2026, 1, 19, 11),
-        due_date = dt.datetime(2026, 1, 30, 7),
-        duration = 20,
+        course_name="How to Become a Yogurt Male",
+        course_id=1,
+        coursework_name="Making Your Own Yogurt",
+        release_date=dt.datetime(2026, 1, 19, 11),
+        due_date=dt.datetime(2026, 1, 30, 7),
+        duration=20,
     )
 
     cw2 = Coursework(
-        course_name = "How to Become a E-Girl",
-        course_id = 2,
-        coursework_name = "DIY Tails",
-        release_date = dt.datetime(2026, 1, 20, 9),
-        due_date = dt.datetime(2026, 1, 23, 19),
-        duration = 12,
+        course_name="How to Become a E-Girl",
+        course_id=2,
+        coursework_name="DIY Tails",
+        release_date=dt.datetime(2026, 1, 20, 9),
+        due_date=dt.datetime(2026, 1, 23, 19),
+        duration=12,
     )
 
-    working_intervals = daily_interval(2026, 1, 19,
-                                       2026, 1, 21,
-                                       [(8,13), (14, 18)])
+    working_intervals = daily_interval(2026, 1, 19, 2026, 1, 21, [(8, 13), (14, 18)])
 
     edf_schedule([cw1, cw2], working_intervals)
 
@@ -48,92 +46,99 @@ def test_edf_scheduler_1() -> None:
     assert cw2.work_intervals == expected_cw2_intervals, f"CW2 schedule incorrect: {cw2.work_intervals}"
     print("EDF test 1 passed")
 
+
 # Tests edf_schedule and weekly_interval
 def test_edf_scheduler_2() -> None:
     cw1 = Coursework(
-        course_name = "Deep Learning",
-        course_id = 60034,
-        coursework_name = "Make machine learning deep",
-        release_date = dt.datetime(2026, 1, 5, 7),
-        due_date = dt.datetime(2026, 1, 30, 19),
-        duration = 8,
+        course_name="Deep Learning",
+        course_id=60034,
+        coursework_name="Make machine learning deep",
+        release_date=dt.datetime(2026, 1, 5, 7),
+        due_date=dt.datetime(2026, 1, 30, 19),
+        duration=8,
     )
     cw2 = Coursework(
-        course_name = "Deep Learning",
-        course_id = 60034,
-        coursework_name = "Generative Models",
-        release_date = dt.datetime(2026, 1, 30, 9),
-        due_date = dt.datetime(2026, 2, 27, 19),
-        duration = 16,
+        course_name="Deep Learning",
+        course_id=60034,
+        coursework_name="Generative Models",
+        release_date=dt.datetime(2026, 1, 30, 9),
+        due_date=dt.datetime(2026, 2, 27, 19),
+        duration=16,
     )
     cw3 = Coursework(
-        course_name = "Year 3 Software Engineering Group Project",
-        course_id = 60021,
-        coursework_name = "Checkpoint 1",
-        release_date = dt.datetime(2026, 1, 12, 0),
-        due_date = dt.datetime(2026, 1, 23, 19),
-        duration = 20,
+        course_name="Year 3 Software Engineering Group Project",
+        course_id=60021,
+        coursework_name="Checkpoint 1",
+        release_date=dt.datetime(2026, 1, 12, 0),
+        due_date=dt.datetime(2026, 1, 23, 19),
+        duration=20,
     )
     cw4 = Coursework(
-        course_name = "Year 3 Software Engineering Group Project",
-        course_id = 60021,
-        coursework_name = "Checkpoint 2",
-        release_date = dt.datetime(2026, 1, 24, 0),
-        due_date = dt.datetime(2026, 2, 6, 19),
-        duration = 20,
+        course_name="Year 3 Software Engineering Group Project",
+        course_id=60021,
+        coursework_name="Checkpoint 2",
+        release_date=dt.datetime(2026, 1, 24, 0),
+        due_date=dt.datetime(2026, 2, 6, 19),
+        duration=20,
     )
     cw5 = Coursework(
-        course_name = "Year 3 Software Engineering Group Project",
-        course_id = 60021,
-        coursework_name = "Checkpoint 3",
-        release_date = dt.datetime(2026, 2, 7, 0),
-        due_date = dt.datetime(2026, 2, 20, 19),
-        duration = 20,
+        course_name="Year 3 Software Engineering Group Project",
+        course_id=60021,
+        coursework_name="Checkpoint 3",
+        release_date=dt.datetime(2026, 2, 7, 0),
+        due_date=dt.datetime(2026, 2, 20, 19),
+        duration=20,
     )
     cw6 = Coursework(
-        course_name = "Year 3 Software Engineering Group Project",
-        course_id = 60021,
-        coursework_name = "Checkpoint 4",
-        release_date = dt.datetime(2026, 2, 21, 0),
-        due_date = dt.datetime(2026, 3, 6, 19),
-        duration = 20,
+        course_name="Year 3 Software Engineering Group Project",
+        course_id=60021,
+        coursework_name="Checkpoint 4",
+        release_date=dt.datetime(2026, 2, 21, 0),
+        due_date=dt.datetime(2026, 3, 6, 19),
+        duration=20,
     )
     cw7 = Coursework(
-        course_name = "Year 3 Software Engineering Group Project",
-        course_id = 60021,
-        coursework_name = "Group Project Report",
-        release_date = dt.datetime(2026, 2, 23, 9),
-        due_date = dt.datetime(2026, 3, 6, 19),
-        duration = 15,
+        course_name="Year 3 Software Engineering Group Project",
+        course_id=60021,
+        coursework_name="Group Project Report",
+        release_date=dt.datetime(2026, 2, 23, 9),
+        due_date=dt.datetime(2026, 3, 6, 19),
+        duration=15,
     )
     cw8 = Coursework(
-        course_name = "Year 3 Software Engineering Group Project",
-        course_id = 60021,
-        coursework_name = "Presentation Slides",
-        release_date = dt.datetime(2026, 3, 2, 9),
-        due_date = dt.datetime(2026, 3, 13, 19),
-        duration = 20,
+        course_name="Year 3 Software Engineering Group Project",
+        course_id=60021,
+        coursework_name="Presentation Slides",
+        release_date=dt.datetime(2026, 3, 2, 9),
+        due_date=dt.datetime(2026, 3, 13, 19),
+        duration=20,
     )
     cw9 = Coursework(
-        course_name = "Logic Based Learning",
-        course_id = 60013,
-        coursework_name = "Learning Definite Programs",
-        release_date = dt.datetime(2026, 1, 29, 9),
-        due_date = dt.datetime(2026, 2, 9, 19),
-        duration = 10,
+        course_name="Logic Based Learning",
+        course_id=60013,
+        coursework_name="Learning Definite Programs",
+        release_date=dt.datetime(2026, 1, 29, 9),
+        due_date=dt.datetime(2026, 2, 9, 19),
+        duration=10,
     )
     cw10 = Coursework(
-        course_name = "Network and Web Security",
-        course_id = 60015,
-        coursework_name = "Assessed Coursework",
-        release_date = dt.datetime(2026, 2, 13, 9),
-        due_date = dt.datetime(2026, 2, 26, 19),
-        duration = 20,
+        course_name="Network and Web Security",
+        course_id=60015,
+        coursework_name="Assessed Coursework",
+        release_date=dt.datetime(2026, 2, 13, 9),
+        due_date=dt.datetime(2026, 2, 26, 19),
+        duration=20,
     )
 
-    working_intervals = weekly_interval(2026, 1, 5, 2026, 3, 13,
-                                        [(0, 11, 14), (0, 17, 18), (1, 12, 20), (2, 13, 18),
-                                         (3, 14, 16), (4, 16, 20), (5, 12, 20), (6, 14, 19)])
+    working_intervals = weekly_interval(
+        2026,
+        1,
+        5,
+        2026,
+        3,
+        13,
+        [(0, 11, 14), (0, 17, 18), (1, 12, 20), (2, 13, 18), (3, 14, 16), (4, 16, 20), (5, 12, 20), (6, 14, 19)],
+    )
     edf_schedule([cw1, cw2, cw3, cw4, cw5, cw6, cw7, cw8, cw9, cw10], working_intervals)
 
     expected_cw1_intervals = [

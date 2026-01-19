@@ -1,7 +1,8 @@
 from datetime import datetime
-<<<<<<< HEAD
 from enum import IntEnum
-from typing import Self, List, Tuple, Optional
+from typing import Self
+from pydantic import BaseModel, Field, model_validator
+
 
 class DayOfWeek(IntEnum):
     MONDAY = 0
@@ -11,25 +12,8 @@ class DayOfWeek(IntEnum):
     FRIDAY = 4
     SATURDAY = 5
     SUNDAY = 6
-=======
-from enum import Enum
-from typing import Self
-
-from pydantic import BaseModel, Field, model_validator
 
 
-class DayOfWeek(str, Enum):
-    """Days of the week."""
-    MONDAY = "Monday"
-    TUESDAY = "Tuesday"
-    WEDNESDAY = "Wednesday"
-    THURSDAY = "Thursday"
-    FRIDAY = "Friday"
-    SATURDAY = "Saturday"
-    SUNDAY = "Sunday"
-
-
->>>>>>> master
 class Coursework(BaseModel):
     """Docstring for Coursework."""
 
@@ -38,6 +22,7 @@ class Coursework(BaseModel):
     start: datetime
     end: datetime
     expected_time: int = Field(..., gt=0, description="Expected time to complete in MINUTES")
+
     # hard constraint validation
     @model_validator(mode="after")
     # mode == "after" means the validation runs after BaseModel validations and parsing
@@ -59,7 +44,8 @@ class Coursework(BaseModel):
 
         return self
 
-def _default_availability() -> List[Tuple[int, int, int]]:
+
+def _default_availability() -> list[tuple[int, int, int]]:
     """
     Generates the default schedule:
     - Weekdays (0-4): 19:00 to 21:00
@@ -76,6 +62,7 @@ def _default_availability() -> List[Tuple[int, int, int]]:
 
     return schedule
 
+
 # user preference / constraints
 class Config(BaseModel):
     """
@@ -84,17 +71,17 @@ class Config(BaseModel):
     and high-level 'preferred_minutes'.
     """
 
-    weekly_availability: List[Tuple[int, int, int]] = Field(
+    weekly_availability: list[tuple[int, int, int]] = Field(
         default_factory=_default_availability,
-        description="List of (day_index, start_hour, end_hour)."
+        description="List of (day_index, start_hour, end_hour).",
     )
 
-    blocked_days: List[DayOfWeek] = Field(
+    blocked_days: list[DayOfWeek] = Field(
         default_factory=list,
-        description="List of days to strictly block."
+        description="List of days to strictly block.",
     )
-    preferred_weekday_minutes: Optional[int] = Field(None, description="Target minutes for Mon-Fri")
-    preferred_weekend_minutes: Optional[int] = Field(None, description="Target minutes for Sat-Sun")
+    preferred_weekday_minutes: int | None = Field(None, description="Target minutes for Mon-Fri")
+    preferred_weekend_minutes: int | None = Field(None, description="Target minutes for Sat-Sun")
 
     @model_validator(mode="after")
     def resolve_and_validate_config(self) -> Self:
@@ -107,8 +94,7 @@ class Config(BaseModel):
 
         has_manual_availability = "weekly_availability" in user_set_fields
         has_preferred_minutes = (
-            "preferred_weekday_minutes" in user_set_fields or
-            "preferred_weekend_minutes" in user_set_fields
+            "preferred_weekday_minutes" in user_set_fields or "preferred_weekend_minutes" in user_set_fields
         )
 
         # Mutually Exclusive Check
@@ -124,12 +110,14 @@ class Config(BaseModel):
             wd_mins = self.preferred_weekday_minutes if self.preferred_weekday_minutes is not None else 120
             we_mins = self.preferred_weekend_minutes if self.preferred_weekend_minutes is not None else 300
             new_schedule = []
+
             def make_slot(day_idx, minutes, end_hour):
                 if minutes <= 0:
                     return None
                 hours_needed = minutes / 60
                 start_hour = max(0, int(end_hour - hours_needed))
                 return (day_idx, start_hour, end_hour)
+
             # Weekdays (End at 22:00)
             for d in range(5):
                 slot = make_slot(d, wd_mins, end_hour=22)
@@ -157,16 +145,10 @@ class Config(BaseModel):
 
         return self
 
+
 class ScheduleRequest(BaseModel):
-<<<<<<< HEAD
     courseworks: list[Coursework] = Field(..., description="List of coursework items to be scheduled")
-    config: Config = Field(default_factory=Config)
-    #config is optional, if no config provided, assume 2 hr weekday, 5hr weekend workload
+    config: Config = Field(default_factory=Config.model_construct)
+    # config is optional, if no config provided, assume 2 hr weekday, 5hr weekend workload
     # but i feel kinda bad, assume people are accepting this, if not they have to give the config
     # tell what intervals they are available to work on tasks
-
-=======
-    """INSERTDOCSTRIN."""
-    courseworks: list[Coursework] = Field(..., description="List of coursework items to be scheduled")
-    config: Config
->>>>>>> master

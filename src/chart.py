@@ -46,7 +46,7 @@ def plot_schedule(schedule: Schedule, img_format: ChartFormat) -> bytes:
 
     # one day in milliseconds
     one_day_ms = 24 * 60 * 60 * 1000
-    bar_width = 0.8 # width of a bar as a fraction of one day
+    bar_width = 0.8  # width of a bar as a fraction of one day
     fig.update_traces(width=one_day_ms * bar_width)
 
     return fig.to_image(format=img_format.value)

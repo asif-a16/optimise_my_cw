@@ -7,11 +7,13 @@ from src.main import app
 
 client = TestClient(app)
 
+
 # Helper to generate fresh dates
 def get_dates():
     start = datetime.now()
     end = start + timedelta(days=5)
     return start.isoformat(), end.isoformat()
+
 
 def test_valid_schedule_defaults():
     """
@@ -22,13 +24,7 @@ def test_valid_schedule_defaults():
 
     payload = {
         "courseworks": [
-            {
-                "name": "Default Task",
-                "module": "DEF101",
-                "start": start_str,
-                "end": end_str,
-                "expected_time": 60
-            }
+            {"name": "Default Task", "module": "DEF101", "start": start_str, "end": end_str, "expected_time": 60}
         ]
         # No 'config' field provided
     }
@@ -47,24 +43,19 @@ def test_valid_schedule_preferred_minutes():
 
     payload = {
         "courseworks": [
-            {
-                "name": "Quick Task",
-                "module": "PREF101",
-                "start": start_str,
-                "end": end_str,
-                "expected_time": 60
-            }
+            {"name": "Quick Task", "module": "PREF101", "start": start_str, "end": end_str, "expected_time": 60}
         ],
         "config": {
             # User wants 1 hour (60 mins) per weekday
             "preferred_weekday_minutes": 60,
             # Block Sunday (6)
-            "blocked_days": [6]
-        }
+            "blocked_days": [6],
+        },
     }
 
     response = client.post("/schedule", json=payload)
-    assert response.status_code == 200
+    assert response.status_code == status.HTTP_200_OK
+
 
 def test_valid_schedule_manual_availability():
     """
@@ -75,22 +66,17 @@ def test_valid_schedule_manual_availability():
 
     payload = {
         "courseworks": [
-            {
-                "name": "Manual Task",
-                "module": "MAN101",
-                "start": start_str,
-                "end": end_str,
-                "expected_time": 60
-            }
+            {"name": "Manual Task", "module": "MAN101", "start": start_str, "end": end_str, "expected_time": 60}
         ],
         "config": {
             # Monday (0): 9am to 5pm (17:00)
             "weekly_availability": [[0, 9, 17]]
-        }
+        },
     }
 
     response = client.post("/schedule", json=payload)
     assert response.status_code == 200
+
 
 def test_conflict_config_ambiguity():
     """
@@ -102,19 +88,13 @@ def test_conflict_config_ambiguity():
 
     payload = {
         "courseworks": [
-            {
-                "name": "Confused Task",
-                "module": "ERR101",
-                "start": start_str,
-                "end": end_str,
-                "expected_time": 60
-            }
+            {"name": "Confused Task", "module": "ERR101", "start": start_str, "end": end_str, "expected_time": 60}
         ],
         "config": {
             # ERROR: Cannot provide both!
             "weekly_availability": [[0, 9, 17]],
-            "preferred_weekday_minutes": 60
-        }
+            "preferred_weekday_minutes": 60,
+        },
     }
 
     response = client.post("/schedule", json=payload)
@@ -123,12 +103,13 @@ def test_conflict_config_ambiguity():
     assert response.status_code == 422
     assert "Ambiguous Configuration" in response.text
 
+
 def test_invalid_date_logic():
     """
     Test 5: Hard Constraint (End < Start).
     """
     start = datetime.now()
-    end = start - timedelta(days=1) # Error
+    end = start - timedelta(days=1)  # Error
 
     payload = {
         "courseworks": [
@@ -146,6 +127,7 @@ def test_invalid_date_logic():
     assert response.status_code == 422
     assert "End date must be after start date" in response.text
 
+
 def test_impossible_feasibility():
     """
     Test 6: Physics Constraint (Needs 100h, has 1h).
@@ -161,7 +143,7 @@ def test_impossible_feasibility():
                 "start": start.isoformat(),
                 "end": end.isoformat(),
                 # Needs 100 hours (6000 mins) in a 1 hour window
-                "expected_time": 6000
+                "expected_time": 6000,
             }
         ]
     }
@@ -170,6 +152,7 @@ def test_impossible_feasibility():
     assert response.status_code == 422
     assert "impossible" in response.text
 
+
 def test_invalid_config_blocked_days_limit():
     """
     Test 7: Blocking all 7 days.
@@ -177,18 +160,17 @@ def test_invalid_config_blocked_days_limit():
     start_str, end_str = get_dates()
 
     payload = {
-        "courseworks": [
-            { "name": "Task", "module": "T1", "start": start_str, "end": end_str, "expected_time": 60 }
-        ],
+        "courseworks": [{"name": "Task", "module": "T1", "start": start_str, "end": end_str, "expected_time": 60}],
         "config": {
             # Block 0-6 (Mon-Sun)
             "blocked_days": [0, 1, 2, 3, 4, 5, 6]
-        }
+        },
     }
 
     response = client.post("/schedule", json=payload)
     assert response.status_code == 422
     assert "All days are blocked" in response.text
+
 
 def test_invalid_availability_times():
     """
@@ -197,13 +179,11 @@ def test_invalid_availability_times():
     start_str, end_str = get_dates()
 
     payload = {
-        "courseworks": [
-            { "name": "Task", "module": "T1", "start": start_str, "end": end_str, "expected_time": 60 }
-        ],
+        "courseworks": [{"name": "Task", "module": "T1", "start": start_str, "end": end_str, "expected_time": 60}],
         "config": {
             # Invalid: Start (18) is after End (9)
             "weekly_availability": [[0, 18, 9]]
-        }
+        },
     }
 
     response = client.post("/schedule", json=payload)
