@@ -93,12 +93,19 @@ deploy:
      - docker compose down
      - docker compose up -d
 
-image: node:lts
-create-pages:
+deploy docs:
+  stage: deploy
+  # The Docker image that will be used to build your app
+  image: node:lts
+  before_script: []
+  script: echo "Publishing Docs"
   pages:
     # The folder that contains the files to be exposed at the Page URL
     publish: public
-  rules:
-    # # This ensures that only pushes to the default branch will trigger
-    # # a pages deploy
-    # - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+  artifacts:
+      paths:
+        - public
+  # rules:
+  #   # This ensures that only pushes to the default branch will trigger
+  #   # a pages deploy
+  #   - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
