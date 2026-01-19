@@ -12,6 +12,7 @@ app = FastAPI()
 def create_schedule(request: ScheduleRequest) -> dict:
     """Returns a schedule given the input tasks."""
     # For Thames: Have this properly pass through the scheduler
+    # Also once that is done replace the status code and the status code in the tests
     return {
         "message": "This endpoint is a WIP",
         "data_summary": {
