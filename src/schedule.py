@@ -5,6 +5,7 @@ def edf_schedule(
     courseworks: list[models.Coursework],
     working_intervals: list[tuple[dt.datetime, dt.datetime]],
 ) -> dict[models.Coursework, list[tuple[dt.datetime, dt.datetime]]]:
+
     """
     Earliest Deadline First Scheduler - Assumes there are enough intervals to finish all pieces of coursework.
 

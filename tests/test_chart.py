@@ -9,7 +9,7 @@ test_cw = Coursework(
     start = dt.datetime(2026, 1, 19, 9),
     end = dt.datetime(2026, 1, 25, 23, 59),
     expected_time = 120)
-test_data: Schedule = dict()
+test_data: Schedule = {test_cw: []}
 test_interval = (dt.datetime(2026, 1, 19, 9), dt.datetime(2026, 1, 19, 11))
 test_data[test_cw].append(test_interval)
 
