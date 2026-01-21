@@ -1,9 +1,18 @@
-import plotly.express as px
 import datetime as dt
 from enum import Enum
+
+import plotly.express as px
+import plotly.io as pio
+
 from src import models
 
 Schedule = list[tuple[models.Coursework, list[tuple[dt.datetime, dt.datetime]]]]
+
+pio.defaults.chromium_args = (
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--disable-gpu",
+)
 
 
 class ChartFormat(Enum):

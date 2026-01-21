@@ -92,6 +92,9 @@ deploy:
      - docker compose pull
      - docker compose down
      - docker compose up -d
+  after_script:
+    - sleep 5
+    - wget http://cloud-vm-42-246.doc.ic.ac.uk/status
 
 deploy docs:
   stage: deploy

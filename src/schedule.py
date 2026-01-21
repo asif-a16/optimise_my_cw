@@ -1,13 +1,13 @@
 import datetime as dt
+
 from src import models
+
 
 def edf_schedule(
     courseworks: list[models.Coursework],
     working_intervals: list[tuple[dt.datetime, dt.datetime]],
 ) -> list[tuple[models.Coursework, list[tuple[dt.datetime, dt.datetime]]]]:
-    """
-    Summary:
-        Earliest Deadline First Scheduler - Assumes there are enough intervals to finish all pieces of coursework.
+    """Summary: Earliest Deadline First Scheduler - Assumes schedule is possible.
 
     Args:
         courseworks: List of courseworks to schedule.
@@ -16,10 +16,10 @@ def edf_schedule(
     Returns:
         A list of tuples mapping courseworks to their scheduled timeslots.
     """
-
     remaining_time: list[int] = [cw.expected_time for cw in courseworks]
 
-    work_intervals: list[tuple[models.Coursework, list[tuple[dt.datetime, dt.datetime]]]] = [(cw, []) for cw in courseworks]
+    work_intervals: list[tuple[models.Coursework, list[tuple[dt.datetime, dt.datetime]]]] \
+        = [(cw, []) for cw in courseworks]
 
     for work_start, work_end in working_intervals:
         current_time = work_start
@@ -39,9 +39,9 @@ def edf_schedule(
 
             i = min(
                 available_indices,
-                key=lambda x: (courseworks[x].end, remaining_time[x], courseworks[x].module)
+                key=lambda x: (courseworks[x].end, remaining_time[x], courseworks[x].module),
             )
-            cw = courseworks[i]
+            # cw = courseworks[i]  # noqa: ERA001
 
             finish_time = current_time + dt.timedelta(minutes=remaining_time[i])
             next_release = min(

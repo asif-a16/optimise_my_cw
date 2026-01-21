@@ -1,8 +1,8 @@
 import datetime as dt
 
+from src import models
 from src.datetime_helpers import daily_interval, weekly_interval
 from src.schedule import edf_schedule
-from src import models
 
 
 # Tests edf_schedule and daily_interval
