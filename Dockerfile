@@ -37,6 +37,7 @@ RUN mkdir -p /home/app/.cache && chown -R app:app /home/app
 # Crucial: Tell the browser to run without a sandbox
 ENV CHROME_BIN=/usr/bin/chromium
 ENV CHROME_PATH=/usr/bin/chromium
+ENV KALEIDO_EXECUTABLE=/usr/bin/chromium
 ENV PYTHONUNBUFFERED=1
 
 COPY src ./src

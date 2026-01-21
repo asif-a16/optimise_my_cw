@@ -7,7 +7,7 @@ from src import schedule
 
 Schedule = list[schedule.Coursework]
 
-pio.kaleido.scope.chromium_args = (
+pio.defaults.chromium_args = (
     "--no-sandbox",
     "--disable-dev-shm-usage",
     "--disable-gpu",
