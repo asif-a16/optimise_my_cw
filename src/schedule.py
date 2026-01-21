@@ -18,15 +18,15 @@ def edf_schedule(
     """
     remaining_time: list[int] = [cw.expected_time for cw in courseworks]
 
-    work_intervals: list[tuple[models.Coursework, list[tuple[dt.datetime, dt.datetime]]]] \
-        = [(cw, []) for cw in courseworks]
+    work_intervals: list[tuple[models.Coursework, list[tuple[dt.datetime, dt.datetime]]]] = [
+        (cw, []) for cw in courseworks
+    ]
 
     for work_start, work_end in working_intervals:
         current_time = work_start
         while current_time < work_end:
             available_indices = [
-                i for i, cw in enumerate(courseworks)
-                if cw.start <= current_time and remaining_time[i] > 0
+                i for i, cw in enumerate(courseworks) if cw.start <= current_time and remaining_time[i] > 0
             ]
 
             if not available_indices:

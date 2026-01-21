@@ -39,7 +39,7 @@ def plot_schedule(schedule: Schedule, img_format: ChartFormat) -> bytes:
     modules = []
     durations = []
 
-    for cw,_ in schedule:
+    for cw, _ in schedule:
         dates.append(cw.start.date())
         modules.append(cw.name)
         durations.append(cw.expected_time)
