@@ -3,7 +3,7 @@ import datetime as dt
 from enum import Enum
 from src import models
 
-Schedule = dict[models.Coursework, list[tuple[dt.datetime, dt.datetime]]]
+Schedule = list[tuple[models.Coursework, list[tuple[dt.datetime, dt.datetime]]]]
 
 
 class ChartFormat(Enum):
@@ -30,7 +30,7 @@ def plot_schedule(schedule: Schedule, img_format: ChartFormat) -> bytes:
     modules = []
     durations = []
 
-    for cw in schedule:
+    for cw,_ in schedule:
         dates.append(cw.start.date())
         modules.append(cw.name)
         durations.append(cw.expected_time)

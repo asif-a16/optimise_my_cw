@@ -40,8 +40,11 @@ def test_edf_scheduler_1() -> None:
         (dt.datetime(2026, 1, 21, 8), dt.datetime(2026, 1, 21, 12)),
     ]
 
-    assert result[cw1] == expected_cw1_intervals, f"CW1 schedule incorrect: {result[cw1]}"
-    assert result[cw2] == expected_cw2_intervals, f"CW2 schedule incorrect: {result[cw2]}"
+    # Convert result list to dict for easier lookup
+    result_dict = {cw: intervals for cw, intervals in result}
+
+    assert result_dict[cw1] == expected_cw1_intervals, f"CW1 schedule incorrect: {result_dict[cw1]}"
+    assert result_dict[cw2] == expected_cw2_intervals, f"CW2 schedule incorrect: {result_dict[cw2]}"
     print("EDF test 1 passed")
 
 
@@ -206,14 +209,17 @@ def test_edf_scheduler_2() -> None:
         (dt.datetime(2026, 2, 16, 11), dt.datetime(2026, 2, 16, 14)),
     ]
 
-    assert result[cw1] == expected_cw1_intervals, f"CW1 schedule incorrect: {result[cw1]}"
-    assert result[cw2] == expected_cw2_intervals, f"CW2 schedule incorrect: {result[cw2]}"
-    assert result[cw3] == expected_cw3_intervals, f"CW3 schedule incorrect: {result[cw3]}"
-    assert result[cw4] == expected_cw4_intervals, f"CW4 schedule incorrect: {result[cw4]}"
-    assert result[cw5] == expected_cw5_intervals, f"CW5 schedule incorrect: {result[cw5]}"
-    assert result[cw6] == expected_cw6_intervals, f"CW6 schedule incorrect: {result[cw6]}"
-    assert result[cw7] == expected_cw7_intervals, f"CW7 schedule incorrect: {result[cw7]}"
-    assert result[cw8] == expected_cw8_intervals, f"CW8 schedule incorrect: {result[cw8]}"
-    assert result[cw9] == expected_cw9_intervals, f"CW9 schedule incorrect: {result[cw9]}"
-    assert result[cw10] == expected_cw10_intervals, f"CW10 schedule incorrect: {result[cw10]}"
+    # Convert result list to dict for easier lookup
+    result_dict = {cw: intervals for cw, intervals in result}
+
+    assert result_dict[cw1] == expected_cw1_intervals, f"CW1 schedule incorrect: {result_dict[cw1]}"
+    assert result_dict[cw2] == expected_cw2_intervals, f"CW2 schedule incorrect: {result_dict[cw2]}"
+    assert result_dict[cw3] == expected_cw3_intervals, f"CW3 schedule incorrect: {result_dict[cw3]}"
+    assert result_dict[cw4] == expected_cw4_intervals, f"CW4 schedule incorrect: {result_dict[cw4]}"
+    assert result_dict[cw5] == expected_cw5_intervals, f"CW5 schedule incorrect: {result_dict[cw5]}"
+    assert result_dict[cw6] == expected_cw6_intervals, f"CW6 schedule incorrect: {result_dict[cw6]}"
+    assert result_dict[cw7] == expected_cw7_intervals, f"CW7 schedule incorrect: {result_dict[cw7]}"
+    assert result_dict[cw8] == expected_cw8_intervals, f"CW8 schedule incorrect: {result_dict[cw8]}"
+    assert result_dict[cw9] == expected_cw9_intervals, f"CW9 schedule incorrect: {result_dict[cw9]}"
+    assert result_dict[cw10] == expected_cw10_intervals, f"CW10 schedule incorrect: {result_dict[cw10]}"
     print("EDF test 2 passed")
