@@ -1,6 +1,4 @@
 import datetime as dt
-from typing import Self
-
 from src import models
 
 def edf_schedule(

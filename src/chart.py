@@ -1,8 +1,6 @@
-from enum import Enum
-
 import plotly.express as px
 import datetime as dt
-
+from enum import Enum
 from src import models
 
 Schedule = dict[models.Coursework, list[tuple[dt.datetime, dt.datetime]]]
@@ -32,7 +30,7 @@ def plot_schedule(schedule: Schedule, img_format: ChartFormat) -> bytes:
     modules = []
     durations = []
 
-    for cw, intervals in schedule.items():
+    for cw in schedule.keys():
         dates.append(cw.start.date())
         modules.append(cw.name)
         durations.append(cw.expected_time)
