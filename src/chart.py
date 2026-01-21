@@ -1,11 +1,12 @@
+import datetime as dt
 from enum import Enum
 
 import plotly.express as px
 import plotly.io as pio
 
-from src import schedule
+from src import models
 
-Schedule = list[schedule.Coursework]
+Schedule = list[tuple[models.Coursework, list[tuple[dt.datetime, dt.datetime]]]]
 
 pio.defaults.chromium_args = (
     "--no-sandbox",
@@ -38,10 +39,10 @@ def plot_schedule(schedule: Schedule, img_format: ChartFormat) -> bytes:
     modules = []
     durations = []
 
-    for cw in schedule:
-        dates.append(cw.release_date.date())
-        modules.append(cw.course_name)
-        durations.append(cw.duration)
+    for cw,_ in schedule:
+        dates.append(cw.start.date())
+        modules.append(cw.name)
+        durations.append(cw.expected_time)
 
     fig = px.bar(
         x=dates,

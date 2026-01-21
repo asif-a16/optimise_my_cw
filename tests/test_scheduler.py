@@ -1,32 +1,30 @@
 import datetime as dt
 
+from src import models
 from src.datetime_helpers import daily_interval, weekly_interval
-from src.schedule import Coursework, edf_schedule
+from src.schedule import edf_schedule
 
 
 # Tests edf_schedule and daily_interval
 def test_edf_scheduler_1() -> None:
-    cw1 = Coursework(
-        course_name="How to Become a Yogurt Male",
-        course_id=1,
-        coursework_name="Making Your Own Yogurt",
-        release_date=dt.datetime(2026, 1, 19, 11),
-        due_date=dt.datetime(2026, 1, 30, 7),
-        duration=20,
+    cw1 = models.Coursework(
+        name="Making Your Own Yogurt",
+        module="How to Become a Yogurt Male",
+        start=dt.datetime(2026, 1, 19, 11),
+        end=dt.datetime(2026, 1, 30, 7),
+        expected_time=20 * 60,  # 20 hours in minutes
     )
 
-    cw2 = Coursework(
-        course_name="How to Become a E-Girl",
-        course_id=2,
-        coursework_name="DIY Tails",
-        release_date=dt.datetime(2026, 1, 20, 9),
-        due_date=dt.datetime(2026, 1, 23, 19),
-        duration=12,
+    cw2 = models.Coursework(
+        name="DIY Tails",
+        module="How to Become a E-Girl",
+        start=dt.datetime(2026, 1, 20, 9),
+        end=dt.datetime(2026, 1, 23, 19),
+        expected_time=12 * 60,  # 12 hours in minutes
     )
-
     working_intervals = daily_interval((2026, 1, 19), (2026, 1, 21), [(8, 13), (14, 18)])
 
-    edf_schedule([cw1, cw2], working_intervals)
+    result = edf_schedule([cw1, cw2], working_intervals)
 
     expected_cw1_intervals = [
         (dt.datetime(2026, 1, 19, 11), dt.datetime(2026, 1, 19, 13)),
@@ -42,92 +40,82 @@ def test_edf_scheduler_1() -> None:
         (dt.datetime(2026, 1, 21, 8), dt.datetime(2026, 1, 21, 12)),
     ]
 
-    assert cw1.work_intervals == expected_cw1_intervals, f"CW1 schedule incorrect: {cw1.work_intervals}"
-    assert cw2.work_intervals == expected_cw2_intervals, f"CW2 schedule incorrect: {cw2.work_intervals}"
+    assert result[0][1] == expected_cw1_intervals, f"CW1 schedule incorrect: {result[0][1]}"
+    assert result[1][1] == expected_cw2_intervals, f"CW2 schedule incorrect: {result[1][1]}"
     print("EDF test 1 passed")
 
 
 # Tests edf_schedule and weekly_interval
 def test_edf_scheduler_2() -> None:
-    cw1 = Coursework(
-        course_name="Deep Learning",
-        course_id=60034,
-        coursework_name="Make machine learning deep",
-        release_date=dt.datetime(2026, 1, 5, 7),
-        due_date=dt.datetime(2026, 1, 30, 19),
-        duration=8,
+    cw1 = models.Coursework(
+        name="Make machine learning deep",
+        module="Deep Learning",
+        start=dt.datetime(2026, 1, 5, 7),
+        end=dt.datetime(2026, 1, 30, 19),
+        expected_time=8 * 60,  # 8 hours in minutes
     )
-    cw2 = Coursework(
-        course_name="Deep Learning",
-        course_id=60034,
-        coursework_name="Generative Models",
-        release_date=dt.datetime(2026, 1, 30, 9),
-        due_date=dt.datetime(2026, 2, 27, 19),
-        duration=16,
+    cw2 = models.Coursework(
+        name="Generative Models",
+        module="Deep Learning",
+        start=dt.datetime(2026, 1, 30, 9),
+        end=dt.datetime(2026, 2, 27, 19),
+        expected_time=16 * 60,  # 16 hours in minutes
     )
-    cw3 = Coursework(
-        course_name="Year 3 Software Engineering Group Project",
-        course_id=60021,
-        coursework_name="Checkpoint 1",
-        release_date=dt.datetime(2026, 1, 12, 0),
-        due_date=dt.datetime(2026, 1, 23, 19),
-        duration=20,
+    cw3 = models.Coursework(
+        name="Checkpoint 1",
+        module="Year 3 Software Engineering Group Project",
+        start=dt.datetime(2026, 1, 12, 0),
+        end=dt.datetime(2026, 1, 23, 19),
+        expected_time=20 * 60,  # 20 hours in minutes
     )
-    cw4 = Coursework(
-        course_name="Year 3 Software Engineering Group Project",
-        course_id=60021,
-        coursework_name="Checkpoint 2",
-        release_date=dt.datetime(2026, 1, 24, 0),
-        due_date=dt.datetime(2026, 2, 6, 19),
-        duration=20,
+    cw4 = models.Coursework(
+        name="Checkpoint 2",
+        module="Year 3 Software Engineering Group Project",
+        start=dt.datetime(2026, 1, 24, 0),
+        end=dt.datetime(2026, 2, 6, 19),
+        expected_time=20 * 60,  # 20 hours in minutes
     )
-    cw5 = Coursework(
-        course_name="Year 3 Software Engineering Group Project",
-        course_id=60021,
-        coursework_name="Checkpoint 3",
-        release_date=dt.datetime(2026, 2, 7, 0),
-        due_date=dt.datetime(2026, 2, 20, 19),
-        duration=20,
+    cw5 = models.Coursework(
+        name="Checkpoint 3",
+        module="Year 3 Software Engineering Group Project",
+        start=dt.datetime(2026, 2, 7, 0),
+        end=dt.datetime(2026, 2, 20, 19),
+        expected_time=20 * 60,  # 20 hours in minutes
     )
-    cw6 = Coursework(
-        course_name="Year 3 Software Engineering Group Project",
-        course_id=60021,
-        coursework_name="Checkpoint 4",
-        release_date=dt.datetime(2026, 2, 21, 0),
-        due_date=dt.datetime(2026, 3, 6, 19),
-        duration=20,
+    cw6 = models.Coursework(
+        name="Checkpoint 4",
+        module="Year 3 Software Engineering Group Project",
+        start=dt.datetime(2026, 2, 21, 0),
+        end=dt.datetime(2026, 3, 6, 19),
+        expected_time=20 * 60,  # 20 hours in minutes
     )
-    cw7 = Coursework(
-        course_name="Year 3 Software Engineering Group Project",
-        course_id=60021,
-        coursework_name="Group Project Report",
-        release_date=dt.datetime(2026, 2, 23, 9),
-        due_date=dt.datetime(2026, 3, 6, 19),
-        duration=15,
+    cw7 = models.Coursework(
+        name="Group Project Report",
+        module="Year 3 Software Engineering Group Project",
+        start=dt.datetime(2026, 2, 23, 9),
+        end=dt.datetime(2026, 3, 6, 19),
+        expected_time=15 * 60,  # 15 hours in minutes
     )
-    cw8 = Coursework(
-        course_name="Year 3 Software Engineering Group Project",
-        course_id=60021,
-        coursework_name="Presentation Slides",
-        release_date=dt.datetime(2026, 3, 2, 9),
-        due_date=dt.datetime(2026, 3, 13, 19),
-        duration=20,
+    cw8 = models.Coursework(
+        name="Presentation Slides",
+        module="Year 3 Software Engineering Group Project",
+        start=dt.datetime(2026, 3, 2, 9),
+        end=dt.datetime(2026, 3, 13, 19),
+        expected_time=20 * 60,  # 20 hours in minutes
     )
-    cw9 = Coursework(
-        course_name="Logic Based Learning",
-        course_id=60013,
-        coursework_name="Learning Definite Programs",
-        release_date=dt.datetime(2026, 1, 29, 9),
-        due_date=dt.datetime(2026, 2, 9, 19),
-        duration=10,
+    cw9 = models.Coursework(
+        name="Learning Definite Programs",
+        module="Logic Based Learning",
+        start=dt.datetime(2026, 1, 29, 9),
+        end=dt.datetime(2026, 2, 9, 19),
+        expected_time=10 * 60,  # 10 hours in minutes
     )
-    cw10 = Coursework(
-        course_name="Network and Web Security",
-        course_id=60015,
-        coursework_name="Assessed Coursework",
-        release_date=dt.datetime(2026, 2, 13, 9),
-        due_date=dt.datetime(2026, 2, 26, 19),
-        duration=20,
+    cw10 = models.Coursework(
+        name="Assessed Coursework",
+        module="Network and Web Security",
+        start=dt.datetime(2026, 2, 13, 9),
+        end=dt.datetime(2026, 2, 26, 19),
+        expected_time=20 * 60,  # 20 hours in minutes
     )
 
     working_intervals = weekly_interval(
@@ -139,7 +127,8 @@ def test_edf_scheduler_2() -> None:
         13),
         [(0, 11, 14), (0, 17, 18), (1, 12, 20), (2, 13, 18), (3, 14, 16), (4, 16, 20), (5, 12, 20), (6, 14, 19)],
     )
-    edf_schedule([cw1, cw2, cw3, cw4, cw5, cw6, cw7, cw8, cw9, cw10], working_intervals)
+
+    result = edf_schedule([cw1, cw2, cw3, cw4, cw5, cw6, cw7, cw8, cw9, cw10], working_intervals)
 
     expected_cw1_intervals = [
         (dt.datetime(2026, 1, 5, 11), dt.datetime(2026, 1, 5, 14)),
@@ -217,14 +206,14 @@ def test_edf_scheduler_2() -> None:
         (dt.datetime(2026, 2, 16, 11), dt.datetime(2026, 2, 16, 14)),
     ]
 
-    assert cw1.work_intervals == expected_cw1_intervals, f"CW1 schedule incorrect: {cw1.work_intervals}"
-    assert cw2.work_intervals == expected_cw2_intervals, f"CW2 schedule incorrect: {cw2.work_intervals}"
-    assert cw3.work_intervals == expected_cw3_intervals, f"CW3 schedule incorrect: {cw3.work_intervals}"
-    assert cw4.work_intervals == expected_cw4_intervals, f"CW4 schedule incorrect: {cw4.work_intervals}"
-    assert cw5.work_intervals == expected_cw5_intervals, f"CW5 schedule incorrect: {cw5.work_intervals}"
-    assert cw6.work_intervals == expected_cw6_intervals, f"CW6 schedule incorrect: {cw6.work_intervals}"
-    assert cw7.work_intervals == expected_cw7_intervals, f"CW7 schedule incorrect: {cw7.work_intervals}"
-    assert cw8.work_intervals == expected_cw8_intervals, f"CW8 schedule incorrect: {cw8.work_intervals}"
-    assert cw9.work_intervals == expected_cw9_intervals, f"CW9 schedule incorrect: {cw9.work_intervals}"
-    assert cw10.work_intervals == expected_cw10_intervals, f"CW10 schedule incorrect: {cw10.work_intervals}"
+    assert result[0][1] == expected_cw1_intervals, f"CW1 schedule incorrect: {result[0][1]}"
+    assert result[1][1] == expected_cw2_intervals, f"CW2 schedule incorrect: {result[1][1]}"
+    assert result[2][1] == expected_cw3_intervals, f"CW3 schedule incorrect: {result[2][1]}"
+    assert result[3][1] == expected_cw4_intervals, f"CW4 schedule incorrect: {result[3][1]}"
+    assert result[4][1] == expected_cw5_intervals, f"CW5 schedule incorrect: {result[4][1]}"
+    assert result[5][1] == expected_cw6_intervals, f"CW6 schedule incorrect: {result[5][1]}"
+    assert result[6][1] == expected_cw7_intervals, f"CW7 schedule incorrect: {result[6][1]}"
+    assert result[7][1] == expected_cw8_intervals, f"CW8 schedule incorrect: {result[7][1]}"
+    assert result[8][1] == expected_cw9_intervals, f"CW9 schedule incorrect: {result[8][1]}"
+    assert result[9][1] == expected_cw10_intervals, f"CW10 schedule incorrect: {result[9][1]}"
     print("EDF test 2 passed")
