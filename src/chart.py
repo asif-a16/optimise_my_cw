@@ -1,10 +1,17 @@
 from enum import Enum
 
 import plotly.express as px
+import plotly.io as pio
 
 from src import schedule
 
 Schedule = list[schedule.Coursework]
+
+pio.kaleido.scope.chromium_args = (
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--disable-gpu",
+)
 
 
 class ChartFormat(Enum):
