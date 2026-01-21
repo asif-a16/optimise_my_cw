@@ -26,7 +26,7 @@ def test_edf_scheduler_1() -> None:
 
     working_intervals = daily_interval((2026, 1, 19), (2026, 1, 21), [(8, 13), (14, 18)])
 
-    edf_schedule([cw1, cw2], working_intervals)
+    result = edf_schedule([cw1, cw2], working_intervals)
 
     expected_cw1_intervals = [
         (dt.datetime(2026, 1, 19, 11), dt.datetime(2026, 1, 19, 13)),
@@ -42,8 +42,8 @@ def test_edf_scheduler_1() -> None:
         (dt.datetime(2026, 1, 21, 8), dt.datetime(2026, 1, 21, 12)),
     ]
 
-    assert cw1.work_intervals == expected_cw1_intervals, f"CW1 schedule incorrect: {cw1.work_intervals}"
-    assert cw2.work_intervals == expected_cw2_intervals, f"CW2 schedule incorrect: {cw2.work_intervals}"
+    assert result[cw1] == expected_cw1_intervals, f"CW1 schedule incorrect: {result[cw1]}"
+    assert result[cw2] == expected_cw2_intervals, f"CW2 schedule incorrect: {result[cw2]}"
     print("EDF test 1 passed")
 
 
@@ -139,7 +139,8 @@ def test_edf_scheduler_2() -> None:
         13),
         [(0, 11, 14), (0, 17, 18), (1, 12, 20), (2, 13, 18), (3, 14, 16), (4, 16, 20), (5, 12, 20), (6, 14, 19)],
     )
-    edf_schedule([cw1, cw2, cw3, cw4, cw5, cw6, cw7, cw8, cw9, cw10], working_intervals)
+
+    result = edf_schedule([cw1, cw2, cw3, cw4, cw5, cw6, cw7, cw8, cw9, cw10], working_intervals)
 
     expected_cw1_intervals = [
         (dt.datetime(2026, 1, 5, 11), dt.datetime(2026, 1, 5, 14)),
@@ -217,14 +218,14 @@ def test_edf_scheduler_2() -> None:
         (dt.datetime(2026, 2, 16, 11), dt.datetime(2026, 2, 16, 14)),
     ]
 
-    assert cw1.work_intervals == expected_cw1_intervals, f"CW1 schedule incorrect: {cw1.work_intervals}"
-    assert cw2.work_intervals == expected_cw2_intervals, f"CW2 schedule incorrect: {cw2.work_intervals}"
-    assert cw3.work_intervals == expected_cw3_intervals, f"CW3 schedule incorrect: {cw3.work_intervals}"
-    assert cw4.work_intervals == expected_cw4_intervals, f"CW4 schedule incorrect: {cw4.work_intervals}"
-    assert cw5.work_intervals == expected_cw5_intervals, f"CW5 schedule incorrect: {cw5.work_intervals}"
-    assert cw6.work_intervals == expected_cw6_intervals, f"CW6 schedule incorrect: {cw6.work_intervals}"
-    assert cw7.work_intervals == expected_cw7_intervals, f"CW7 schedule incorrect: {cw7.work_intervals}"
-    assert cw8.work_intervals == expected_cw8_intervals, f"CW8 schedule incorrect: {cw8.work_intervals}"
-    assert cw9.work_intervals == expected_cw9_intervals, f"CW9 schedule incorrect: {cw9.work_intervals}"
-    assert cw10.work_intervals == expected_cw10_intervals, f"CW10 schedule incorrect: {cw10.work_intervals}"
+    assert result[cw1] == expected_cw1_intervals, f"CW1 schedule incorrect: {result[cw1]}"
+    assert result[cw2] == expected_cw2_intervals, f"CW2 schedule incorrect: {result[cw2]}"
+    assert result[cw3] == expected_cw3_intervals, f"CW3 schedule incorrect: {result[cw3]}"
+    assert result[cw4] == expected_cw4_intervals, f"CW4 schedule incorrect: {result[cw4]}"
+    assert result[cw5] == expected_cw5_intervals, f"CW5 schedule incorrect: {result[cw5]}"
+    assert result[cw6] == expected_cw6_intervals, f"CW6 schedule incorrect: {result[cw6]}"
+    assert result[cw7] == expected_cw7_intervals, f"CW7 schedule incorrect: {result[cw7]}"
+    assert result[cw8] == expected_cw8_intervals, f"CW8 schedule incorrect: {result[cw8]}"
+    assert result[cw9] == expected_cw9_intervals, f"CW9 schedule incorrect: {result[cw9]}"
+    assert result[cw10] == expected_cw10_intervals, f"CW10 schedule incorrect: {result[cw10]}"
     print("EDF test 2 passed")

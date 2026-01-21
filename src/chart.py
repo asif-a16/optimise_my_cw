@@ -1,10 +1,11 @@
 from enum import Enum
 
 import plotly.express as px
+import datetime as dt
 
-from src import schedule
+from src import models
 
-Schedule = list[schedule.Coursework]
+Schedule = dict[models.Coursework, list[tuple[dt.datetime, dt.datetime]]]
 
 
 class ChartFormat(Enum):
@@ -31,10 +32,10 @@ def plot_schedule(schedule: Schedule, img_format: ChartFormat) -> bytes:
     modules = []
     durations = []
 
-    for cw in schedule:
-        dates.append(cw.release_date.date())
-        modules.append(cw.course_name)
-        durations.append(cw.duration)
+    for cw, intervals in schedule.items():
+        dates.append(cw.start.date())
+        modules.append(cw.name)
+        durations.append(cw.expected_time)
 
     fig = px.bar(
         x=dates,

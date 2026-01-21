@@ -3,7 +3,7 @@ from fastapi import FastAPI, Response, status
 from src.chart import ChartFormat, plot_schedule
 from src.datetime_helpers import daily_interval
 from src.models import ScheduleRequest
-from src.schedule import edf_schedule_api
+from src.schedule import edf_schedule
 
 app = FastAPI()
 
@@ -27,5 +27,5 @@ def create_schedule_graph(request: ScheduleRequest, img_format: ChartFormat = Ch
     """Returns a schedule chart based on the provided coursework and working intervals."""
     # hardcoded in for now
     working_intervals = daily_interval((2026, 1, 19), (2026, 1, 21), [(8, 13), (14, 18)])
-    schedule = edf_schedule_api(request.courseworks, working_intervals)
+    schedule = edf_schedule(request.courseworks, working_intervals)
     return Response(content=plot_schedule(schedule, img_format), media_type=img_format.media_type())
