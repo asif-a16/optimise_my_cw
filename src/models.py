@@ -18,6 +18,7 @@ class DayOfWeek(IntEnum):
 
 
 class WorkloadLevel(str, Enum):
+    """Enum representing different levels of daily workload intensity."""
     LOW = "low"  # 2hr per day
     MEDIUM = "medium"  # 4hr per day
     HIGH = "high"  # 6hr per day
@@ -59,16 +60,13 @@ def _default_availability() -> list[tuple[int, int, int]]:
     - Weekdays (0-4): 19:00 to 21:00
     - Weekends (5-6): 14:00 to 19:00.
     """  # noqa: D205
-    schedule = []
     # Weekdays: Mon(0) to Fri(4)
-    for day in range(5):
-        schedule.append((day, 19, 21))
+    weekdays = [(day, 19, 21) for day in range(5)]
 
     # Weekends: Sat(5) to Sun(6)
-    for day in range(5, 7):
-        schedule.append((day, 14, 19))
+    weekends = [(day, 14, 19) for day in range(5, 7)]
 
-    return schedule
+    return weekdays + weekends
 
 
 # user preference / constraints
@@ -93,10 +91,10 @@ class Config(BaseModel):
 
     @model_validator(mode="before")
     @classmethod
-    def expand_workload(cls, data: Any) -> Any:
-        """Before validation, check if workload_level is chosen,
-        if so, set preferred_weekday_minutes and preferred_weekend_minutes accordingly
-        """
+    def expand_workload(cls, data: Any) -> Any: # noqa: ANN401
+        """Check if workload_level is chosen before validation.
+        If so, set preferred_weekday_minutes and preferred_weekend_minutes accordingly.
+        """ # noqa: D205
         if isinstance(data, dict) and data.get("workload_level"):
             level = data.get("workload_level")
 
@@ -118,7 +116,7 @@ class Config(BaseModel):
         return data
 
     @model_validator(mode="after")
-    def process_config(self) -> Self:  # noqa: C901
+    def process_config(self) -> Self:  # noqa: C901, PLR0912
         """Validates that user didn't mix manual availability with preferred minutes,
         then normalizes the data.
         """  # noqa: D205
