@@ -3,6 +3,7 @@ import datetime
 # Maybe in the future this could be turned into a very thin wrapper rather than a type alias
 DateTriple = tuple[int, int, int]
 
+
 def daily_interval(
     first: DateTriple,
     last: DateTriple,
@@ -23,7 +24,7 @@ def daily_interval(
             result.append(
                 (
                     datetime.datetime(current.year, current.month, current.day, start_h),  # noqa: DTZ001
-                    datetime.datetime(current.year, current.month, current.day, end_h), # noqa: DTZ001
+                    datetime.datetime(current.year, current.month, current.day, end_h),  # noqa: DTZ001
                 ),
             )
         current += datetime.timedelta(days=1)
@@ -52,7 +53,7 @@ def weekly_interval(
                 result.append(
                     (
                         datetime.datetime(current.year, current.month, current.day, start_h),  # noqa: DTZ001
-                        datetime.datetime(current.year, current.month, current.day, end_h), # noqa: DTZ001
+                        datetime.datetime(current.year, current.month, current.day, end_h),  # noqa: DTZ001
                     ),
                 )
         current += datetime.timedelta(days=1)

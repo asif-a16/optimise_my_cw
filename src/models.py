@@ -1,12 +1,13 @@
 from datetime import datetime
-from enum import IntEnum
-from typing import Self
+from enum import Enum, IntEnum
+from typing import Any, Self
 
 from pydantic import BaseModel, Field, model_validator
 
 
 class DayOfWeek(IntEnum):
     """Days of the Week, for validation."""
+
     MONDAY = 0
     TUESDAY = 1
     WEDNESDAY = 2
@@ -14,6 +15,13 @@ class DayOfWeek(IntEnum):
     FRIDAY = 4
     SATURDAY = 5
     SUNDAY = 6
+
+
+class WorkloadLevel(str, Enum):
+    """Enum representing different levels of daily workload intensity."""
+    LOW = "low"  # 2hr per day
+    MEDIUM = "medium"  # 4hr per day
+    HIGH = "high"  # 6hr per day
 
 
 class Coursework(BaseModel):
@@ -52,16 +60,13 @@ def _default_availability() -> list[tuple[int, int, int]]:
     - Weekdays (0-4): 19:00 to 21:00
     - Weekends (5-6): 14:00 to 19:00.
     """  # noqa: D205
-    schedule = []
     # Weekdays: Mon(0) to Fri(4)
-    for day in range(5):
-        schedule = [ *schedule, (day, 19, 21) ]
+    weekdays = [(day, 19, 21) for day in range(5)]
 
     # Weekends: Sat(5) to Sun(6)
-    for day in range(5, 7):
-        schedule = [ *schedule, (day, 14, 19) ]
+    weekends = [(day, 14, 19) for day in range(5, 7)]
 
-    return schedule
+    return weekdays + weekends
 
 
 # user preference / constraints
@@ -82,9 +87,36 @@ class Config(BaseModel):
     )
     preferred_weekday_minutes: int | None = Field(None, description="Target minutes for Mon-Fri")
     preferred_weekend_minutes: int | None = Field(None, description="Target minutes for Sat-Sun")
+    workload_level: WorkloadLevel | None = Field(None, description="workload level preference")
+
+    @model_validator(mode="before")
+    @classmethod
+    def expand_workload(cls, data: Any) -> Any: # noqa: ANN401
+        """Check if workload_level is chosen before validation.
+        If so, set preferred_weekday_minutes and preferred_weekend_minutes accordingly.
+        """ # noqa: D205
+        if isinstance(data, dict) and data.get("workload_level"):
+            level = data.get("workload_level")
+
+            if level == "low":
+                # Low: Weekday 2h (120m), Weekend 2h (120m)
+                data.setdefault("preferred_weekday_minutes", 120)
+                data.setdefault("preferred_weekend_minutes", 120)
+
+            elif level == "medium":
+                # Medium: Weekday 4h (240m), Weekend 5h (300m)
+                data.setdefault("preferred_weekday_minutes", 240)
+                data.setdefault("preferred_weekend_minutes", 300)
+
+            elif level == "high":
+                # High: Weekday 6h (360m), Weekend 8h (480m)
+                data.setdefault("preferred_weekday_minutes", 360)
+                data.setdefault("preferred_weekend_minutes", 480)
+
+        return data
 
     @model_validator(mode="after")
-    def process_config(self) -> Self:  # noqa: C901
+    def process_config(self) -> Self:  # noqa: C901, PLR0912
         """Validates that user didn't mix manual availability with preferred minutes,
         then normalizes the data.
         """  # noqa: D205
@@ -122,14 +154,16 @@ class Config(BaseModel):
 
             # Weekdays (End at 22:00)
             for d in range(5):
-                slot = make_slot(d, wd_mins, end_hour=22)
-                if slot:
-                    new_schedule.append(slot)
+                if d not in self.blocked_days:
+                    slot = make_slot(d, wd_mins, end_hour=22)
+                    if slot:
+                        new_schedule.append(slot)
             # Weekends (End at 19:00)
             for d in range(5, 7):
-                slot = make_slot(d, we_mins, end_hour=19)
-                if slot:
-                    new_schedule.append(slot)
+                if d not in self.blocked_days:
+                    slot = make_slot(d, we_mins, end_hour=19)
+                    if slot:
+                        new_schedule.append(slot)
 
             self.weekly_availability = new_schedule
 
@@ -155,6 +189,7 @@ class Config(BaseModel):
 
 class ScheduleRequest(BaseModel):
     """The basic input to the scheduler."""
+
     courseworks: list[Coursework] = Field(..., description="List of coursework items to be scheduled")
     config: Config = Field(default_factory=Config.model_construct)
     # config is optional, if no config provided, assume 2 hr weekday, 5hr weekend workload

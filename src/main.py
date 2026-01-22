@@ -7,12 +7,14 @@ from src.schedule import edf_schedule
 
 app = FastAPI()
 
+
 @app.get("/status")
 def get_status() -> dict:
     """Get the status of the service."""
     return {
         "status": "good",
     }
+
 
 @app.post("/schedule", status_code=status.HTTP_501_NOT_IMPLEMENTED)
 def create_schedule(request: ScheduleRequest) -> dict:
