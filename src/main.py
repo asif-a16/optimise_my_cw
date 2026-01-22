@@ -1,7 +1,7 @@
-from fastapi import FastAPI, Response, status
+from fastapi import FastAPI, HTTPException, Response
 
 from src.chart import ChartFormat, plot_schedule
-from src.datetime_helpers import daily_interval
+from src.datetime_helpers import daily_interval, weekly_interval
 from src.models import ScheduleRequest
 from src.schedule import edf_schedule
 
@@ -16,19 +16,40 @@ def get_status() -> dict:
     }
 
 
-@app.post("/schedule", status_code=status.HTTP_501_NOT_IMPLEMENTED)
-def create_schedule(request: ScheduleRequest) -> dict:
-    """Returns a schedule given the input tasks."""
-    # For Thames: Have this properly pass through the scheduler
-    # Also once that is done replace the status code and the status code in the tests
-    return {
-        "message": "This endpoint is a WIP",
-        "data_summary": {
-            "task_count": len(request.courseworks),
-            "config": request.config.model_dump(),
-        },
-    }
+@app.post("/schedule")
+def create_schedule(request: ScheduleRequest) -> dict:  # noqa: D103
+    try:
+        first_dt = min(cw.start for cw in request.courseworks)
+        last_dt = max(cw.end for cw in request.courseworks)
 
+        first = (first_dt.year, first_dt.month, first_dt.day)
+        last = (last_dt.year, last_dt.month, last_dt.day)
+
+        working_intervals = weekly_interval(
+            first,
+            last,
+            request.config.weekly_availability,
+        )
+
+        schedule = edf_schedule(request.courseworks, working_intervals)
+
+        return {
+            "strategy": "EDF",
+            "schedule": [
+                {
+                    "coursework": cw.name,
+                    "module": cw.module,
+                    "intervals": intervals,
+                }
+                for cw, intervals in schedule
+            ],
+        }
+
+    except ValueError as err:
+        raise HTTPException(
+            status_code=400,
+            detail=str(err),
+        ) from err
 
 @app.post("/schedule/{img_format}", response_class=Response)
 def create_schedule_graph(request: ScheduleRequest, img_format: ChartFormat = ChartFormat.PNG) -> Response:
