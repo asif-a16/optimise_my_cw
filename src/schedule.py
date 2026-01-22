@@ -53,14 +53,14 @@ def edf_schedule(
 
             if interval_end > current_time:
                 work_intervals[i][1].append((current_time, interval_end))
-                worked_minutes = (interval_end - current_time).total_seconds() / 60
+                worked_minutes = (interval_end - current_time).total_seconds() // 60
                 remaining_time[i] -= worked_minutes
                 current_time = interval_end
             else:
                 break
 
     for i, cw in enumerate(courseworks):
-        if remaining_time[i] > 0.01: # Small tolerance for floating point errors
+        if remaining_time[i] > 0:
             raise ValueError(
                 f"Cannot schedule coursework '{cw.name}' from module '{cw.module}' (due {cw.end}). "
                 f"Insufficient time: {remaining_time[i]:.1f} minutes remaining after all working intervals."

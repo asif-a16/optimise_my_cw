@@ -12,7 +12,7 @@ def test_edf_scheduler_1() -> None:
         module="How to Become a Yogurt Male",
         start=dt.datetime(2026, 1, 19, 11),
         end=dt.datetime(2026, 1, 30, 7),
-        expected_time=20 * 60,  # 20 hours in minutes
+        expected_time=1200,  # 20 hours in minutes
     )
 
     cw2 = models.Coursework(
@@ -20,9 +20,9 @@ def test_edf_scheduler_1() -> None:
         module="How to Become a E-Girl",
         start=dt.datetime(2026, 1, 20, 9),
         end=dt.datetime(2026, 1, 23, 19),
-        expected_time=12 * 60,  # 12 hours in minutes
+        expected_time=720,  # 12 hours in minutes
     )
-    working_intervals = daily_interval((2026, 1, 19), (2026, 1, 21), [(8, 13), (14, 18)])
+    working_intervals = daily_interval((2026, 1, 19), (2026, 1, 30), [(8, 13), (14, 18)])
 
     result = edf_schedule([cw1, cw2], working_intervals)
 
