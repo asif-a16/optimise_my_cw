@@ -5,6 +5,7 @@ from src.models import Config, DayOfWeek
 
 def test_workload_low_preset():
     """Test Low mode (approx. 2 hours/day).
+
     Logic: Weekday 120mins, Weekend 120mins.
     Weekday End at 22:00 -> Start 20:00 (20-22)
     Weekend End at 19:00 -> Start 17:00 (17-19)
@@ -19,19 +20,20 @@ def test_workload_low_preset():
     # Check Monday (Day 0)
     mon_slots = [slot for slot in config.weekly_availability if slot[0] == 0]
     assert len(mon_slots) == 1
-    day, start, end = mon_slots[0]
+    _, start, end = mon_slots[0]
     assert start == 20
     assert end == 22
 
     # Check Saturday (Day 5)
     sat_slots = [slot for slot in config.weekly_availability if slot[0] == 5]
-    day, start, end = sat_slots[0]
+    _, start, end = sat_slots[0]
     assert start == 17
     assert end == 19
 
 
 def test_workload_high_preset():
     """Test High mode.
+
     Logic: Weekday 360mins (6h), Weekend 480mins (8h).
     Weekday End 22:00 -> Start 16:00
     Weekend End 19:00 -> Start 11:00
@@ -52,6 +54,7 @@ def test_workload_high_preset():
 
 def test_workload_with_blocked_days():
     """Test Workload + Blocked Days combination.
+
     User selects 'High' mode but blocks Monday and Sunday.
     """
     config = Config(
@@ -73,6 +76,7 @@ def test_workload_with_blocked_days():
 
 def test_conflict_workload_and_manual():
     """Test mutual exclusion logic.
+
     If a user selects 'workload_level' AND provides a manual 'weekly_availability',
     it should raise a ValueError.
     """
@@ -86,6 +90,7 @@ def test_conflict_workload_and_manual():
 
 def test_custom_override_workload():
     """Test advanced usage: Tweak based on Workload.
+
     User selects Medium (Default: Weekday 4h, Weekend 5h),
     but wants to override Weekend to 10h.
 

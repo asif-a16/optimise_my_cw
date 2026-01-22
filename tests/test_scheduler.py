@@ -34,7 +34,7 @@ def test_edf_scheduler_1() -> None:
         (dt.datetime(2026, 1, 21, 12), dt.datetime(2026, 1, 21, 13)),
         (dt.datetime(2026, 1, 21, 14), dt.datetime(2026, 1, 21, 18)),
         (dt.datetime(2026, 1, 22, 8), dt.datetime(2026, 1, 22, 13)),
-        (dt.datetime(2026, 1, 22, 14), dt.datetime(2026, 1, 22, 17))
+        (dt.datetime(2026, 1, 22, 14), dt.datetime(2026, 1, 22, 17)),
     ]
 
     expected_cw2_intervals = [
