@@ -79,7 +79,6 @@ def test_valid_schedule_manual_availability():
 
     response = client.post("/schedule", json=payload)
 
-    # Change status on line once scheduler hooked into endpoint
     assert response.status_code == status.HTTP_200_OK
 
 
