@@ -31,8 +31,7 @@ def test_valid_schedule_defaults():
 
     response = client.post("/schedule", json=payload)
 
-    # Change status on line once scheduler hooked into endpoint
-    assert response.status_code == status.HTTP_501_NOT_IMPLEMENTED
+    assert response.status_code == status.HTTP_200_OK
 
 
 def test_valid_schedule_preferred_minutes():
@@ -58,7 +57,7 @@ def test_valid_schedule_preferred_minutes():
     response = client.post("/schedule", json=payload)
 
     # Change status on line once scheduler hooked into endpoint
-    assert response.status_code == status.HTTP_501_NOT_IMPLEMENTED
+    assert response.status_code == status.HTTP_200_OK
 
 
 def test_valid_schedule_manual_availability():
@@ -80,8 +79,7 @@ def test_valid_schedule_manual_availability():
 
     response = client.post("/schedule", json=payload)
 
-    # Change status on line once scheduler hooked into endpoint
-    assert response.status_code == status.HTTP_501_NOT_IMPLEMENTED
+    assert response.status_code == status.HTTP_200_OK
 
 
 def test_conflict_config_ambiguity():
