@@ -63,7 +63,7 @@ def edf_schedule(
         if remaining_time[i] > 0:
             raise ValueError(
                 f"Cannot schedule coursework '{cw.name}' from module '{cw.module}' (due {cw.end}). "
-                f"Insufficient time: {remaining_time[i]:.1f} minutes remaining after all working intervals."
+                f"Insufficient time: {remaining_time[i]:.1f} minutes remaining after all working intervals.",
             )
 
     return work_intervals

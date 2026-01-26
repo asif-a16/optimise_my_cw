@@ -33,6 +33,8 @@ class Coursework(BaseModel):
     end: datetime
     expected_time: int = Field(..., gt=0, description="Expected time to complete in MINUTES")
 
+
+
     # hard constraint validation
     @model_validator(mode="after")
     # mode == "after" means the validation runs after BaseModel validations and parsing
@@ -195,3 +197,14 @@ class ScheduleRequest(BaseModel):
     # config is optional, if no config provided, assume 2 hr weekday, 5hr weekend workload
     # but i feel kinda bad, assume people are accepting this, if not they have to give the config
     # tell what intervals they are available to work on tasks
+
+
+class Module(BaseModel):
+    name: str = Field(..., description="Module name, e.g.deep learning ")
+    courseworks: list[Coursework] = Field(default_factory=list, description="List of courseworks for this module")
+
+    def add_coursework(self, cw: Coursework):
+        # make sure coursework belongs to this module
+        if cw.module != self.name:
+            raise ValueError(f"Coursework module '{cw.module}' does not match Module '{self.name}'")
+        self.courseworks.append(cw)
