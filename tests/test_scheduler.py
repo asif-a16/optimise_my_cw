@@ -43,8 +43,11 @@ def test_edf_scheduler_1() -> None:
         (dt.datetime(2026, 1, 21, 8), dt.datetime(2026, 1, 21, 12)),
     ]
 
-    assert result[0][1] == expected_cw1_intervals, f"CW1 schedule incorrect: {result[0][1]}"
-    assert result[1][1] == expected_cw2_intervals, f"CW2 schedule incorrect: {result[1][1]}"
+    key1 = f"{cw1.module} - {cw1.name}"
+    key2 = f"{cw2.module} - {cw2.name}"
+
+    assert result[key1] == expected_cw1_intervals, f"CW1 schedule incorrect: {result[key1]}"
+    assert result[key2] == expected_cw2_intervals, f"CW2 schedule incorrect: {result[key2]}"
     print("EDF test 1 passed")
 
 
@@ -205,14 +208,14 @@ def test_edf_scheduler_2() -> None:
         (dt.datetime(2026, 2, 16, 11), dt.datetime(2026, 2, 16, 14)),
     ]
 
-    assert result[0][1] == expected_cw1_intervals, f"CW1 schedule incorrect: {result[0][1]}"
-    assert result[1][1] == expected_cw2_intervals, f"CW2 schedule incorrect: {result[1][1]}"
-    assert result[2][1] == expected_cw3_intervals, f"CW3 schedule incorrect: {result[2][1]}"
-    assert result[3][1] == expected_cw4_intervals, f"CW4 schedule incorrect: {result[3][1]}"
-    assert result[4][1] == expected_cw5_intervals, f"CW5 schedule incorrect: {result[4][1]}"
-    assert result[5][1] == expected_cw6_intervals, f"CW6 schedule incorrect: {result[5][1]}"
-    assert result[6][1] == expected_cw7_intervals, f"CW7 schedule incorrect: {result[6][1]}"
-    assert result[7][1] == expected_cw8_intervals, f"CW8 schedule incorrect: {result[7][1]}"
-    assert result[8][1] == expected_cw9_intervals, f"CW9 schedule incorrect: {result[8][1]}"
-    assert result[9][1] == expected_cw10_intervals, f"CW10 schedule incorrect: {result[9][1]}"
+    assert result[f"{cw1.module} - {cw1.name}"] == expected_cw1_intervals
+    assert result[f"{cw2.module} - {cw2.name}"] == expected_cw2_intervals
+    assert result[f"{cw3.module} - {cw3.name}"] == expected_cw3_intervals
+    assert result[f"{cw4.module} - {cw4.name}"] == expected_cw4_intervals
+    assert result[f"{cw5.module} - {cw5.name}"] == expected_cw5_intervals
+    assert result[f"{cw6.module} - {cw6.name}"] == expected_cw6_intervals
+    assert result[f"{cw7.module} - {cw7.name}"] == expected_cw7_intervals
+    assert result[f"{cw8.module} - {cw8.name}"] == expected_cw8_intervals
+    assert result[f"{cw9.module} - {cw9.name}"] == expected_cw9_intervals
+    assert result[f"{cw10.module} - {cw10.name}"] == expected_cw10_intervals
     print("EDF test 2 passed")
