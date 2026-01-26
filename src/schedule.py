@@ -7,8 +7,8 @@ TimeInterval = tuple[dt.datetime, dt.datetime]
 WorkingIntervals = list[TimeInterval]
 
 ScheduledIntervals = list[TimeInterval]
-ScheduleEntry = tuple[models.Coursework, ScheduledIntervals]
-ScheduleResult = list[ScheduleEntry]
+ScheduleKey = str
+ScheduleResult = dict[ScheduleKey, ScheduledIntervals]
 
 SchedulerFn = Callable[
     [list[models.Coursework], WorkingIntervals],
@@ -27,13 +27,11 @@ def edf_schedule(
         working_intervals: List of available working timeslots to schedule the courseworks.
 
     Returns:
-        A list of tuples mapping courseworks to their scheduled timeslots.
+        A dictionary mapping "<module> - <coursework>" to scheduled timeslots.
     """
     remaining_time: list[int] = [cw.expected_time for cw in courseworks]
 
-    work_intervals: list[tuple[models.Coursework, list[tuple[dt.datetime, dt.datetime]]]] = [
-        (cw, []) for cw in courseworks
-    ]
+    intervals_by_index: list[ScheduledIntervals] = [[] for _ in courseworks]
 
     for work_start, work_end in working_intervals:
         current_time = work_start
@@ -54,7 +52,6 @@ def edf_schedule(
                 available_indices,
                 key=lambda x: (courseworks[x].end, remaining_time[x], courseworks[x].module),
             )
-            # cw = courseworks[i]  # noqa: ERA001
 
             finish_time = current_time + dt.timedelta(minutes=remaining_time[i])
             next_release = min(
@@ -65,7 +62,7 @@ def edf_schedule(
             interval_end = min(finish_time, next_release, work_end)
 
             if interval_end > current_time:
-                work_intervals[i][1].append((current_time, interval_end))
+                intervals_by_index[i].append((current_time, interval_end))
                 worked_minutes = (interval_end - current_time).total_seconds() // 60
                 remaining_time[i] -= worked_minutes
                 current_time = interval_end
@@ -82,7 +79,18 @@ def edf_schedule(
                 msg,
             )
 
-    return work_intervals
+    schedule: ScheduleResult = {}
+    for i, cw in enumerate(courseworks):
+        key = f"{cw.module} - {cw.name}"
+        if key in schedule:
+            msg = (
+                "Duplicate coursework key detected: "
+                f"'{key}'. Coursework 'module' + 'name' must be unique."
+            )
+            raise ValueError(msg)
+        schedule[key] = intervals_by_index[i]
+
+    return schedule
 
 class Schedule:
     """Manages scheduling of courseworks into available working intervals.
@@ -114,10 +122,16 @@ class Schedule:
             self.working_intervals,
         )
 
-    def get_schedule(self) -> ScheduleResult:
-        """Retrieve the generated schedule.
+    def get_interval(self, cw: ScheduleKey) -> ScheduledIntervals:
+        """Get scheduled intervals for a coursework key.
+
+        Args:
+            cw: Coursework key in the form "<module> - <coursework>".
 
         Returns:
-            A list of tuples mapping courseworks to their scheduled timeslots.
+            Scheduled intervals for the coursework.
+
+        Raises:
+            KeyError: If the coursework key does not exist in the schedule.
         """
-        return self.schedule
+        return self.schedule[cw]
