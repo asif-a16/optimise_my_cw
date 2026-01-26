@@ -76,7 +76,6 @@ class Validator:
         # Result Reporting
         if conflicts:
             # Create a human-readable summary message
-            # Fix RUF015: Use next(iter()) instead of list(...)[0]
             first_conflict_day = next(iter(conflicts))
             msg = (
                 f"Workload Limit Exceeded on {len(conflicts)} days. "

@@ -30,7 +30,7 @@ class Teacher:
     and validating curriculum feasibility against student workload constraints.
     """
 
-    def __init__(self, name: str) -> None:
+    def __init__(self, name: str) -> None: # noqa: D107
         """Initialize the Teacher.
 
         Args:
@@ -109,15 +109,14 @@ class Teacher:
                 conflict_days=conflict_dates_str,
             )
 
-        except Exception as e:
-            # G201: Use .exception() instead of .error(..., exc_info=True)
-            # G004: Lazy formatting
-            logger.exception("Unexpected error during impact analysis: %s", e)
+        except Exception:
+            logger.exception("Unexpected error during impact analysis")
             return ImpactReport(
                 is_feasible=False,
                 message="System error during analysis",
                 conflict_days=[],
             )
+
 
     def try_add_coursework(self, module: Module, new_coursework: Coursework, persona: Persona) -> ImpactReport:
         """Step 1: THE CHECK.
@@ -125,7 +124,6 @@ class Teacher:
         Attempts to simulate adding coursework to an existing module.
         Does NOT actually modify the module yet.
         """
-        # G004: Lazy formatting
         logger.info(
             "Teacher %s is previewing adding '%s' to '%s'",
             self.name, new_coursework.name, module.name,
@@ -159,7 +157,6 @@ class Teacher:
             )
         except WorkloadError as e:
             details = getattr(e, "conflict_details", {})
-            # SIM118: Remove .keys()
             conflict_dates = [str(d) for d in details]
             return ImpactReport(
                 is_feasible=False,

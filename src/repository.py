@@ -5,7 +5,7 @@ from models import Module
 class ModuleRepository:
     """Acts as a storage system (in-memory database) for all modules."""
 
-    def __init__(self) -> None:
+    def __init__(self) -> None: # noqa: D107
         # Key: module code (str), Value: Module object
         self._storage: dict[str, Module] = {}
 
