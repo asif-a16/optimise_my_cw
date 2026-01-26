@@ -8,9 +8,9 @@ import pytest
 # Ensure src module is visible to tests
 sys.path.append(os.path.join(os.path.dirname(__file__), "../src")) # noqa: PTH118, PTH120
 
-from models import Coursework
-from repository import ModuleRepository
-from teacher import Persona, Teacher
+from src.models import Coursework
+from src.repository import ModuleRepository
+from src.teacher import Persona, Teacher
 
 
 @pytest.fixture

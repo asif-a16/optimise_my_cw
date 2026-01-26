@@ -1,8 +1,8 @@
 from collections import defaultdict
 from datetime import timedelta
 
-from exceptions import WorkloadError
-from models import Module
+from src.exceptions import WorkloadError
+from src.models import Module
 
 
 class Validator:
