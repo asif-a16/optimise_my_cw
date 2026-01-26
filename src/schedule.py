@@ -83,3 +83,33 @@ def edf_schedule(
             )
 
     return work_intervals
+
+class Schedule:
+    """Manages scheduling of courseworks into available working intervals.
+
+    This class orchestrates the scheduling of courseworks using a configurable
+    scheduling algorithm. It generates a schedule mapping each coursework to
+    its allocated working timeslots.
+    """
+
+    def __init__(
+        self,
+        courseworks: list[models.Coursework],
+        working_intervals: WorkingIntervals,
+        scheduler_type: SchedulerFn = edf_schedule,
+    ) -> None:
+        """Initialize a Schedule with courseworks and working intervals.
+
+        Args:
+            courseworks: List of courseworks to schedule.
+            working_intervals: List of available working timeslots.
+            scheduler_type: The scheduling algorithm to use (defaults to edf_schedule).
+        """
+        self.courseworks = courseworks
+        self.working_intervals = working_intervals
+        self.scheduler_type = scheduler_type
+
+        self.schedule: ScheduleResult = self.scheduler_type(
+            self.courseworks,
+            self.working_intervals,
+        )
