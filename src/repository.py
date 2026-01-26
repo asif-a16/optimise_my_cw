@@ -5,11 +5,11 @@ from models import Module
 class ModuleRepository:
     """Acts as a storage system (in-memory database) for all modules."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         # Key: module code (str), Value: Module object
         self._storage: dict[str, Module] = {}
 
-    def add_module(self, module: Module):
+    def add_module(self, module: Module) -> None:
         """Saves a new module to the system."""
         self._storage[module.name] = module
 
