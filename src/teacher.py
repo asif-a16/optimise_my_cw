@@ -26,8 +26,9 @@ class ImpactReport(NamedTuple):
 
 
 class Teacher:
-    """Represents a Teacher or Professor entity capable of creating modules
-    and validating curriculum feasibility against student workload constraints.
+    """Represents a Teacher or Professor entity capable of creating modules.
+
+    Validates curriculum feasibility against student workload constraints.
     """
 
     def __init__(self, name: str) -> None:
@@ -56,8 +57,9 @@ class Teacher:
         return Module(name=module_code, courseworks=coursework_list)
 
     def analyze_impact(self, new_module: Module, persona: "Persona") -> ImpactReport:
-        """Analyzes the impact of adding a new module to a student's curriculum
-        using a full-scan validation approach.
+        """Analyze the impact of adding a new module to a student's curriculum.
+
+        Uses a full-scan validation approach.
 
         Args:
             new_module (Module): The module the teacher intends to add.
@@ -66,7 +68,6 @@ class Teacher:
         Returns:
             ImpactReport: A report detailing the feasibility and any conflicts found.
         """
-        # G004: Use lazy % formatting
         logger.info(
             "Teacher %s is analyzing impact for module '%s' on student '%s'.",
             self.name, new_module.name, persona.name,
