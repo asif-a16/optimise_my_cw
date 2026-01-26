@@ -113,3 +113,11 @@ class Schedule:
             self.courseworks,
             self.working_intervals,
         )
+
+    def get_schedule(self) -> ScheduleResult:
+        """Retrieve the generated schedule.
+
+        Returns:
+            A list of tuples mapping courseworks to their scheduled timeslots.
+        """
+        return self.schedule
