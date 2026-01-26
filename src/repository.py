@@ -1,5 +1,5 @@
 
-from models import Module
+from src.models import Module
 
 
 class ModuleRepository:
