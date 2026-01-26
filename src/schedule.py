@@ -1,12 +1,25 @@
 import datetime as dt
+from collections.abc import Callable
 
 from src import models
+
+TimeInterval = tuple[dt.datetime, dt.datetime]
+WorkingIntervals = list[TimeInterval]
+
+ScheduledIntervals = list[TimeInterval]
+ScheduleEntry = tuple[models.Coursework, ScheduledIntervals]
+ScheduleResult = list[ScheduleEntry]
+
+SchedulerFn = Callable[
+    [list[models.Coursework], WorkingIntervals],
+    ScheduleResult,
+]
 
 
 def edf_schedule(
     courseworks: list[models.Coursework],
-    working_intervals: list[tuple[dt.datetime, dt.datetime]],
-) -> list[tuple[models.Coursework, list[tuple[dt.datetime, dt.datetime]]]]:
+    working_intervals: WorkingIntervals,
+) -> ScheduleResult:
     """Summary: Earliest Deadline First Scheduler - Assumes schedule is possible.
 
     Args:
