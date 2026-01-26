@@ -3,7 +3,7 @@ from typing import NamedTuple
 
 from pydantic import BaseModel
 
-from exceptions import WorkloadException
+from exceptions import WorkloadError
 from models import Coursework, Module
 from validator import Validator
 
@@ -86,7 +86,7 @@ class Teacher:
                 conflict_days=[],
             )
 
-        except WorkloadException as e:
+        except WorkloadError as e:
             # Extract full conflict data from the exception
             # Fallback to an empty dict if the attribute doesn't exist (backward compatibility)
             details = getattr(e, "conflict_details", {})
@@ -157,7 +157,7 @@ class Teacher:
                 message="Safe to add.",
                 conflict_days=[],
             )
-        except WorkloadException as e:
+        except WorkloadError as e:
             details = getattr(e, "conflict_details", {})
             # SIM118: Remove .keys()
             conflict_dates = [str(d) for d in details]

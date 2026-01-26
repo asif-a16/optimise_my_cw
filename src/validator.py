@@ -1,7 +1,7 @@
 from collections import defaultdict
 from datetime import timedelta
 
-from exceptions import WorkloadException
+from exceptions import WorkloadError
 from models import Module
 
 
@@ -13,7 +13,9 @@ class Validator:
 
     @staticmethod
     def check_conflict(selected_modules: list[Module], daily_limit_minutes: int | None = None) -> None:
-        """Full-Scan Mode: Calculates the workload for all dates and reports all conflicts
+        """Full-Scan Mode: Calculates workload for all dates and reports conflicts.
+
+        Calculates the workload for all dates and reports all conflicts
         at the end, rather than failing on the first conflict.
 
         Args:
@@ -22,8 +24,8 @@ class Validator:
                                  Defaults to DEFAULT_LIMIT_MINUTES if None.
 
         Raises:
-            WorkloadException: If the daily workload limit is exceeded on any day.
-                               The exception object will contain a 'conflict_details' attribute.
+            WorkloadError: If the daily workload limit is exceeded on any day.
+                           The exception object will contain a 'conflict_details' attribute.
         """
         limit = daily_limit_minutes or Validator.DEFAULT_LIMIT_MINUTES
 
@@ -83,7 +85,5 @@ class Validator:
                 f"(Limit: {conflicts[first_conflict_day]['limit_hours']:.1f}h)"
             )
 
-            # Create the exception and attach the detailed data
-            exc = WorkloadException(msg)
-            exc.conflict_details = conflicts  # Attach the full dictionary to the exception object
-            raise exc
+            # Raise the custom error with details attached
+            raise WorkloadError(msg, conflict_details=conflicts)
