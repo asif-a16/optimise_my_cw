@@ -203,7 +203,7 @@ class Module(BaseModel):
     name: str = Field(..., description="Module name, e.g.deep learning ")
     courseworks: list[Coursework] = Field(default_factory=list, description="List of courseworks for this module")
 
-    def add_coursework(self, cw: Coursework) -> None: # noqa: D107
+    def add_coursework(self, cw: Coursework) -> None:
         # make sure coursework belongs to this module
         if cw.module != self.name:
             msg = f"Coursework module '{cw.module}' does not match Module '{self.name}'"

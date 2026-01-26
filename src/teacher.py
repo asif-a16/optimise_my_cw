@@ -30,7 +30,7 @@ class Teacher:
     and validating curriculum feasibility against student workload constraints.
     """
 
-    def __init__(self, name: str) -> None: # noqa: D107
+    def __init__(self, name: str) -> None:
         """Initialize the Teacher.
 
         Args:
