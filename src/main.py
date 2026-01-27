@@ -16,7 +16,8 @@ def get_status() -> dict:
 
 
 @app.post("/schedule")
-def create_schedule(request: ScheduleRequest) -> dict:  # noqa: D103
+def create_schedule(request: ScheduleRequest) -> ScheduleResult:
+    """Create an optimized schedule based on coursework and working intervals."""
     try:
         scheduler = compute_schedule(request)
         schedule: ScheduleResult = scheduler.get_schedule()
@@ -26,10 +27,7 @@ def create_schedule(request: ScheduleRequest) -> dict:  # noqa: D103
             detail=str(err),
         ) from err
     else:
-        return {
-            "strategy": "EDF",
-            "schedule": schedule,
-        }
+        return schedule
 
 
 @app.post("/schedule/{img_format}", response_class=Response)
