@@ -1,5 +1,6 @@
 import pytest
 
+from src.datetime_helpers import WeeklyInterval
 from src.models import Config, DayOfWeek
 
 
@@ -18,17 +19,15 @@ def test_workload_low_preset():
 
     # 2. Verify generated weekly_availability
     # Check Monday (Day 0)
-    mon_slots = [slot for slot in config.weekly_availability if slot[0] == 0]
+    mon_slots = [slot for slot in config.weekly_availability if slot.day_of_week == 0]
     assert len(mon_slots) == 1
-    _, start, end = mon_slots[0]
-    assert start == 20
-    assert end == 22
+    assert mon_slots[0].start_hour == 20
+    assert mon_slots[0].end_hour == 22
 
     # Check Saturday (Day 5)
-    sat_slots = [slot for slot in config.weekly_availability if slot[0] == 5]
-    _, start, end = sat_slots[0]
-    assert start == 17
-    assert end == 19
+    sat_slots = [slot for slot in config.weekly_availability if slot.day_of_week == 5]
+    assert sat_slots[0].start_hour == 17
+    assert sat_slots[0].end_hour == 19
 
 
 def test_workload_high_preset():
@@ -44,12 +43,12 @@ def test_workload_high_preset():
     assert config.preferred_weekend_minutes == 480
 
     # Verify Monday (Day 0)
-    mon_slot = next(slot for slot in config.weekly_availability if slot[0] == 0)
-    assert mon_slot == (0, 16, 22)  # 16:00 to 22:00 = 6 hours
+    mon_slot = next(slot for slot in config.weekly_availability if slot.day_of_week == 0)
+    assert mon_slot == WeeklyInterval(0, 16, 22)  # 16:00 to 22:00 = 6 hours
 
     # Verify Saturday (Day 5)
-    sat_slot = next(slot for slot in config.weekly_availability if slot[0] == 5)
-    assert sat_slot == (5, 11, 19)  # 11:00 to 19:00 = 8 hours
+    sat_slot = next(slot for slot in config.weekly_availability if slot.day_of_week == 5)
+    assert sat_slot == WeeklyInterval(5, 11, 19)  # 11:00 to 19:00 = 8 hours
 
 
 def test_workload_with_blocked_days():
@@ -63,7 +62,7 @@ def test_workload_with_blocked_days():
     )
 
     # Extract day indices from the generated schedule
-    scheduled_days = [slot[0] for slot in config.weekly_availability]
+    scheduled_days = [slot.day_of_week for slot in config.weekly_availability]
 
     # Assert: Monday (0) and Sunday (6) should NOT be in the schedule
     assert 0 not in scheduled_days
@@ -84,7 +83,7 @@ def test_conflict_workload_and_manual():
         Config(
             workload_level="low",
             # Manually specified availability list
-            weekly_availability=[(0, 9, 17)],
+            weekly_availability=[WeeklyInterval(0, 9, 17)],
         )
 
 
@@ -109,5 +108,5 @@ def test_custom_override_workload():
     assert config.preferred_weekend_minutes == 600
 
     # Verify generated schedule: Weekend should be 10h (19:00 - 10h = 09:00)
-    sat_slot = next(slot for slot in config.weekly_availability if slot[0] == 5)
-    assert sat_slot == (5, 9, 19)
+    sat_slot = next(slot for slot in config.weekly_availability if slot.day_of_week == 5)
+    assert sat_slot == WeeklyInterval(5, 9, 19)
