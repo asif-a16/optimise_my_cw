@@ -22,7 +22,11 @@ def test_edf_scheduler_1() -> None:
         end=dt.datetime(2026, 1, 23, 19),
         expected_time=720,  # 12 hours in minutes
     )
-    working_intervals = daily_interval((2026, 1, 19), (2026, 1, 30), [(8, 13), (14, 18)])
+    working_intervals = daily_interval(
+        dt.datetime(2026, 1, 19),
+        dt.datetime(2026, 1, 30),
+        [(8, 13), (14, 18)],
+    )
 
     schedule = Schedule([cw1, cw2], working_intervals, scheduler_type=edf_schedule).schedule
 
@@ -123,8 +127,8 @@ def test_edf_scheduler_2() -> None:
     )
 
     working_intervals = weekly_interval(
-        (2026, 1, 5),
-        (2026, 3, 13),
+        dt.datetime(2026, 1, 5),
+        dt.datetime(2026, 3, 13),
         [(0, 11, 14), (0, 17, 18), (1, 12, 20), (2, 13, 18), (3, 14, 16), (4, 16, 20), (5, 12, 20), (6, 14, 19)],
     )
 
