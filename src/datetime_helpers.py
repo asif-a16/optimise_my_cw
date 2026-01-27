@@ -1,7 +1,20 @@
 import datetime
+from enum import IntEnum
 from typing import NamedTuple
 
 ScheduledIntervals = list[tuple[datetime.datetime, datetime.datetime]]
+
+
+class DayOfWeek(IntEnum):
+    """Days of the Week, for validation."""
+
+    MONDAY = 0
+    TUESDAY = 1
+    WEDNESDAY = 2
+    THURSDAY = 3
+    FRIDAY = 4
+    SATURDAY = 5
+    SUNDAY = 6
 
 
 class DailyInterval(NamedTuple):
@@ -23,11 +36,11 @@ class WeeklyInterval(NamedTuple):
     """Configuration for a weekly working interval.
 
     Attributes:
-        day_of_week: Day of the week (0=Monday, 6=Sunday)
+        day_of_week: Day of the week (DayOfWeek enum: MONDAY=0 through SUNDAY=6)
         start_hour: Starting hour (0-23)
         end_hour: Ending hour (0-23)
     """
-    day_of_week: int
+    day_of_week: int  # DayOfWeek enum value
     start_hour: int
     end_hour: int
 
