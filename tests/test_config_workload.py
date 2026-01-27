@@ -1,7 +1,7 @@
 import pytest
 
-from src.datetime_helpers import WeeklyInterval
-from src.models import Config, DayOfWeek
+from src.datetime_helpers import DayOfWeek, WeeklyInterval
+from src.models import Config
 
 
 def test_workload_low_preset():
