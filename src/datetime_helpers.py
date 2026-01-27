@@ -35,6 +35,23 @@ class WeeklyInterval(NamedTuple):
 WeeklyIntervalConfig = list[WeeklyInterval]
 
 
+def _extract_date_range(
+    first: datetime.datetime, last: datetime.datetime,
+) -> tuple[datetime.date, datetime.date]:
+    """Extract date range from datetime boundaries."""
+    return first.date(), last.date()
+
+
+def _create_datetime_interval(
+    date: datetime.date, start_hour: int, end_hour: int,
+) -> tuple[datetime.datetime, datetime.datetime]:
+    """Create a datetime interval for a specific date and hour range."""
+    return (
+        datetime.datetime.combine(date, datetime.time(start_hour)),
+        datetime.datetime.combine(date, datetime.time(end_hour)),
+    )
+
+
 def daily_interval(
     first: datetime.datetime,
     last: datetime.datetime,
@@ -42,19 +59,15 @@ def daily_interval(
 ) -> ScheduledIntervals:
     """Provides intervals for a range of dates with the same daily interval."""
     result: ScheduledIntervals = []
-    start_date = first.date()
-    end_date = last.date()
+    start_date, end_date = _extract_date_range(first, last)
 
     current_date = start_date
 
     while current_date <= end_date:
-        for start_h, end_h in intervals:
-            result.append(
-                (
-                    datetime.datetime.combine(current_date, datetime.time(start_h)),
-                    datetime.datetime.combine(current_date, datetime.time(end_h)),
-                ),
-            )
+        for interval in intervals:
+            result.append(_create_datetime_interval(
+                current_date, interval.start_hour, interval.end_hour,
+                ))
         current_date += datetime.timedelta(days=1)
     return result
 
@@ -66,20 +79,16 @@ def weekly_interval(
 ) -> ScheduledIntervals:
     """Provides intervals for a range of dates with the same weekly interval."""
     result: ScheduledIntervals = []
-    start_date = first.date()
-    end_date = last.date()
+    start_date, end_date = _extract_date_range(first, last)
 
     current_date = start_date
 
     while current_date <= end_date:
         day_of_week = current_date.weekday()
-        for day, start_h, end_h in intervals:
-            if day == day_of_week:
-                result.append(
-                    (
-                        datetime.datetime.combine(current_date, datetime.time(start_h)),
-                        datetime.datetime.combine(current_date, datetime.time(end_h)),
-                    ),
-                )
+        for interval in intervals:
+            if interval.day_of_week == day_of_week:
+                result.append(_create_datetime_interval(
+                    current_date, interval.start_hour, interval.end_hour,
+                    ))
         current_date += datetime.timedelta(days=1)
     return result
