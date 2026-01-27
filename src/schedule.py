@@ -17,6 +17,18 @@ SchedulerFn = Callable[
 ]
 
 
+def _to_date_triple(value: dt.datetime) -> tuple[int, int, int]:
+    return (value.year, value.month, value.day)
+
+
+def _coursework_datetime_window(
+    courseworks: list[models.Coursework],
+) -> tuple[dt.datetime, dt.datetime]:
+    start_dt = min(cw.start for cw in courseworks)
+    end_dt = max(cw.end for cw in courseworks)
+    return start_dt, end_dt
+
+
 def edf_schedule(
     courseworks: list[models.Coursework],
     working_intervals: WorkingIntervals,
@@ -97,37 +109,27 @@ def edf_schedule(
 def compute_schedule(
     request: models.ScheduleRequest,
     *,
-    scheduler_type: SchedulerFn = edf_schedule,
+    scheduler_fn: SchedulerFn = edf_schedule,
 ) -> ScheduleResult:
-    """Run the scheduler algorithm to produce an optimised schedule.
+    """Produce a schedule for the given request.
 
-    This is the main orchestration step: it derives the overall scheduling
-    timeframe from the provided courseworks, builds working intervals from the
-    user's weekly availability, and delegates the actual allocation to the
-    scheduler class.
+    Orchestrates timeframe selection + interval generation, then delegates
+    allocation to the configured scheduler.
     """
-    if not request.courseworks:
+    courseworks = request.courseworks
+    if not courseworks:
         msg = "No courseworks provided"
         raise ValueError(msg)
 
-    first_dt = min(cw.start for cw in request.courseworks)
-    last_dt = max(cw.end for cw in request.courseworks)
+    start_dt, end_dt = _coursework_datetime_window(courseworks)
+    start_date = _to_date_triple(start_dt)
+    end_date = _to_date_triple(end_dt)
 
-    first = (first_dt.year, first_dt.month, first_dt.day)
-    last = (last_dt.year, last_dt.month, last_dt.day)
+    working_intervals = weekly_interval(start_date, end_date, request.config.weekly_availability)
 
-    working_intervals = weekly_interval(
-        first,
-        last,
-        request.config.weekly_availability,
-    )
-
-    scheduler = Schedule(
-        request.courseworks,
-        working_intervals,
-        scheduler_type=scheduler_type,
-    )
+    scheduler = Schedule(courseworks, working_intervals, scheduler_type=scheduler_fn)
     return scheduler.schedule
+
 
 class Schedule:
     """Manages scheduling of courseworks into available working intervals.
