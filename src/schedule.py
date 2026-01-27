@@ -16,7 +16,6 @@ SchedulerFn = Callable[
     ScheduleResult,
 ]
 
-
 def _to_date_triple(value: dt.datetime) -> tuple[int, int, int]:
     return (value.year, value.month, value.day)
 
@@ -27,7 +26,6 @@ def _coursework_datetime_window(
     start_dt = min(cw.start for cw in courseworks)
     end_dt = max(cw.end for cw in courseworks)
     return start_dt, end_dt
-
 
 def edf_schedule(
     courseworks: list[models.Coursework],
@@ -76,7 +74,7 @@ def edf_schedule(
 
             if interval_end > current_time:
                 intervals_by_index[i].append((current_time, interval_end))
-                worked_minutes = (interval_end - current_time).total_seconds() // 60
+                worked_minutes: int = (interval_end - current_time).total_seconds() // 60
                 remaining_time[i] -= worked_minutes
                 current_time = interval_end
             else:
