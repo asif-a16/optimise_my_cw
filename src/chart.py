@@ -1,12 +1,9 @@
-import datetime as dt
 from enum import Enum
 
 import plotly.express as px
 import plotly.io as pio
 
-from src import models
-
-Schedule = list[tuple[models.Coursework, list[tuple[dt.datetime, dt.datetime]]]]
+from src.schedule import schedule_t
 
 pio.defaults.chromium_args = (
     "--no-sandbox",
@@ -32,17 +29,21 @@ class ChartFormat(Enum):
             case ChartFormat.WEBP:
                 return "image/webp"
 
-
-def plot_schedule(schedule: Schedule, img_format: ChartFormat) -> bytes:
+def plot_schedule(schedule: schedule_t, img_format: ChartFormat) -> bytes:
     """Plots a schedule using plotly."""
     dates = []
     modules = []
     durations = []
 
-    for cw, _ in schedule:
-        dates.append(cw.start.date())
-        modules.append(cw.name)
-        durations.append(cw.expected_time)
+    # For each coursework 'task', for the day that it exists on, calculate the duration (in minutes) of that task
+    # and add that to the bar chart.
+
+    for cw, tasks in schedule:
+        for start, end in tasks:
+            dates.append(start.date())
+            duration_mins = (end - start).total_seconds() / 60
+            durations.append(duration_mins)
+            modules.append(cw.name)
 
     fig = px.bar(
         x=dates,
@@ -55,6 +56,8 @@ def plot_schedule(schedule: Schedule, img_format: ChartFormat) -> bytes:
     # one day in milliseconds
     one_day_ms = 24 * 60 * 60 * 1000
     bar_width = 0.8  # width of a bar as a fraction of one day
+    # The following makes each bar the width of a day, rather than the default behaviour which scales bar widths
+    # randomly
     fig.update_traces(width=one_day_ms * bar_width)
 
     return fig.to_image(format=img_format.value)
