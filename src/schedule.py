@@ -71,3 +71,36 @@ def edf_schedule(
             )
 
     return work_intervals
+
+def to_calendar_events(self) -> list[dict]: # noqa: ANN001
+    """Convert scheduled intervals to calendar event format.
+
+    Returns:
+        A list of calendar events representing the scheduled intervals.
+    """
+    events = []
+    for key, intervals in self.schedule.items():
+        # key is {Module} - {CW name}
+        cw_obj = self.metadata[key]
+        # can use metadata assign different colous for different modules later
+
+        #simple colour logic
+        bg_color = "#3788d8"  # Default blue
+        if "Math" in cw_obj.module:
+            bg_color = "#ff5733"  # Red for Math
+        elif "Deep Learning" in cw_obj.module:
+            bg_color = "#33ff57"  # Green for Deep Learning
+        elif "Robotics" in cw_obj.module:
+            bg_color = "#f1c40f"  # Yellow for Physics
+
+        for start, end in intervals:
+            events.append({
+                    "id": key,
+                    "title": key,
+                    "start": start.isoformat(),
+                    "end": end.isoformat(),
+                    "backgroundColor": bg_color,
+                    "borderColor": bg_color,
+                })
+    return events
+
