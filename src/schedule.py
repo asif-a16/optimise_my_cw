@@ -2,12 +2,10 @@ import datetime as dt
 from collections.abc import Callable
 
 from src import models
-from src.datetime_helpers import weekly_interval
+from src.datetime_helpers import ScheduledIntervals, weekly_interval
 
 TimeInterval = tuple[dt.datetime, dt.datetime]
 WorkingIntervals = list[TimeInterval]
-
-ScheduledIntervals = list[TimeInterval]
 ScheduleKey = str
 ScheduleResult = dict[ScheduleKey, ScheduledIntervals]
 
