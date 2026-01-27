@@ -2,6 +2,7 @@ import datetime as dt
 from collections.abc import Callable
 
 from src import models
+from src.datetime_helpers import weekly_interval
 
 TimeInterval = tuple[dt.datetime, dt.datetime]
 WorkingIntervals = list[TimeInterval]
@@ -91,6 +92,42 @@ def edf_schedule(
         schedule[key] = intervals_by_index[i]
 
     return schedule
+
+
+def compute_schedule(
+    request: models.ScheduleRequest,
+    *,
+    scheduler_type: SchedulerFn = edf_schedule,
+) -> ScheduleResult:
+    """Run the scheduler algorithm to produce an optimised schedule.
+
+    This is the main orchestration step: it derives the overall scheduling
+    timeframe from the provided courseworks, builds working intervals from the
+    user's weekly availability, and delegates the actual allocation to the
+    scheduler class.
+    """
+    if not request.courseworks:
+        msg = "No courseworks provided"
+        raise ValueError(msg)
+
+    first_dt = min(cw.start for cw in request.courseworks)
+    last_dt = max(cw.end for cw in request.courseworks)
+
+    first = (first_dt.year, first_dt.month, first_dt.day)
+    last = (last_dt.year, last_dt.month, last_dt.day)
+
+    working_intervals = weekly_interval(
+        first,
+        last,
+        request.config.weekly_availability,
+    )
+
+    scheduler = Schedule(
+        request.courseworks,
+        working_intervals,
+        scheduler_type=scheduler_type,
+    )
+    return scheduler.schedule
 
 class Schedule:
     """Manages scheduling of courseworks into available working intervals.
