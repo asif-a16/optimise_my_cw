@@ -18,7 +18,8 @@ def get_status() -> dict:
 @app.post("/schedule")
 def create_schedule(request: ScheduleRequest) -> dict:  # noqa: D103
     try:
-        schedule: ScheduleResult = compute_schedule(request)
+        scheduler = compute_schedule(request)
+        schedule: ScheduleResult = scheduler.get_schedule()
     except ValueError as err:
         raise HTTPException(
             status_code=400,
@@ -34,6 +35,6 @@ def create_schedule(request: ScheduleRequest) -> dict:  # noqa: D103
 @app.post("/schedule/{img_format}", response_class=Response)
 def create_schedule_graph(request: ScheduleRequest, img_format: ChartFormat = ChartFormat.PNG) -> Response:
     """Returns a schedule chart based on the provided coursework and working intervals."""
-    schedule = compute_schedule(request)
-    schedule_for_chart = [(cw, schedule[f"{cw.module} - {cw.name}"]) for cw in request.courseworks]
+    scheduler = compute_schedule(request)
+    schedule_for_chart = [(cw, scheduler.get_interval(f"{cw.module} - {cw.name}")) for cw in request.courseworks]
     return Response(content=plot_schedule(schedule_for_chart, img_format), media_type=img_format.media_type())
