@@ -22,7 +22,11 @@ cw2 = Coursework(
         expected_time=720,  # 12 hours in minutes
     )
 
-working_intervals = daily_interval((2026, 1, 19), (2026, 1, 30), [(8, 13), (14, 18)])
+working_intervals = daily_interval(
+    dt.datetime(2026, 1, 19),
+    dt.datetime(2026, 1, 30),
+    [(8, 13), (14, 18)],
+)
 
 test_cw = Coursework(
     name="Intro to Machine Learning",
