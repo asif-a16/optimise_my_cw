@@ -1,7 +1,7 @@
 import datetime as dt
 
 from src import models
-from src.datetime_helpers import daily_interval, weekly_interval
+from src.datetime_helpers import DailyInterval, WeeklyInterval, daily_interval, weekly_interval
 from src.schedule import Schedule, edf_schedule
 
 
@@ -25,7 +25,10 @@ def test_edf_scheduler_1() -> None:
     working_intervals = daily_interval(
         dt.datetime(2026, 1, 19),
         dt.datetime(2026, 1, 30),
-        [(8, 13), (14, 18)],
+        [
+            DailyInterval(start_hour=8, end_hour=13),
+            DailyInterval(start_hour=14, end_hour=18),
+        ],
     )
 
     scheduler = Schedule([cw1, cw2], working_intervals, scheduler_type=edf_schedule)
@@ -133,7 +136,16 @@ def test_edf_scheduler_2() -> None:
     working_intervals = weekly_interval(
         dt.datetime(2026, 1, 5),
         dt.datetime(2026, 3, 13),
-        [(0, 11, 14), (0, 17, 18), (1, 12, 20), (2, 13, 18), (3, 14, 16), (4, 16, 20), (5, 12, 20), (6, 14, 19)],
+        [
+            WeeklyInterval(day_of_week=0, start_hour=11, end_hour=14),
+            WeeklyInterval(day_of_week=0, start_hour=17, end_hour=18),
+            WeeklyInterval(day_of_week=1, start_hour=12, end_hour=20),
+            WeeklyInterval(day_of_week=2, start_hour=13, end_hour=18),
+            WeeklyInterval(day_of_week=3, start_hour=14, end_hour=16),
+            WeeklyInterval(day_of_week=4, start_hour=16, end_hour=20),
+            WeeklyInterval(day_of_week=5, start_hour=12, end_hour=20),
+            WeeklyInterval(day_of_week=6, start_hour=14, end_hour=19),
+        ],
     )
 
     scheduler = Schedule(

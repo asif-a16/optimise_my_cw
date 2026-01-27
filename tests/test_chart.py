@@ -1,7 +1,7 @@
 import datetime as dt
 
 from src.chart import ChartFormat, plot_schedule
-from src.datetime_helpers import daily_interval
+from src.datetime_helpers import DailyInterval, daily_interval
 from src.models import Coursework
 from src.schedule import edf_schedule
 
@@ -25,7 +25,10 @@ cw2 = Coursework(
 working_intervals = daily_interval(
     dt.datetime(2026, 1, 19),
     dt.datetime(2026, 1, 30),
-    [(8, 13), (14, 18)],
+    [
+        DailyInterval(start_hour=8, end_hour=13),
+        DailyInterval(start_hour=14, end_hour=18),
+    ],
 )
 
 test_cw = Coursework(
