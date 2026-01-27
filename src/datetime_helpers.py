@@ -40,7 +40,7 @@ class WeeklyInterval(NamedTuple):
         start_hour: Starting hour (0-23)
         end_hour: Ending hour (0-23)
     """
-    day_of_week: int  # DayOfWeek enum value
+    day_of_week: DayOfWeek
     start_hour: int
     end_hour: int
 
