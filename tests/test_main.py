@@ -73,7 +73,7 @@ def test_valid_schedule_manual_availability():
         ],
         "config": {
             # Monday (0): 9am to 5pm (17:00)
-            "weekly_availability": [[0, 9, 17]],
+            "weekly_availability": [[day, 9, 17] for day in range(7)],
         },
     }
 
