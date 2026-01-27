@@ -3,7 +3,7 @@ from enum import Enum
 import plotly.express as px
 import plotly.io as pio
 
-from src.schedule import schedule_t
+from src.schedule import ScheduleResult
 
 pio.defaults.chromium_args = (
     "--no-sandbox",
@@ -29,7 +29,7 @@ class ChartFormat(Enum):
             case ChartFormat.WEBP:
                 return "image/webp"
 
-def plot_schedule(schedule: schedule_t, img_format: ChartFormat) -> bytes:
+def plot_schedule(schedule: ScheduleResult, img_format: ChartFormat) -> bytes:
     """Plots a schedule using plotly."""
     dates = []
     modules = []
@@ -38,12 +38,12 @@ def plot_schedule(schedule: schedule_t, img_format: ChartFormat) -> bytes:
     # For each coursework 'task', for the day that it exists on, calculate the duration (in minutes) of that task
     # and add that to the bar chart.
 
-    for cw, tasks in schedule:
+    for cw, tasks in schedule.items():
         for start, end in tasks:
             dates.append(start.date())
             duration_mins = (end - start).total_seconds() / 60
             durations.append(duration_mins)
-            modules.append(cw.name)
+            modules.append(cw)
 
     fig = px.bar(
         x=dates,
