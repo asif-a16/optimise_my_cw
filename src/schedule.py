@@ -2,11 +2,12 @@ import datetime as dt
 
 from src import models
 
+schedule_t = list[tuple[models.Coursework, list[tuple[dt.datetime, dt.datetime]]]]
 
 def edf_schedule(
     courseworks: list[models.Coursework],
     working_intervals: list[tuple[dt.datetime, dt.datetime]],
-) -> list[tuple[models.Coursework, list[tuple[dt.datetime, dt.datetime]]]]:
+) -> schedule_t:
     """Summary: Earliest Deadline First Scheduler - Assumes schedule is possible.
 
     Args:
