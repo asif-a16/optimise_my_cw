@@ -108,7 +108,7 @@ def compute_schedule(
     request: models.ScheduleRequest,
     *,
     scheduler_fn: SchedulerFn = edf_schedule,
-) -> ScheduleResult:
+) -> "Schedule":
     """Produce a schedule for the given request.
 
     Orchestrates timeframe selection + interval generation, then delegates
@@ -125,8 +125,7 @@ def compute_schedule(
 
     working_intervals = weekly_interval(start_date, end_date, request.config.weekly_availability)
 
-    scheduler = Schedule(courseworks, working_intervals, scheduler_type=scheduler_fn)
-    return scheduler.schedule
+    return Schedule(courseworks, working_intervals, scheduler_type=scheduler_fn)
 
 
 class Schedule:
@@ -172,3 +171,7 @@ class Schedule:
             KeyError: If the coursework key does not exist in the schedule.
         """
         return self.schedule[cw]
+
+    def get_schedule(self) -> ScheduleResult:
+        """Return the full schedule mapping."""
+        return self.schedule
