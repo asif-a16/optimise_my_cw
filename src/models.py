@@ -4,6 +4,8 @@ from typing import Any, Self
 
 from pydantic import BaseModel, Field, model_validator
 
+from src.datetime_helpers import WeeklyInterval
+
 
 class DayOfWeek(IntEnum):
     """Days of the Week, for validation."""
@@ -57,16 +59,16 @@ class Coursework(BaseModel):
         return self
 
 
-def _default_availability() -> list[tuple[int, int, int]]:
+def _default_availability() -> list[WeeklyInterval]:
     """Generates the default schedule:
     - Weekdays (0-4): 19:00 to 21:00
     - Weekends (5-6): 14:00 to 19:00.
     """  # noqa: D205
     # Weekdays: Mon(0) to Fri(4)
-    weekdays = [(day, 19, 21) for day in range(5)]
+    weekdays = [WeeklyInterval(day, 19, 21) for day in range(5)]
 
     # Weekends: Sat(5) to Sun(6)
-    weekends = [(day, 14, 19) for day in range(5, 7)]
+    weekends = [WeeklyInterval(day, 14, 19) for day in range(5, 7)]
 
     return weekdays + weekends
 
@@ -78,9 +80,9 @@ class Config(BaseModel):
     and high-level 'preferred_minutes'.
     """  # noqa: D205
 
-    weekly_availability: list[tuple[int, int, int]] = Field(
+    weekly_availability: list[WeeklyInterval] = Field(
         default_factory=_default_availability,
-        description="List of (day_index, start_hour, end_hour).",
+        description="List of WeeklyInterval(day_of_week, start_hour, end_hour).",
     )
 
     blocked_days: list[DayOfWeek] = Field(
@@ -147,12 +149,12 @@ class Config(BaseModel):
             we_mins = self.preferred_weekend_minutes if self.preferred_weekend_minutes is not None else 300
             new_schedule = []
 
-            def make_slot(day_idx: int, minutes: int, end_hour: int) -> tuple[int, int, int] | None:
+            def make_slot(day_idx: int, minutes: int, end_hour: int) -> WeeklyInterval | None:
                 if minutes <= 0:
                     return None
                 hours_needed = minutes / 60
                 start_hour = max(0, int(end_hour - hours_needed))
-                return (day_idx, start_hour, end_hour)
+                return WeeklyInterval(day_idx, start_hour, end_hour)
 
             # Weekdays (End at 22:00)
             for d in range(5):
@@ -175,15 +177,15 @@ class Config(BaseModel):
             raise ValueError(msg)
 
         day_hours = 24
-        for day, start, end in self.weekly_availability:
-            if day not in range(len(DayOfWeek)):
-                msg = f"Day index must be 0-6. Found: {day}"
+        for interval in self.weekly_availability:
+            if interval.day_of_week not in range(len(DayOfWeek)):
+                msg = f"Day index must be 0-6. Found: {interval.day_of_week}"
                 raise ValueError(msg)
-            if start not in range(day_hours) or end not in range(day_hours):
-                msg = f"Hours must be 0-24. Found: {start}-{end}"
+            if interval.start_hour not in range(day_hours) or interval.end_hour not in range(day_hours):
+                msg = f"Hours must be 0-24. Found: {interval.start_hour}-{interval.end_hour}"
                 raise ValueError(msg)
-            if start >= end:
-                msg = f"Start hour ({start}) must be before end hour ({end})."
+            if interval.start_hour >= interval.end_hour:
+                msg = f"Start hour ({interval.start_hour}) must be before end hour ({interval.end_hour})."
                 raise ValueError(msg)
 
         return self
