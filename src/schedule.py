@@ -174,20 +174,17 @@ def to_calendar_events(self) -> list[dict]: # noqa: ANN001
         A list of calendar events representing the scheduled intervals.
     """
     events = []
+    # same module always same color
+    module_colors = {
+        "Math": "#5DADE2",          # Soft Blue
+        "Deep Learning": "#58D68D", # Soft Green
+        "Robotics": "#F5B041",      # Soft Orange
+        "Computer Vision": "#AF7AC5" # Soft Purple
+    }
     for key, intervals in self.schedule.items():
         # key is {Module} - {CW name}
         cw_obj = self.metadata[key]
         # can use metadata assign different colous for different modules later
-
-        #simple colour logic
-        bg_color = "#3788d8"  # Default blue
-        if "Math" in cw_obj.module:
-            bg_color = "#ff5733"  # Red for Math
-        elif "Deep Learning" in cw_obj.module:
-            bg_color = "#33ff57"  # Green for Deep Learning
-        elif "Robotics" in cw_obj.module:
-            bg_color = "#f1c40f"  # Yellow for Physics
-
         for start, end in intervals:
             events.append({
                     "id": key,
