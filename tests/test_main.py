@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from fastapi import status
 from fastapi.testclient import TestClient
@@ -11,7 +11,7 @@ client = TestClient(app)
 
 # Helper to generate fresh dates
 def get_dates():
-    start = datetime.now()
+    start = datetime.now(tz=UTC)
     end = start + timedelta(days=5)
     return start.isoformat(), end.isoformat()
 
@@ -114,7 +114,7 @@ def test_conflict_config_ambiguity():
 
 def test_invalid_date_logic():
     """Test 5: Hard Constraint (End < Start)."""
-    start = datetime.now()
+    start = datetime.now(tz=UTC)
     end = start - timedelta(days=1)  # Error
 
     payload = {
@@ -136,7 +136,7 @@ def test_invalid_date_logic():
 
 def test_impossible_feasibility():
     """Test 6: Physics Constraint (Needs 100h, has 1h)."""
-    start = datetime.now()
+    start = datetime.now(tz=UTC)
     end = start + timedelta(hours=1)
 
     payload = {
