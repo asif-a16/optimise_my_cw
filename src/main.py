@@ -33,5 +33,12 @@ def create_schedule(request: ScheduleRequest) -> ScheduleResult:
 @app.post("/schedule/{img_format}", response_class=Response)
 def create_schedule_graph(request: ScheduleRequest, img_format: ChartFormat = ChartFormat.PNG) -> Response:
     """Returns a schedule chart based on the provided coursework and working intervals."""
-    schedule = compute_schedule(request).get_schedule()
+    try:
+        schedule = compute_schedule(request).get_schedule()
+    except ValueError as err:
+        # ValueError means the scheduler cannot find a valid schedule
+        raise HTTPException(
+            status_code=400,
+            detail=str(err),
+        ) from err
     return Response(content=plot_schedule(schedule, img_format), media_type=img_format.media_type())
