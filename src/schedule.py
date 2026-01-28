@@ -148,6 +148,11 @@ class Schedule:
             self.courseworks,
             self.working_intervals,
         )
+        self.metadata = {
+            f"{cw.module} - {cw.name}": cw
+            for cw in self.courseworks
+        }
+
 
     def get_interval(self, cw: ScheduleKey) -> ScheduledIntervals:
         """Get scheduled intervals for a coursework key.
@@ -167,32 +172,32 @@ class Schedule:
         """Return the full schedule mapping."""
         return self.schedule
 
-def to_calendar_events(self) -> list[dict]: # noqa: ANN001
-    """Convert scheduled intervals to calendar event format.
-
-    Returns:
-        A list of calendar events representing the scheduled intervals.
-    """
-    events = []
-    # same module always same color
-    module_colors = {
-        "Math": "#5DADE2",          # Soft Blue
-        "Deep Learning": "#58D68D", # Soft Green
-        "Robotics": "#F5B041",      # Soft Orange
-        "Computer Vision": "#AF7AC5" # Soft Purple
-    }
-    for key, intervals in self.schedule.items():
-        # key is {Module} - {CW name}
-        cw_obj = self.metadata[key]
-        # can use metadata assign different colous for different modules later
-        for start, end in intervals:
-            events.append({
-                    "id": key,
-                    "title": key,
-                    "start": start.isoformat(),
-                    "end": end.isoformat(),
-                    "backgroundColor": bg_color,
-                    "borderColor": bg_color,
-                })
-    return events
-
+    def to_calendar_events(self) -> list[dict]: # noqa: ANN001
+        """Convert scheduled intervals to calendar event format.
+    
+        Returns:
+            A list of calendar events representing the scheduled intervals.
+        """
+        events = []
+        # same module always same color
+        module_colors = {
+            "Math": "#5DADE2",          # Soft Blue
+            "Deep Learning": "#58D68D", # Soft Green
+            "Robotics": "#F5B041",      # Soft Orange
+            "Computer Vision": "#AF7AC5" # Soft Purple
+        }
+        for key, intervals in self.schedule.items():
+            # key is {Module} - {CW name}
+            cw_obj = self.metadata[key]
+            # can use metadata assign different colous for different modules later
+            for start, end in intervals:
+                events.append({
+                        "id": key,
+                        "title": key,
+                        "start": start.isoformat(),
+                        "end": end.isoformat(),
+                        "backgroundColor": bg_color,
+                        "borderColor": bg_color,
+                    })
+        return events
+    
