@@ -28,7 +28,18 @@ class Coursework(BaseModel):
     @model_validator(mode="after")
     # mode == "after" means the validation runs after BaseModel validations and parsing
     def validate_coursework_logic(self) -> Self:
-        """INSERT DOCSTRING HERE."""
+        """Validate coursework constraints.
+
+        Ensures that:
+        - End date is after start date
+        - Expected time is positive
+
+        Returns:
+            Self: The validated coursework instance
+
+        Raises:
+            ValueError: If validation constraints are violated
+        """
         # 1. check date logic
         if self.end <= self.start:
             msg = "End date must be after start date"
@@ -39,7 +50,7 @@ class Coursework(BaseModel):
         if self.expected_time > available_window:
             msg = (
                 f"Coursework '{self.name}' impossible: "
-                f"Needs {self.expected_time}h, but window is only {available_window:.2f}h."
+                f"Needs {self.expected_time} minutes, but window is only {available_window:.2f} minutes."
             )
             raise ValueError(msg)
 
@@ -188,11 +199,25 @@ class ScheduleRequest(BaseModel):
     # tell what intervals they are available to work on tasks
 
 
-class Module(BaseModel):  # noqa: D101
+class Module(BaseModel):
+    """Represents an academic module containing courseworks.
+
+    Attributes:
+        name: Module name (e.g., "Deep Learning")
+        courseworks: List of courseworks belonging to this module
+    """
     name: str = Field(..., description="Module name, e.g.deep learning ")
     courseworks: list[Coursework] = Field(default_factory=list, description="List of courseworks for this module")
 
-    def add_coursework(self, cw: Coursework) -> None:  # noqa: D102
+    def add_coursework(self, cw: Coursework) -> None:
+        """Add a coursework to this module.
+
+        Args:
+            cw: The coursework to add
+
+        Raises:
+            ValueError: If the coursework's module name doesn't match this module
+        """
         # make sure coursework belongs to this module
         if cw.module != self.name:
             msg = f"Coursework module '{cw.module}' does not match Module '{self.name}'"
