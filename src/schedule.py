@@ -170,9 +170,9 @@ class Schedule:
         """Return the full schedule mapping."""
         return self.schedule
 
-    def to_calendar_events(self) -> list[dict]: # noqa: ANN001
+    def to_calendar_events(self) -> list[dict]:
         """Convert scheduled intervals to calendar event format.
-    
+
         Returns:
             A list of calendar events representing the scheduled intervals.
         """
@@ -182,20 +182,29 @@ class Schedule:
             "Math": "#5DADE2",          # Soft Blue
             "Deep Learning": "#58D68D", # Soft Green
             "Robotics": "#F5B041",      # Soft Orange
-            "Computer Vision": "#AF7AC5" # Soft Purple
+            "Computer Vision": "#AF7AC5", # Soft Purple
         }
         for key, intervals in self.schedule.items():
             # key is {Module} - {CW name}
             cw_obj = self.metadata[key]
-            # can use metadata assign different colous for different modules later
+            #dymamic color assignment, by default is greey
+            bg_color = module_colors.get(cw_obj.module, "#85929E")
+
             for start, end in intervals:
                 events.append({
                         "id": key,
-                        "title": key,
+                        "title": cw_obj.name,
                         "start": start.isoformat(),
                         "end": end.isoformat(),
                         "backgroundColor": bg_color,
                         "borderColor": bg_color,
+                        "textColor": "#FFFFFF",
+                        #for hover
+                        "extendedProps": {
+                        "module": cw_obj.module,
+                        "description": f"Target: {cw_obj.expected_time} mins",
+                        "deadline": cw_obj.end.isoformat(),
+                    },
                     })
         return events
-    
+

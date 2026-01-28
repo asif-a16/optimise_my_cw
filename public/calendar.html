@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Study Schedule | Visualization</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+
+    <script src="https://unpkg.com/@popperjs/core@2"></script>
+    <script src="https://unpkg.com/tippy.js@6"></script>
+
+    <style>
+      /* --- Global Reset & Typography --- */
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        background-color: #f8f9fa; /* Light grey background for contrast */
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden; /* Prevent body scroll, handle scrolling inside calendar */
+      }
+
+      /* --- Header / Navigation Bar --- */
+      .header {
+        background-color: #ffffff;
+        height: 60px;
+        padding: 0 24px;
+        border-bottom: 1px solid #e1e4e8;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        flex-shrink: 0;
+        z-index: 10;
+      }
+
+      .header h2 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #202124;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .back-btn {
+        text-decoration: none;
+        color: #5f6368;
+        font-size: 0.9rem;
+        font-weight: 500;
+        padding: 8px 16px;
+        border: 1px solid #dadce0;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+        background-color: #fff;
+      }
+
+      .back-btn:hover {
+        background-color: #f1f3f4;
+        color: #202124;
+        border-color: #dadce0;
+      }
+
+      /* --- Calendar Container --- */
+      #calendar-container {
+        flex-grow: 1;
+        padding: 24px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      #calendar {
+        background-color: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px 0 rgba(60, 64, 67, 0.1),
+          0 4px 8px 3px rgba(60, 64, 67, 0.05);
+        height: 100%;
+        padding: 12px;
+        box-sizing: border-box;
+      }
+
+      /* --- FullCalendar Overrides --- */
+
+      /* Event Blocks */
+      .fc-event {
+        border: none !important;
+        border-radius: 4px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        transition: transform 0.1s ease, box-shadow 0.1s ease;
+        cursor: default; /* Read-only cursor */
+      }
+
+      /* Month View: Compact text */
+      .fc-daygrid-event {
+        font-size: 0.85rem;
+        padding: 2px 4px;
+      }
+
+      /* Day View: Detailed Card Layout */
+      .outlook-event-card {
+        padding: 4px 6px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .outlook-event-title {
+        font-weight: 700;
+        font-size: 0.9rem;
+        line-height: 1.2;
+        margin-bottom: 2px;
+      }
+
+      .outlook-event-module {
+        font-size: 0.75rem;
+        opacity: 0.85;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Grid & Time Slots */
+      /* TRICK: Force slot height to 4em (approx 60px). 
+           Since 24 hours * 60px > viewport height, this forces a scrollbar to appear in Day view. */
+      .fc-timegrid-slot {
+        height: 4em !important;
+      }
+
+      .fc-col-header-cell {
+        background-color: #f8f9fa;
+        padding: 8px 0;
+        color: #70757a;
+      }
+
+      /* Current Time Indicator (Red Line) */
+      .fc-now-indicator-line {
+        border-color: #ea4335;
+        border-width: 2px;
+      }
+      .fc-now-indicator-arrow {
+        border-color: #ea4335;
+        border-width: 5px;
+      }
+
+      /* Toolbar Buttons */
+      .fc-button-primary {
+        background-color: #1a73e8 !important;
+        border-color: #1a73e8 !important;
+        text-transform: capitalize;
+      }
+      .fc-button-primary:disabled {
+        opacity: 0.6;
+      }
+      .fc-button-primary:not(:disabled):active {
+        background-color: #1765cc !important;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <h2>
+        📅 Coursework Planner
+        <span
+          style="
+            font-weight: 400;
+            color: #5f6368;
+            font-size: 0.9em;
+            margin-left: 10px;
+          "
+          >| Dashboard</span
+        >
+      </h2>
+      <a href="index.html" class="back-btn">← Back to Home</a>
+    </header>
+
+    <div id="calendar-container">
+      <div id="calendar"></div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const calendarEl = document.getElementById("calendar");
+
+        // --- Configuration Constants ---
+        // This matches the @app.get("/schedule/calendar") route in src/main.py
+        const API_ENDPOINT = "/schedule/calendar";
+
+        // --- Initialize FullCalendar ---
+        const calendar = new FullCalendar.Calendar(calendarEl, {
+          // 1. View Configuration
+          initialView: "dayGridMonth", // Default to Month View
+          headerToolbar: {
+            left: "prev,next today",
+            center: "title",
+            right: "dayGridMonth,timeGridDay", // Toggle between Month and Day
+          },
+
+          // 2. Global Settings
+          firstDay: 1, // Start week on Monday
+          nowIndicator: true, // Show red line for current time
+          height: "100%", // Fill container height
+          allDaySlot: false, // Hide "All Day" row to save space in Day view
+          navLinks: true, // Allow clicking day number to switch to day view
+
+          eventTimeFormat: {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          },
+          slotLabelFormat: {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          },
+
+          // 3. View-Specific Settings
+          views: {
+            dayGridMonth: {
+              dayMaxEvents: true, // "Show more" link if too many events
+            },
+            timeGridDay: {
+              // 24-Hour Logic
+              slotMinTime: "00:00:00", // Start at midnight
+              slotMaxTime: "24:00:00", // End at midnight
+
+              // Scroll Logic
+              scrollTime: "08:00:00", // Auto-scroll to 8 AM on load
+              expandRows: false, // Strictly respect CSS height to force scrollbar
+
+              // UX
+              titleFormat: {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+                weekday: "long",
+              },
+            },
+          },
+
+          // 4. Interaction (Read-Only Mode)
+          editable: false,
+          selectable: false,
+
+          // 5. Data Fetching Strategy (Updated to GET)
+          events: function (info, successCallback, failureCallback) {
+            // Fetch real data from the backend repository
+            fetch(API_ENDPOINT, {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+              },
+            })
+              .then((response) => {
+                if (!response.ok) {
+                  throw new Error(`API Error: ${response.statusText}`);
+                }
+                return response.json();
+              })
+              .then((data) => {
+                // Backend returns { "events": [...] }
+                successCallback(data.events || []);
+              })
+              .catch((error) => {
+                console.error("Failed to fetch schedule:", error);
+                failureCallback(error);
+                // Optional: Alert user only on critical failure
+                // alert("Unable to load schedule data. Please check connection.");
+              });
+          },
+
+          // 6. Custom Rendering (Outlook Style)
+          eventContent: function (arg) {
+            // A. Month View: Minimalist (Time + Title)
+            if (arg.view.type === "dayGridMonth") {
+              return {
+                html: `
+                                <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                                   <b>${arg.timeText}</b> ${arg.event.title}
+                                </div>
+                            `,
+              };
+            }
+            // B. Day View: Detailed Card
+            else {
+              const moduleName =
+                arg.event.extendedProps.module || "Unknown Module";
+              return {
+                html: `
+                                <div class="outlook-event-card">
+                                    <div class="outlook-event-title">${arg.event.title}</div>
+                                    <div class="outlook-event-module">${moduleName}</div>
+                                </div>
+                            `,
+              };
+            }
+          },
+
+          // 7. Tooltip Integration (Hover Details)
+          eventDidMount: function (info) {
+            const props = info.event.extendedProps;
+
+            // Format date nicely if deadline exists
+            let deadlineHtml = "";
+            if (props.deadline) {
+              const dateObj = new Date(props.deadline);
+              deadlineHtml = `<div style="margin-top:4px;">🕒 Due: ${dateObj.toLocaleDateString()} ${dateObj.toLocaleTimeString(
+                [],
+                { hour: "2-digit", minute: "2-digit" }
+              )}</div>`;
+            }
+
+            tippy(info.el, {
+              content: `
+                            <div style="text-align: left; padding: 4px;">
+                                <strong style="font-size:1.1em">${
+                                  info.event.title
+                                }</strong><br/>
+                                <span style="color: #bbb; text-transform: uppercase; font-size: 0.8em; letter-spacing: 0.5px;">${
+                                  props.module || "Module N/A"
+                                }</span>
+                                <hr style="margin: 6px 0; border: 0; border-top: 1px solid rgba(255,255,255,0.2);"/>
+                                <div>${props.description || ""}</div>
+                                ${deadlineHtml}
+                            </div>
+                        `,
+              allowHTML: true,
+              theme: "light-border",
+              placement: "auto",
+              animation: "scale-subtle",
+            });
+          },
+        });
+
+        calendar.render();
+      });
+    </script>
+  </body>
+</html>
