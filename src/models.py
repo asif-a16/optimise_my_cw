@@ -1,8 +1,8 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import Enum
 from typing import Any, Self
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from src.datetime_helpers import DayOfWeek, WeeklyInterval
 
@@ -23,6 +23,24 @@ class Coursework(BaseModel):
     start: datetime
     end: datetime
     expected_time: int = Field(..., gt=0, description="Expected time to complete in MINUTES")
+
+    @field_validator("start", "end", mode="after")
+    @classmethod
+    def normalize_datetime_to_aware(cls, value: datetime) -> datetime:
+        """Normalize naive datetime objects to UTC.
+
+        If the datetime is naive (no timezone info), add UTC timezone.
+        If it's already aware, return as-is.
+
+        Args:
+            value: The datetime to normalize
+
+        Returns:
+            A timezone-aware datetime in its original timezone (or UTC if naive)
+        """
+        if value.tzinfo is None:
+            return value.replace(tzinfo=UTC)
+        return value
 
     # hard constraint validation
     @model_validator(mode="after")
