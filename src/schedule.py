@@ -178,11 +178,25 @@ class Schedule:
         """
         events = []
         # same module always same color
+        color_palette = [
+            "#5DADE2",  # Soft Blue
+            "#58D68D",  # Soft Green
+            "#F5B041",  # Soft Orange
+            "#AF7AC5",  # Soft Purple
+            "#EC7063",  # Soft Red
+            "#48C9B0",  # Teal
+            "#F4D03F",  # Yellow
+            "#EB984E",  # Bronze
+            "#8E44AD",  # Deep Purple
+            "#566573",  # Charcoal Grey
+        ]
+        #identify unique modules
+        unique_modules = sorted({cw.module for cw in self.courseworks})
+
+        #dynamic color assignment based on module
         module_colors = {
-            "Math": "#5DADE2",          # Soft Blue
-            "Deep Learning": "#58D68D", # Soft Green
-            "Robotics": "#F5B041",      # Soft Orange
-            "Computer Vision": "#AF7AC5", # Soft Purple
+            module: color_palette[i % len(color_palette)]
+            for i, module in enumerate(unique_modules)
         }
         for key, intervals in self.schedule.items():
             # key is {Module} - {CW name}

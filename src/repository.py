@@ -1,4 +1,4 @@
-from src.models import Module
+from src.models import Coursework, Module
 
 
 class ModuleRepository:
@@ -20,3 +20,54 @@ class ModuleRepository:
     def get_all_modules(self) -> list[Module]:
         """Returns a list of all stored modules."""
         return list(self._storage.values())
+
+    def populate_dummy_data(self) -> None:
+        """Populates the repository with initial mock data.
+
+        In a real production environment, this would come from a database.
+        """
+        # Module 1: Deep Learning
+        dl = Module(name="Deep Learning", module_code="COMP70001")
+        dl.courseworks = [
+            Coursework(
+                name="Lab 1: Neural Networks",
+                module="Deep Learning",
+                expected_time=120,
+                start="2026-01-28T09:00:00",
+                end="2026-01-30T17:00:00",
+            ),
+            Coursework(
+                name="Coursework 1: CNNs",
+                module="Deep Learning",
+                expected_time=300,
+                start="2026-02-01T09:00:00",
+                end="2026-02-10T17:00:00",
+            ),
+        ]
+        self.add_module(dl)
+
+        # Module 2: Robotics
+        robotics = Module(name="Robotics", module_code="COMP70002")
+        robotics.courseworks = [
+            Coursework(
+                name="Robot Motion",
+                module="Robotics",
+                expected_time=180,
+                start="2026-01-29T10:00:00",
+                end="2026-02-05T17:00:00",
+            ),
+        ]
+        self.add_module(robotics)
+
+        # Module 3: Computer Vision
+        cv = Module(name="Computer Vision", module_code="COMP70003")
+        cv.courseworks = [
+            Coursework(
+                name="Image Filtering Quiz",
+                module="Computer Vision",
+                expected_time=60,
+                start="2026-01-30T10:00:00",
+                end="2026-01-30T12:00:00",
+            ),
+        ]
+        self.add_module(cv)

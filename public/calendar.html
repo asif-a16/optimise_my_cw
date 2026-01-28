@@ -3,75 +3,151 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Study Schedule | Visualization</title>
+    <title>Coursework Planner</title>
 
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
-
     <script src="https://unpkg.com/@popperjs/core@2"></script>
     <script src="https://unpkg.com/tippy.js@6"></script>
 
     <style>
-      /* --- Global Reset & Typography --- */
+      /* --- Global Layout --- */
       body {
         margin: 0;
         padding: 0;
         font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto,
           "Helvetica Neue", Arial, sans-serif;
-        background-color: #f8f9fa; /* Light grey background for contrast */
         height: 100vh;
+        display: flex; /* Flexbox layout: Sidebar | Main Content */
+        overflow: hidden;
+        background-color: #f8f9fa;
+      }
+
+      /* --- Sidebar Styles --- */
+      .sidebar {
+        width: 320px;
+        background-color: #ffffff;
+        border-right: 1px solid #e1e4e8;
         display: flex;
         flex-direction: column;
-        overflow: hidden; /* Prevent body scroll, handle scrolling inside calendar */
-      }
-
-      /* --- Header / Navigation Bar --- */
-      .header {
-        background-color: #ffffff;
-        height: 60px;
-        padding: 0 24px;
-        border-bottom: 1px solid #e1e4e8;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-        flex-shrink: 0;
+        padding: 24px;
+        box-shadow: 2px 0 8px rgba(0, 0, 0, 0.04);
         z-index: 10;
+        flex-shrink: 0;
       }
 
-      .header h2 {
-        margin: 0;
+      .sidebar-header h2 {
         font-size: 1.25rem;
-        font-weight: 600;
+        margin: 0 0 8px 0;
         color: #202124;
-        display: flex;
-        align-items: center;
-        gap: 10px;
       }
 
-      .back-btn {
-        text-decoration: none;
-        color: #5f6368;
+      .sidebar-header p {
         font-size: 0.9rem;
-        font-weight: 500;
-        padding: 8px 16px;
-        border: 1px solid #dadce0;
-        border-radius: 4px;
-        transition: all 0.2s ease;
-        background-color: #fff;
+        color: #5f6368;
+        margin: 0 0 20px 0;
+        line-height: 1.4;
       }
 
-      .back-btn:hover {
+      /* Module List Container */
+      .module-list-container {
+        flex-grow: 1;
+        overflow-y: auto;
+        margin-bottom: 20px;
+        border: 1px solid #f1f3f4;
+        border-radius: 8px;
+        padding: 8px;
+      }
+
+      /* Individual Module Item */
+      .module-item {
+        display: flex;
+        align-items: flex-start;
+        padding: 10px;
+        border-radius: 6px;
+        margin-bottom: 4px;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+      }
+
+      .module-item:hover {
         background-color: #f1f3f4;
-        color: #202124;
-        border-color: #dadce0;
       }
 
-      /* --- Calendar Container --- */
+      .module-item input[type="checkbox"] {
+        margin-top: 4px;
+        margin-right: 12px;
+        cursor: pointer;
+        transform: scale(1.1);
+      }
+
+      .module-info {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .module-name {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #3c4043;
+      }
+
+      .module-code {
+        font-size: 0.75rem;
+        color: #70757a;
+        margin-top: 2px;
+      }
+
+      /* Action Buttons */
+      .btn-primary {
+        background-color: #1a73e8;
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        width: 100%;
+        transition: background-color 0.2s;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .btn-primary:hover {
+        background-color: #1557b0;
+      }
+
+      .btn-primary:disabled {
+        background-color: #dadce0;
+        cursor: not-allowed;
+      }
+
+      .link-secondary {
+        display: block;
+        text-align: center;
+        margin-top: 16px;
+        color: #5f6368;
+        text-decoration: none;
+        font-size: 0.9rem;
+      }
+      .link-secondary:hover {
+        color: #1a73e8;
+      }
+
+      /* --- Main Content Area (Calendar) --- */
+      .main-content {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        position: relative;
+      }
+
       #calendar-container {
         flex-grow: 1;
         padding: 24px;
         overflow: hidden;
-        position: relative;
       }
 
       #calendar {
@@ -84,24 +160,21 @@
         box-sizing: border-box;
       }
 
-      /* --- FullCalendar Overrides --- */
-
-      /* Event Blocks */
+      /* --- FullCalendar Overrides (Outlook Style) --- */
       .fc-event {
         border: none !important;
         border-radius: 4px;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-        transition: transform 0.1s ease, box-shadow 0.1s ease;
-        cursor: default; /* Read-only cursor */
+        cursor: default;
       }
 
-      /* Month View: Compact text */
+      /* Month View: Minimalist */
       .fc-daygrid-event {
         font-size: 0.85rem;
         padding: 2px 4px;
       }
 
-      /* Day View: Detailed Card Layout */
+      /* Day View: Card Style */
       .outlook-event-card {
         padding: 4px 6px;
         height: 100%;
@@ -119,95 +192,94 @@
 
       .outlook-event-module {
         font-size: 0.75rem;
-        opacity: 0.85;
+        opacity: 0.9;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
 
-      /* Grid & Time Slots */
-      /* TRICK: Force slot height to 4em (approx 60px). 
-           Since 24 hours * 60px > viewport height, this forces a scrollbar to appear in Day view. */
+      /* 24-Hour Grid Styling */
+      /* Force slot height to create scrollable area in Day View */
       .fc-timegrid-slot {
         height: 4em !important;
       }
 
       .fc-col-header-cell {
         background-color: #f8f9fa;
-        padding: 8px 0;
         color: #70757a;
+        padding: 8px 0;
       }
 
-      /* Current Time Indicator (Red Line) */
       .fc-now-indicator-line {
         border-color: #ea4335;
         border-width: 2px;
       }
-      .fc-now-indicator-arrow {
-        border-color: #ea4335;
-        border-width: 5px;
-      }
 
-      /* Toolbar Buttons */
-      .fc-button-primary {
-        background-color: #1a73e8 !important;
-        border-color: #1a73e8 !important;
-        text-transform: capitalize;
+      /* Scrollbar Styling for Module List */
+      .module-list-container::-webkit-scrollbar {
+        width: 8px;
       }
-      .fc-button-primary:disabled {
-        opacity: 0.6;
+      .module-list-container::-webkit-scrollbar-track {
+        background: #f1f1f1;
       }
-      .fc-button-primary:not(:disabled):active {
-        background-color: #1765cc !important;
+      .module-list-container::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 4px;
       }
     </style>
   </head>
   <body>
-    <header class="header">
-      <h2>
-        📅 Coursework Planner
-        <span
-          style="
-            font-weight: 400;
-            color: #5f6368;
-            font-size: 0.9em;
-            margin-left: 10px;
-          "
-          >| Dashboard</span
-        >
-      </h2>
-      <a href="index.html" class="back-btn">← Back to Home</a>
-    </header>
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>📚 Course Selection</h2>
+        <p>
+          Select the modules you are taking to generate an optimized study plan.
+        </p>
+      </div>
 
-    <div id="calendar-container">
-      <div id="calendar"></div>
-    </div>
+      <div id="module-list-container" class="module-list-container">
+        <div style="padding: 10px; color: #777; font-style: italic">
+          Loading available modules...
+        </div>
+      </div>
+
+      <button id="btn-generate" class="btn-primary">Generate Schedule</button>
+      <a href="index.html" class="link-secondary">← Back to Dashboard</a>
+    </aside>
+
+    <main class="main-content">
+      <div id="calendar-container">
+        <div id="calendar"></div>
+      </div>
+    </main>
 
     <script>
       document.addEventListener("DOMContentLoaded", function () {
+        // --- DOM Elements ---
         const calendarEl = document.getElementById("calendar");
+        const moduleListEl = document.getElementById("module-list-container");
+        const generateBtn = document.getElementById("btn-generate");
 
-        // --- Configuration Constants ---
-        // This matches the @app.get("/schedule/calendar") route in src/main.py
-        const API_ENDPOINT = "/schedule/calendar";
+        // --- State Management ---
+        let availableModules = []; // Stores the raw module data from backend
 
-        // --- Initialize FullCalendar ---
+        // --- 1. Initialize FullCalendar ---
         const calendar = new FullCalendar.Calendar(calendarEl, {
-          // 1. View Configuration
-          initialView: "dayGridMonth", // Default to Month View
+          // View Settings
+          initialView: "dayGridMonth",
           headerToolbar: {
             left: "prev,next today",
             center: "title",
-            right: "dayGridMonth,timeGridDay", // Toggle between Month and Day
+            right: "dayGridMonth,timeGridDay",
           },
 
-          // 2. Global Settings
-          firstDay: 1, // Start week on Monday
-          nowIndicator: true, // Show red line for current time
-          height: "100%", // Fill container height
-          allDaySlot: false, // Hide "All Day" row to save space in Day view
-          navLinks: true, // Allow clicking day number to switch to day view
+          // Global Settings
+          firstDay: 1, // Start on Monday
+          nowIndicator: true,
+          height: "100%",
+          allDaySlot: false,
 
+          // Time Formats (24h)
           eventTimeFormat: {
             hour: "2-digit",
             minute: "2-digit",
@@ -219,125 +291,226 @@
             hour12: false,
           },
 
-          // 3. View-Specific Settings
+          // View Specifics
           views: {
-            dayGridMonth: {
-              dayMaxEvents: true, // "Show more" link if too many events
-            },
+            dayGridMonth: { dayMaxEvents: true },
             timeGridDay: {
-              // 24-Hour Logic
-              slotMinTime: "00:00:00", // Start at midnight
-              slotMaxTime: "24:00:00", // End at midnight
-
-              // Scroll Logic
-              scrollTime: "08:00:00", // Auto-scroll to 8 AM on load
-              expandRows: false, // Strictly respect CSS height to force scrollbar
-
-              // UX
-              titleFormat: {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-                weekday: "long",
-              },
+              slotMinTime: "00:00:00",
+              slotMaxTime: "24:00:00",
+              scrollTime: "08:00:00", // Start scroll at 8 AM
+              expandRows: false, // Respect CSS height for scrolling
             },
           },
 
-          // 4. Interaction (Read-Only Mode)
+          // Read-only
           editable: false,
           selectable: false,
 
-          // 5. Data Fetching Strategy (Updated to GET)
-          events: function (info, successCallback, failureCallback) {
-            // Fetch real data from the backend repository
-            fetch(API_ENDPOINT, {
-              method: "GET",
-              headers: {
-                "Content-Type": "application/json",
-              },
-            })
-              .then((response) => {
-                if (!response.ok) {
-                  throw new Error(`API Error: ${response.statusText}`);
-                }
-                return response.json();
-              })
-              .then((data) => {
-                // Backend returns { "events": [...] }
-                successCallback(data.events || []);
-              })
-              .catch((error) => {
-                console.error("Failed to fetch schedule:", error);
-                failureCallback(error);
-                // Optional: Alert user only on critical failure
-                // alert("Unable to load schedule data. Please check connection.");
-              });
-          },
-
-          // 6. Custom Rendering (Outlook Style)
+          // Custom Event Rendering (Outlook Cards)
           eventContent: function (arg) {
-            // A. Month View: Minimalist (Time + Title)
+            // Month View: Simple Line
             if (arg.view.type === "dayGridMonth") {
               return {
                 html: `
-                                <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                   <b>${arg.timeText}</b> ${arg.event.title}
-                                </div>
-                            `,
+                    <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                        <b>${arg.timeText}</b> ${arg.event.title}
+                    </div>
+                `,
               };
             }
-            // B. Day View: Detailed Card
+            // Day View: Detailed Card
             else {
-              const moduleName =
-                arg.event.extendedProps.module || "Unknown Module";
+              const moduleName = arg.event.extendedProps.module || "Unknown";
               return {
                 html: `
-                                <div class="outlook-event-card">
-                                    <div class="outlook-event-title">${arg.event.title}</div>
-                                    <div class="outlook-event-module">${moduleName}</div>
-                                </div>
-                            `,
+                    <div class="outlook-event-card">
+                        <div class="outlook-event-title">${arg.event.title}</div>
+                        <div class="outlook-event-module">${moduleName}</div>
+                    </div>
+                `,
               };
             }
           },
 
-          // 7. Tooltip Integration (Hover Details)
+          // Tooltip Integration
           eventDidMount: function (info) {
             const props = info.event.extendedProps;
 
-            // Format date nicely if deadline exists
             let deadlineHtml = "";
             if (props.deadline) {
-              const dateObj = new Date(props.deadline);
-              deadlineHtml = `<div style="margin-top:4px;">🕒 Due: ${dateObj.toLocaleDateString()} ${dateObj.toLocaleTimeString(
-                [],
-                { hour: "2-digit", minute: "2-digit" }
-              )}</div>`;
+              const d = new Date(props.deadline);
+              const dateStr = d.toLocaleDateString();
+              const timeStr = d.toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false,
+              });
+              deadlineHtml = `<div style="margin-top:4px; font-weight:500;">🕒 Due: ${dateStr} ${timeStr}</div>`;
             }
 
             tippy(info.el, {
               content: `
-                            <div style="text-align: left; padding: 4px;">
-                                <strong style="font-size:1.1em">${
-                                  info.event.title
-                                }</strong><br/>
-                                <span style="color: #bbb; text-transform: uppercase; font-size: 0.8em; letter-spacing: 0.5px;">${
-                                  props.module || "Module N/A"
-                                }</span>
-                                <hr style="margin: 6px 0; border: 0; border-top: 1px solid rgba(255,255,255,0.2);"/>
-                                <div>${props.description || ""}</div>
-                                ${deadlineHtml}
-                            </div>
-                        `,
+                <div style="text-align: left; padding: 4px;">
+                    <strong style="font-size:1.1em">${
+                      info.event.title
+                    }</strong><br/>
+                    <span style="color: #bbb; text-transform: uppercase; font-size: 0.8em; letter-spacing: 0.5px;">
+                        ${props.module || "N/A"}
+                    </span>
+                    <hr style="margin: 6px 0; border: 0; border-top: 1px solid rgba(255,255,255,0.2);"/>
+                    <div style="margin-bottom:4px;">${
+                      props.description || ""
+                    }</div>
+                    ${deadlineHtml}
+                </div>
+              `,
               allowHTML: true,
-              theme: "light-border",
+              theme: "light-border", // Requires Tippy CSS or custom theme
               placement: "auto",
               animation: "scale-subtle",
             });
           },
         });
 
+        // Initial Render (Empty Calendar)
         calendar.render();
+
+        // --- 2. Fetch Modules from Backend ---
+        fetch("/modules")
+          .then((res) => {
+            if (!res.ok) throw new Error("Failed to load modules");
+            return res.json();
+          })
+          .then((data) => {
+            availableModules = data.modules || [];
+            renderModuleList(availableModules);
+          })
+          .catch((err) => {
+            console.error(err);
+            moduleListEl.innerHTML = `<div style="color: #d93025; padding: 10px;">Error loading modules. <br>Please ensure backend is running.</div>`;
+          });
+
+        // --- 3. Render Helper Function ---
+        function renderModuleList(modules) {
+          moduleListEl.innerHTML = "";
+
+          if (modules.length === 0) {
+            moduleListEl.innerHTML = `<div style="padding:10px;">No modules found.</div>`;
+            return;
+          }
+
+          modules.forEach((mod, index) => {
+            const item = document.createElement("div");
+            item.className = "module-item";
+
+            // Check the first 2 modules by default for better UX demonstration
+            const isChecked = index < 2 ? "checked" : "";
+
+            item.innerHTML = `
+                <input type="checkbox" id="mod-${index}" value="${index}" ${isChecked}>
+                <div class="module-info">
+                    <span class="module-name">${mod.name}</span>
+                    <span class="module-code">${mod.module_code}</span>
+                </div>
+            `;
+
+            // Click anywhere on the row to toggle checkbox
+            item.addEventListener("click", (e) => {
+              if (e.target.type !== "checkbox") {
+                const cb = item.querySelector("input");
+                cb.checked = !cb.checked;
+              }
+            });
+
+            moduleListEl.appendChild(item);
+          });
+        }
+
+        // --- 4. Handle "Generate" Click ---
+        generateBtn.addEventListener("click", function () {
+          // A. Identify selected modules
+          const checkboxes = moduleListEl.querySelectorAll(
+            'input[type="checkbox"]:checked'
+          );
+
+          if (checkboxes.length === 0) {
+            alert("Please select at least one module to generate a schedule.");
+            return;
+          }
+
+          // B. Construct Payload (Stateless Architecture)
+          // We must aggregate all courseworks from the selected modules
+          let allCourseworks = [];
+
+          checkboxes.forEach((cb) => {
+            const index = parseInt(cb.value);
+            const moduleObj = availableModules[index];
+
+            if (moduleObj.courseworks) {
+              // Vital: We attach the 'module' name property to each coursework
+              // so the backend knows which color to assign it later.
+              const enhancedCWs = moduleObj.courseworks.map((cw) => ({
+                ...cw,
+                module: moduleObj.name, // Enforce module name linkage
+              }));
+              allCourseworks = allCourseworks.concat(enhancedCWs);
+            }
+          });
+
+          const requestPayload = {
+            courseworks: allCourseworks,
+            config: {
+              // Default working hours: Mon(0) - Fri(4), 9am - 5pm
+              weekly_availability: [
+                [0, 9, 17],
+                [1, 9, 17],
+                [2, 9, 17],
+                [3, 9, 17],
+                [4, 9, 17],
+              ],
+            },
+          };
+
+          // C. UI Feedback
+          const originalText = generateBtn.innerText;
+          generateBtn.innerText = "Computing Schedule...";
+          generateBtn.disabled = true;
+
+          // D. Send to Backend
+          fetch("/schedule/calendar", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(requestPayload),
+          })
+            .then((res) => {
+              if (!res.ok) throw new Error(`Server Error: ${res.statusText}`);
+              return res.json();
+            })
+            .then((data) => {
+              // E. Update Calendar
+              // Remove old events
+              calendar.removeAllEvents();
+
+              // Add new events
+              const newEvents = data.events || [];
+              if (newEvents.length === 0) {
+                alert(
+                  "No schedule could be generated for these inputs (or no coursework found)."
+                );
+              } else {
+                newEvents.forEach((evt) => calendar.addEvent(evt));
+              }
+            })
+            .catch((err) => {
+              console.error(err);
+              alert("Failed to generate schedule. Check console for details.");
+            })
+            .finally(() => {
+              // Reset Button
+              generateBtn.innerText = originalText;
+              generateBtn.disabled = false;
+            });
+        });
       });
     </script>
   </body>
