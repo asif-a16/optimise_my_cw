@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 # Ensure src module is visible to tests
-sys.path.append(os.path.join(os.path.dirname(__file__), "../src")) # noqa: PTH118, PTH120
+sys.path.append(os.path.join(os.path.dirname(__file__), "../src"))  # noqa: PTH118, PTH120
 
 from src.models import Coursework
 from src.repository import ModuleRepository
@@ -49,7 +49,7 @@ def env():
     )
 
 
-def test_add_coursework_no_conflict(env): # noqa: ANN001
+def test_add_coursework_no_conflict(env):  # noqa: ANN001
     """Scenario 1: High capacity student should not have conflicts."""
     new_cw = Coursework(
         name="DL Lab 1",
@@ -60,13 +60,15 @@ def test_add_coursework_no_conflict(env): # noqa: ANN001
     )
 
     report = env.teacher.try_add_coursework(
-        env.dl_module, new_cw, env.persona_grinder,
+        env.dl_module,
+        new_cw,
+        env.persona_grinder,
     )
     assert report.is_feasible is True
     assert len(report.conflict_days) == 0
 
 
-def test_add_coursework_conflict_warning(env): # noqa: ANN001
+def test_add_coursework_conflict_warning(env):  # noqa: ANN001
     """Scenario 2: Low capacity student should trigger conflict warning."""
     new_cw = Coursework(
         name="DL Lab 1",
@@ -77,13 +79,15 @@ def test_add_coursework_conflict_warning(env): # noqa: ANN001
     )
 
     report = env.teacher.try_add_coursework(
-        env.dl_module, new_cw, env.persona_busy,
+        env.dl_module,
+        new_cw,
+        env.persona_busy,
     )
     assert report.is_feasible is False
     assert "2023-11-01" in report.conflict_days
 
 
-def test_force_add_coursework(env): # noqa: ANN001
+def test_force_add_coursework(env):  # noqa: ANN001
     """Scenario 3: Force add should update repository despite conflicts."""
     # 300 mins work > 120 mins limit
     new_cw = Coursework(
@@ -96,7 +100,9 @@ def test_force_add_coursework(env): # noqa: ANN001
 
     # Check
     report = env.teacher.try_add_coursework(
-        env.robotics_module, new_cw, env.persona_busy,
+        env.robotics_module,
+        new_cw,
+        env.persona_busy,
     )
     assert report.is_feasible is False
 
@@ -109,7 +115,7 @@ def test_force_add_coursework(env): # noqa: ANN001
     assert updated_module.courseworks[0].name == "Impossible Exam"
 
 
-def test_cumulative_load_conflict(env): # noqa: ANN001
+def test_cumulative_load_conflict(env):  # noqa: ANN001
     """Scenario 4: Multiple modules on same day should sum up."""
     # 1. Add Robotics task (100 mins)
     cw1 = Coursework(
@@ -138,7 +144,9 @@ def test_cumulative_load_conflict(env): # noqa: ANN001
     )
 
     report = env.teacher.try_add_coursework(
-        env.dl_module, cw2, persona_avg,
+        env.dl_module,
+        cw2,
+        persona_avg,
     )
     assert report.is_feasible is False
     assert "2023-12-01" in report.conflict_days

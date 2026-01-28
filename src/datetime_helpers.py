@@ -1,60 +1,118 @@
 import datetime
+from collections.abc import Sequence
+from enum import IntEnum
+from typing import NamedTuple, Self
 
-# Maybe in the future this could be turned into a very thin wrapper rather than a type alias
-DateTriple = tuple[int, int, int]
-
-
-def daily_interval(
-    first: DateTriple,
-    last: DateTriple,
-    intervals: list[tuple[int, int]],
-) -> list[tuple[datetime.datetime, datetime.datetime]]:
-    """Provides intervals for a range of dates with the same daily interval."""
-    result: list[tuple[datetime.datetime, datetime.datetime]] = []
-    first_y, first_m, first_d = first
-    last_y, last_m, last_d = last
-
-    start_date: datetime.datetime = datetime.datetime(first_y, first_m, first_d)  # noqa: DTZ001
-    end_date: datetime.datetime = datetime.datetime(last_y, last_m, last_d)  # noqa: DTZ001
-
-    current: datetime.datetime = start_date
-
-    while current <= end_date:
-        for start_h, end_h in intervals:
-            result.append(
-                (
-                    datetime.datetime(current.year, current.month, current.day, start_h),  # noqa: DTZ001
-                    datetime.datetime(current.year, current.month, current.day, end_h),  # noqa: DTZ001
-                ),
-            )
-        current += datetime.timedelta(days=1)
-    return result
+ScheduledIntervals = list[tuple[datetime.datetime, datetime.datetime]]
 
 
-def weekly_interval(
-    first: DateTriple,
-    last: DateTriple,
-    intervals: list[tuple[int, int, int]],
-) -> list[tuple[datetime.datetime, datetime.datetime]]:
-    """Provides intervals for a range of dates with the same weekly interval."""
-    result: list[tuple[datetime.datetime, datetime.datetime]] = []
-    first_y, first_m, first_d = first
-    last_y, last_m, last_d = last
+class DayOfWeek(IntEnum):
+    """Days of the Week, for validation."""
 
-    start_date: datetime.datetime = datetime.datetime(first_y, first_m, first_d)  # noqa: DTZ001
-    end_date: datetime.datetime = datetime.datetime(last_y, last_m, last_d)  # noqa: DTZ001
+    MONDAY = 0
+    TUESDAY = 1
+    WEDNESDAY = 2
+    THURSDAY = 3
+    FRIDAY = 4
+    SATURDAY = 5
+    SUNDAY = 6
 
-    current: datetime.datetime = start_date
 
-    while current <= end_date:
-        day_of_week = current.weekday()
-        for day, start_h, end_h in intervals:
-            if day == day_of_week:
+class DailyInterval(NamedTuple):
+    """Configuration for a daily working interval.
+
+    Attributes:
+        start_hour: Starting hour (0-23)
+        end_hour: Ending hour (0-23)
+    """
+
+    start_hour: int
+    end_hour: int
+
+    Config = Sequence[Self]
+
+    @staticmethod
+    def create(
+        first: datetime.datetime,
+        last: datetime.datetime,
+        intervals: Config,
+    ) -> ScheduledIntervals:
+        """Provides intervals for a range of dates with the same daily interval."""
+        result: ScheduledIntervals = []
+        start_date, end_date = _extract_date_range(first, last)
+
+        current_date = start_date
+
+        while current_date <= end_date:
+            for interval in intervals:
                 result.append(
-                    (
-                        datetime.datetime(current.year, current.month, current.day, start_h),  # noqa: DTZ001
-                        datetime.datetime(current.year, current.month, current.day, end_h),  # noqa: DTZ001
+                    _create_datetime_interval(
+                        current_date,
+                        interval.start_hour,
+                        interval.end_hour,
                     ),
                 )
-        current += datetime.timedelta(days=1)
-    return result
+            current_date += datetime.timedelta(days=1)
+        return result
+
+
+class WeeklyInterval(NamedTuple):
+    """Configuration for a weekly working interval.
+
+    Attributes:
+        day_of_week: Day of the week (DayOfWeek enum: MONDAY=0 through SUNDAY=6)
+        start_hour: Starting hour (0-23)
+        end_hour: Ending hour (0-23)
+    """
+
+    day_of_week: DayOfWeek
+    start_hour: int
+    end_hour: int
+
+    Config = Sequence[Self]
+
+    @staticmethod
+    def create(
+        first: datetime.datetime,
+        last: datetime.datetime,
+        intervals: Config,
+    ) -> ScheduledIntervals:
+        """Provides intervals for a range of dates with the same weekly interval."""
+        result: ScheduledIntervals = []
+        start_date, end_date = _extract_date_range(first, last)
+
+        current_date = start_date
+
+        while current_date <= end_date:
+            day_of_week = current_date.weekday()
+            for interval in intervals:
+                if interval.day_of_week == day_of_week:
+                    result.append(
+                        _create_datetime_interval(
+                            current_date,
+                            interval.start_hour,
+                            interval.end_hour,
+                        ),
+                    )
+            current_date += datetime.timedelta(days=1)
+        return result
+
+
+def _extract_date_range(
+    first: datetime.datetime,
+    last: datetime.datetime,
+) -> tuple[datetime.date, datetime.date]:
+    """Extract date range from datetime boundaries."""
+    return first.date(), last.date()
+
+
+def _create_datetime_interval(
+    date: datetime.date,
+    start_hour: int,
+    end_hour: int,
+) -> tuple[datetime.datetime, datetime.datetime]:
+    """Create a datetime interval for a specific date and hour range."""
+    return (
+        datetime.datetime.combine(date, datetime.time(start_hour)),
+        datetime.datetime.combine(date, datetime.time(end_hour)),
+    )

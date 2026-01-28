@@ -2,12 +2,10 @@ import datetime as dt
 from collections.abc import Callable
 
 from src import models
-from src.datetime_helpers import weekly_interval
+from src.datetime_helpers import ScheduledIntervals, WeeklyInterval
 
 TimeInterval = tuple[dt.datetime, dt.datetime]
 WorkingIntervals = list[TimeInterval]
-
-ScheduledIntervals = list[TimeInterval]
 ScheduleKey = str
 ScheduleResult = dict[ScheduleKey, ScheduledIntervals]
 
@@ -16,9 +14,6 @@ SchedulerFn = Callable[
     ScheduleResult,
 ]
 
-def _to_date_triple(value: dt.datetime) -> tuple[int, int, int]:
-    return (value.year, value.month, value.day)
-
 
 def _coursework_datetime_window(
     courseworks: list[models.Coursework],
@@ -26,6 +21,7 @@ def _coursework_datetime_window(
     start_dt = min(cw.start for cw in courseworks)
     end_dt = max(cw.end for cw in courseworks)
     return start_dt, end_dt
+
 
 def edf_schedule(
     courseworks: list[models.Coursework],
@@ -39,6 +35,7 @@ def edf_schedule(
 
     Returns:
         A dictionary mapping "<module> - <coursework>" to scheduled timeslots.
+
     """
     remaining_time: list[int] = [cw.expected_time for cw in courseworks]
 
@@ -94,10 +91,7 @@ def edf_schedule(
     for i, cw in enumerate(courseworks):
         key = f"{cw.module} - {cw.name}"
         if key in schedule:
-            msg = (
-                "Duplicate coursework key detected: "
-                f"'{key}'. Coursework 'module' + 'name' must be unique."
-            )
+            msg = f"Duplicate coursework key detected: '{key}'. Coursework 'module' + 'name' must be unique."
             raise ValueError(msg)
         schedule[key] = intervals_by_index[i]
 
@@ -120,10 +114,7 @@ def compute_schedule(
         raise ValueError(msg)
 
     start_dt, end_dt = _coursework_datetime_window(courseworks)
-    start_date = _to_date_triple(start_dt)
-    end_date = _to_date_triple(end_dt)
-
-    working_intervals = weekly_interval(start_date, end_date, request.config.weekly_availability)
+    working_intervals = WeeklyInterval.create(start_dt, end_dt, request.config.weekly_availability)
 
     return Schedule(courseworks, working_intervals, scheduler_type=scheduler_fn)
 

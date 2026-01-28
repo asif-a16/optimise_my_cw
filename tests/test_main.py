@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from fastapi import status
 from fastapi.testclient import TestClient
 
+from src.datetime_helpers import DayOfWeek
 from src.main import app
 
 client = TestClient(app)
@@ -49,10 +50,8 @@ def test_valid_schedule_preferred_minutes():
             {"name": "Quick Task", "module": "PREF101", "start": start_str, "end": end_str, "expected_time": 60},
         ],
         "config": {
-            # User wants 1 hour (60 mins) per weekday
             "preferred_weekday_minutes": 60,
-            # Block Sunday (6)
-            "blocked_days": [6],
+            "blocked_days": [DayOfWeek.SUNDAY],
         },
     }
 
@@ -76,8 +75,7 @@ def test_valid_schedule_manual_availability():
             {"name": "Manual Task", "module": "MAN101", "start": start_str, "end": end_str, "expected_time": 60},
         ],
         "config": {
-            # Monday (0): 9am to 5pm (17:00)
-            "weekly_availability": [[day, 9, 17] for day in range(7)],
+            "weekly_availability": [[day, 9, 17] for day in DayOfWeek],
         },
     }
 
@@ -102,7 +100,7 @@ def test_conflict_config_ambiguity():
         ],
         "config": {
             # ERROR: Cannot provide both!
-            "weekly_availability": [[0, 9, 17]],
+            "weekly_availability": [[DayOfWeek.MONDAY, 9, 17]],
             "preferred_weekday_minutes": 60,
         },
     }
@@ -167,7 +165,7 @@ def test_invalid_config_blocked_days_limit():
         "courseworks": [{"name": "Task", "module": "T1", "start": start_str, "end": end_str, "expected_time": 60}],
         "config": {
             # Block 0-6 (Mon-Sun)
-            "blocked_days": [0, 1, 2, 3, 4, 5, 6],
+            "blocked_days": list(DayOfWeek),
         },
     }
 
@@ -184,7 +182,7 @@ def test_invalid_availability_times():
         "courseworks": [{"name": "Task", "module": "T1", "start": start_str, "end": end_str, "expected_time": 60}],
         "config": {
             # Invalid: Start (18) is after End (9)
-            "weekly_availability": [[0, 18, 9]],
+            "weekly_availability": [[DayOfWeek.MONDAY, 18, 9]],
         },
     }
 

@@ -1,24 +1,15 @@
 from datetime import datetime
-from enum import Enum, IntEnum
+from enum import Enum
 from typing import Any, Self
 
 from pydantic import BaseModel, Field, model_validator
 
-
-class DayOfWeek(IntEnum):
-    """Days of the Week, for validation."""
-
-    MONDAY = 0
-    TUESDAY = 1
-    WEDNESDAY = 2
-    THURSDAY = 3
-    FRIDAY = 4
-    SATURDAY = 5
-    SUNDAY = 6
+from src.datetime_helpers import DayOfWeek, WeeklyInterval
 
 
 class WorkloadLevel(str, Enum):
     """Enum representing different levels of daily workload intensity."""
+
     LOW = "low"  # 2hr per day
     MEDIUM = "medium"  # 4hr per day
     HIGH = "high"  # 6hr per day
@@ -32,8 +23,6 @@ class Coursework(BaseModel):
     start: datetime
     end: datetime
     expected_time: int = Field(..., gt=0, description="Expected time to complete in MINUTES")
-
-
 
     # hard constraint validation
     @model_validator(mode="after")
@@ -57,16 +46,16 @@ class Coursework(BaseModel):
         return self
 
 
-def _default_availability() -> list[tuple[int, int, int]]:
+def _default_availability() -> list[WeeklyInterval]:
     """Generates the default schedule:
     - Weekdays (0-4): 19:00 to 21:00
     - Weekends (5-6): 14:00 to 19:00.
     """  # noqa: D205
     # Weekdays: Mon(0) to Fri(4)
-    weekdays = [(day, 19, 21) for day in range(5)]
+    weekdays = [WeeklyInterval(DayOfWeek(day), 19, 21) for day in range(DayOfWeek.MONDAY, DayOfWeek.SATURDAY)]
 
     # Weekends: Sat(5) to Sun(6)
-    weekends = [(day, 14, 19) for day in range(5, 7)]
+    weekends = [WeeklyInterval(DayOfWeek(day), 14, 19) for day in [DayOfWeek.SATURDAY, DayOfWeek.SUNDAY]]
 
     return weekdays + weekends
 
@@ -78,9 +67,9 @@ class Config(BaseModel):
     and high-level 'preferred_minutes'.
     """  # noqa: D205
 
-    weekly_availability: list[tuple[int, int, int]] = Field(
+    weekly_availability: list[WeeklyInterval] = Field(
         default_factory=_default_availability,
-        description="List of (day_index, start_hour, end_hour).",
+        description="List of WeeklyInterval(day_of_week, start_hour, end_hour).",
     )
 
     blocked_days: list[DayOfWeek] = Field(
@@ -93,10 +82,10 @@ class Config(BaseModel):
 
     @model_validator(mode="before")
     @classmethod
-    def expand_workload(cls, data: Any) -> Any: # noqa: ANN401
+    def expand_workload(cls, data: Any) -> Any:  # noqa: ANN401
         """Check if workload_level is chosen before validation.
         If so, set preferred_weekday_minutes and preferred_weekend_minutes accordingly.
-        """ # noqa: D205
+        """  # noqa: D205
         if isinstance(data, dict) and data.get("workload_level"):
             level = data.get("workload_level")
 
@@ -147,23 +136,23 @@ class Config(BaseModel):
             we_mins = self.preferred_weekend_minutes if self.preferred_weekend_minutes is not None else 300
             new_schedule = []
 
-            def make_slot(day_idx: int, minutes: int, end_hour: int) -> tuple[int, int, int] | None:
+            def make_slot(day_idx: DayOfWeek, minutes: int, end_hour: int) -> WeeklyInterval | None:
                 if minutes <= 0:
                     return None
                 hours_needed = minutes / 60
                 start_hour = max(0, int(end_hour - hours_needed))
-                return (day_idx, start_hour, end_hour)
+                return WeeklyInterval(day_idx, start_hour, end_hour)
 
             # Weekdays (End at 22:00)
-            for d in range(5):
+            for d in range(DayOfWeek.MONDAY, DayOfWeek.SATURDAY):
                 if d not in self.blocked_days:
-                    slot = make_slot(d, wd_mins, end_hour=22)
+                    slot = make_slot(DayOfWeek(d), wd_mins, end_hour=22)
                     if slot:
                         new_schedule.append(slot)
             # Weekends (End at 19:00)
-            for d in range(5, 7):
+            for d in range(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY + 1):
                 if d not in self.blocked_days:
-                    slot = make_slot(d, we_mins, end_hour=19)
+                    slot = make_slot(DayOfWeek(d), we_mins, end_hour=19)
                     if slot:
                         new_schedule.append(slot)
 
@@ -175,15 +164,15 @@ class Config(BaseModel):
             raise ValueError(msg)
 
         day_hours = 24
-        for day, start, end in self.weekly_availability:
-            if day not in range(len(DayOfWeek)):
-                msg = f"Day index must be 0-6. Found: {day}"
+        for interval in self.weekly_availability:
+            if interval.day_of_week not in range(len(DayOfWeek)):
+                msg = f"Day index must be 0-6. Found: {interval.day_of_week}"
                 raise ValueError(msg)
-            if start not in range(day_hours) or end not in range(day_hours):
-                msg = f"Hours must be 0-24. Found: {start}-{end}"
+            if interval.start_hour not in range(day_hours) or interval.end_hour not in range(day_hours):
+                msg = f"Hours must be 0-24. Found: {interval.start_hour}-{interval.end_hour}"
                 raise ValueError(msg)
-            if start >= end:
-                msg = f"Start hour ({start}) must be before end hour ({end})."
+            if interval.start_hour >= interval.end_hour:
+                msg = f"Start hour ({interval.start_hour}) must be before end hour ({interval.end_hour})."
                 raise ValueError(msg)
 
         return self
@@ -199,11 +188,11 @@ class ScheduleRequest(BaseModel):
     # tell what intervals they are available to work on tasks
 
 
-class Module(BaseModel): # noqa: D101
+class Module(BaseModel):  # noqa: D101
     name: str = Field(..., description="Module name, e.g.deep learning ")
     courseworks: list[Coursework] = Field(default_factory=list, description="List of courseworks for this module")
 
-    def add_coursework(self, cw: Coursework) -> None: #noqa: D102
+    def add_coursework(self, cw: Coursework) -> None:  # noqa: D102
         # make sure coursework belongs to this module
         if cw.module != self.name:
             msg = f"Coursework module '{cw.module}' does not match Module '{self.name}'"
