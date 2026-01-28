@@ -3,7 +3,9 @@ from collections.abc import Sequence
 from enum import IntEnum
 from typing import NamedTuple, Self
 
-ScheduledIntervals = list[tuple[datetime.datetime, datetime.datetime]]
+TimeInterval = tuple[datetime.datetime, datetime.datetime]
+ScheduledIntervals = list[TimeInterval]
+WorkingIntervals = list[TimeInterval]
 
 
 class DayOfWeek(IntEnum):
@@ -39,7 +41,7 @@ class DailyInterval(NamedTuple):
     ) -> ScheduledIntervals:
         """Provides intervals for a range of dates with the same daily interval."""
         result: ScheduledIntervals = []
-        start_date, end_date = _extract_date_range(first, last)
+        start_date, end_date, tzinfo = _extract_date_range(first, last)
 
         current_date = start_date
 
@@ -50,6 +52,7 @@ class DailyInterval(NamedTuple):
                         current_date,
                         interval.start_hour,
                         interval.end_hour,
+                        tzinfo=tzinfo,
                     ),
                 )
             current_date += datetime.timedelta(days=1)
@@ -79,7 +82,7 @@ class WeeklyInterval(NamedTuple):
     ) -> ScheduledIntervals:
         """Provides intervals for a range of dates with the same weekly interval."""
         result: ScheduledIntervals = []
-        start_date, end_date = _extract_date_range(first, last)
+        start_date, end_date, tzinfo = _extract_date_range(first, last)
 
         current_date = start_date
 
@@ -92,6 +95,7 @@ class WeeklyInterval(NamedTuple):
                             current_date,
                             interval.start_hour,
                             interval.end_hour,
+                            tzinfo=tzinfo,
                         ),
                     )
             current_date += datetime.timedelta(days=1)
@@ -101,18 +105,24 @@ class WeeklyInterval(NamedTuple):
 def _extract_date_range(
     first: datetime.datetime,
     last: datetime.datetime,
-) -> tuple[datetime.date, datetime.date]:
-    """Extract date range from datetime boundaries."""
-    return first.date(), last.date()
+) -> tuple[datetime.date, datetime.date, datetime.tzinfo | None]:
+    """Extract date range and tzinfo from datetime boundaries."""
+    if first.tzinfo != last.tzinfo:
+        msg = "Start and end datetimes must share the same tzinfo"
+        raise ValueError(msg)
+    return first.date(), last.date(), first.tzinfo
 
 
 def _create_datetime_interval(
     date: datetime.date,
     start_hour: int,
     end_hour: int,
-) -> tuple[datetime.datetime, datetime.datetime]:
+    tzinfo: datetime.tzinfo | None = None,
+) -> TimeInterval:
     """Create a datetime interval for a specific date and hour range."""
-    return (
-        datetime.datetime.combine(date, datetime.time(start_hour)),
-        datetime.datetime.combine(date, datetime.time(end_hour)),
-    )
+    start = datetime.datetime.combine(date, datetime.time(start_hour))
+    end = datetime.datetime.combine(date, datetime.time(end_hour))
+    if tzinfo is not None:
+        start = start.replace(tzinfo=tzinfo)
+        end = end.replace(tzinfo=tzinfo)
+    return start, end

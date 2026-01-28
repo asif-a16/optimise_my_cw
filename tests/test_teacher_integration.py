@@ -1,6 +1,6 @@
 import os
 import sys
-from datetime import datetime
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
@@ -54,8 +54,8 @@ def test_add_coursework_no_conflict(env):  # noqa: ANN001
     new_cw = Coursework(
         name="DL Lab 1",
         module="Deep Learning",
-        start=datetime(2023, 11, 1, 9, 0),
-        end=datetime(2023, 11, 1, 15, 0),
+        start=datetime(year=2023, month=11, day=1, hour=9, minute=0, tzinfo=UTC),
+        end=datetime(year=2023, month=11, day=1, hour=15, minute=0, tzinfo=UTC),
         expected_time=180,
     )
 
@@ -73,8 +73,8 @@ def test_add_coursework_conflict_warning(env):  # noqa: ANN001
     new_cw = Coursework(
         name="DL Lab 1",
         module="Deep Learning",
-        start=datetime(2023, 11, 1, 9, 0),
-        end=datetime(2023, 11, 1, 15, 0),
+        start=datetime(year=2023, month=11, day=1, hour=9, minute=0, tzinfo=UTC),
+        end=datetime(year=2023, month=11, day=1, hour=15, minute=0, tzinfo=UTC),
         expected_time=180,
     )
 
@@ -93,8 +93,8 @@ def test_force_add_coursework(env):  # noqa: ANN001
     new_cw = Coursework(
         name="Impossible Exam",
         module="Robotics",
-        start=datetime(2023, 11, 5, 9, 0),
-        end=datetime(2023, 11, 5, 15, 0),
+        start=datetime(year=2023, month=11, day=5, hour=9, minute=0, tzinfo=UTC),
+        end=datetime(year=2023, month=11, day=5, hour=15, minute=0, tzinfo=UTC),
         expected_time=300,
     )
 
@@ -121,8 +121,8 @@ def test_cumulative_load_conflict(env):  # noqa: ANN001
     cw1 = Coursework(
         name="Robotics Quiz",
         module="Robotics",
-        start=datetime(2023, 12, 1, 9, 0),
-        end=datetime(2023, 12, 1, 12, 0),
+        start=datetime(year=2023, month=12, day=1, hour=9, minute=0, tzinfo=UTC),
+        end=datetime(year=2023, month=12, day=1, hour=12, minute=0, tzinfo=UTC),
         expected_time=100,
     )
     env.teacher.force_add_coursework(env.robotics_module, cw1)
@@ -131,8 +131,8 @@ def test_cumulative_load_conflict(env):  # noqa: ANN001
     cw2 = Coursework(
         name="DL Quiz",
         module="Deep Learning",
-        start=datetime(2023, 12, 1, 14, 0),
-        end=datetime(2023, 12, 1, 17, 0),
+        start=datetime(year=2023, month=12, day=1, hour=14, minute=0, tzinfo=UTC),
+        end=datetime(year=2023, month=12, day=1, hour=17, minute=0, tzinfo=UTC),
         expected_time=100,
     )
 
