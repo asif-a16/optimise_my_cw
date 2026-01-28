@@ -9,6 +9,7 @@ from src.datetime_helpers import DayOfWeek, WeeklyInterval
 
 class WorkloadLevel(str, Enum):
     """Enum representing different levels of daily workload intensity."""
+
     LOW = "low"  # 2hr per day
     MEDIUM = "medium"  # 4hr per day
     HIGH = "high"  # 6hr per day
@@ -22,8 +23,6 @@ class Coursework(BaseModel):
     start: datetime
     end: datetime
     expected_time: int = Field(..., gt=0, description="Expected time to complete in MINUTES")
-
-
 
     # hard constraint validation
     @model_validator(mode="after")
@@ -53,10 +52,10 @@ def _default_availability() -> list[WeeklyInterval]:
     - Weekends (5-6): 14:00 to 19:00.
     """  # noqa: D205
     # Weekdays: Mon(0) to Fri(4)
-    weekdays = [WeeklyInterval(day, 19, 21) for day in range(DayOfWeek.MONDAY, DayOfWeek.SATURDAY)]
+    weekdays = [WeeklyInterval(DayOfWeek(day), 19, 21) for day in range(DayOfWeek.MONDAY, DayOfWeek.SATURDAY)]
 
     # Weekends: Sat(5) to Sun(6)
-    weekends = [WeeklyInterval(day, 14, 19) for day in range(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY + 1)]
+    weekends = [WeeklyInterval(DayOfWeek(day), 14, 19) for day in [DayOfWeek.SATURDAY, DayOfWeek.SUNDAY]]
 
     return weekdays + weekends
 
@@ -83,10 +82,10 @@ class Config(BaseModel):
 
     @model_validator(mode="before")
     @classmethod
-    def expand_workload(cls, data: Any) -> Any: # noqa: ANN401
+    def expand_workload(cls, data: Any) -> Any:  # noqa: ANN401
         """Check if workload_level is chosen before validation.
         If so, set preferred_weekday_minutes and preferred_weekend_minutes accordingly.
-        """ # noqa: D205
+        """  # noqa: D205
         if isinstance(data, dict) and data.get("workload_level"):
             level = data.get("workload_level")
 
@@ -189,11 +188,11 @@ class ScheduleRequest(BaseModel):
     # tell what intervals they are available to work on tasks
 
 
-class Module(BaseModel): # noqa: D101
+class Module(BaseModel):  # noqa: D101
     name: str = Field(..., description="Module name, e.g.deep learning ")
     courseworks: list[Coursework] = Field(default_factory=list, description="List of courseworks for this module")
 
-    def add_coursework(self, cw: Coursework) -> None: #noqa: D102
+    def add_coursework(self, cw: Coursework) -> None:  # noqa: D102
         # make sure coursework belongs to this module
         if cw.module != self.name:
             msg = f"Coursework module '{cw.module}' does not match Module '{self.name}'"

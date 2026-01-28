@@ -2,7 +2,7 @@ import datetime as dt
 from collections.abc import Callable
 
 from src import models
-from src.datetime_helpers import ScheduledIntervals, weekly_interval
+from src.datetime_helpers import ScheduledIntervals, WeeklyInterval
 
 TimeInterval = tuple[dt.datetime, dt.datetime]
 WorkingIntervals = list[TimeInterval]
@@ -21,6 +21,7 @@ def _coursework_datetime_window(
     start_dt = min(cw.start for cw in courseworks)
     end_dt = max(cw.end for cw in courseworks)
     return start_dt, end_dt
+
 
 def edf_schedule(
     courseworks: list[models.Coursework],
@@ -90,10 +91,7 @@ def edf_schedule(
     for i, cw in enumerate(courseworks):
         key = f"{cw.module} - {cw.name}"
         if key in schedule:
-            msg = (
-                "Duplicate coursework key detected: "
-                f"'{key}'. Coursework 'module' + 'name' must be unique."
-            )
+            msg = f"Duplicate coursework key detected: '{key}'. Coursework 'module' + 'name' must be unique."
             raise ValueError(msg)
         schedule[key] = intervals_by_index[i]
 
@@ -116,7 +114,7 @@ def compute_schedule(
         raise ValueError(msg)
 
     start_dt, end_dt = _coursework_datetime_window(courseworks)
-    working_intervals = weekly_interval(start_dt, end_dt, request.config.weekly_availability)
+    working_intervals = WeeklyInterval.create(start_dt, end_dt, request.config.weekly_availability)
 
     return Schedule(courseworks, working_intervals, scheduler_type=scheduler_fn)
 

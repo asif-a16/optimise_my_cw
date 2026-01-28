@@ -29,6 +29,7 @@ class ChartFormat(Enum):
             case ChartFormat.WEBP:
                 return "image/webp"
 
+
 def plot_schedule(schedule: ScheduleResult, img_format: ChartFormat) -> bytes:
     """Plots a schedule using plotly."""
     dates = []

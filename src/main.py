@@ -6,12 +6,14 @@ from src.schedule import ScheduleResult, compute_schedule
 
 app = FastAPI()
 
+
 @app.get("/status")
 def get_status() -> dict:
     """Get the status of the service."""
     return {
         "status": "good",
     }
+
 
 @app.post("/schedule")
 def create_schedule(request: ScheduleRequest) -> ScheduleResult:

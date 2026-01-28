@@ -1,7 +1,7 @@
 import datetime as dt
 
 from src import models
-from src.datetime_helpers import DailyInterval, DayOfWeek, WeeklyInterval, daily_interval, weekly_interval
+from src.datetime_helpers import DailyInterval, DayOfWeek, WeeklyInterval
 from src.schedule import Schedule, edf_schedule
 
 
@@ -22,7 +22,7 @@ def test_edf_scheduler_1() -> None:
         end=dt.datetime(year=2026, month=1, day=23, hour=19),
         expected_time=720,  # 12 hours in minutes
     )
-    working_intervals = daily_interval(
+    working_intervals = DailyInterval.create(
         dt.datetime(year=2026, month=1, day=19),
         dt.datetime(year=2026, month=1, day=30),
         [
@@ -52,12 +52,12 @@ def test_edf_scheduler_1() -> None:
     key1 = f"{cw1.module} - {cw1.name}"
     key2 = f"{cw2.module} - {cw2.name}"
 
-    assert (
-        scheduler.get_interval(key1) == expected_cw1_intervals
-    ), f"CW1 schedule incorrect: {scheduler.get_interval(key1)}"
-    assert (
-        scheduler.get_interval(key2) == expected_cw2_intervals
-    ), f"CW2 schedule incorrect: {scheduler.get_interval(key2)}"
+    assert scheduler.get_interval(key1) == expected_cw1_intervals, (
+        f"CW1 schedule incorrect: {scheduler.get_interval(key1)}"
+    )
+    assert scheduler.get_interval(key2) == expected_cw2_intervals, (
+        f"CW2 schedule incorrect: {scheduler.get_interval(key2)}"
+    )
 
 
 # Tests Schedule class with EDF scheduler and weekly_interval
@@ -133,7 +133,7 @@ def test_edf_scheduler_2() -> None:
         expected_time=20 * 60,  # 20 hours in minutes
     )
 
-    working_intervals = weekly_interval(
+    working_intervals = WeeklyInterval.create(
         dt.datetime(year=2026, month=1, day=5),
         dt.datetime(year=2026, month=3, day=13),
         [
