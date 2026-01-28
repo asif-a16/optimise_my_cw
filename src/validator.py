@@ -50,11 +50,13 @@ class Validator:
                     daily_schedule[current_day] += daily_effort
 
                     # Record details (to track which task contributed to the load)
-                    daily_breakdown[current_day].append({
-                        "module": module.name,
-                        "coursework": cw.name,
-                        "minutes": daily_effort,
-                    })
+                    daily_breakdown[current_day].append(
+                        {
+                            "module": module.name,
+                            "coursework": cw.name,
+                            "minutes": daily_effort,
+                        },
+                    )
 
         # Conflict Analysis
         conflicts = {}  # Key: date, Value: Detailed Info dictionary

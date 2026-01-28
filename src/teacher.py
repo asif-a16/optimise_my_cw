@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 
 class Persona(BaseModel):
     """A persona representing a student profile for scheduling purposes."""
+
     name: str
     selected_modules: list[Module]
     daily_limit_minutes: int = 360  # Default to 6 hours
@@ -20,6 +21,7 @@ class Persona(BaseModel):
 
 class ImpactReport(NamedTuple):
     """Report on the feasibility of adding a new module to a student's curriculum."""
+
     is_feasible: bool
     message: str
     conflict_days: list[str]
@@ -52,7 +54,9 @@ class Teacher:
         # G004: Use lazy % formatting instead of f-string for logging
         logger.debug(
             "Teacher %s is creating module '%s' with %d items.",
-            self.name, module_code, len(coursework_list),
+            self.name,
+            module_code,
+            len(coursework_list),
         )
         return Module(name=module_code, courseworks=coursework_list)
 
@@ -70,7 +74,9 @@ class Teacher:
         """
         logger.info(
             "Teacher %s is analyzing impact for module '%s' on student '%s'.",
-            self.name, new_module.name, persona.name,
+            self.name,
+            new_module.name,
+            persona.name,
         )
 
         # RUF005: Use list unpacking instead of concatenation
@@ -118,7 +124,6 @@ class Teacher:
                 conflict_days=[],
             )
 
-
     def try_add_coursework(self, module: Module, new_coursework: Coursework, persona: Persona) -> ImpactReport:
         """Step 1: THE CHECK.
 
@@ -127,7 +132,9 @@ class Teacher:
         """
         logger.info(
             "Teacher %s is previewing adding '%s' to '%s'",
-            self.name, new_coursework.name, module.name,
+            self.name,
+            new_coursework.name,
+            module.name,
         )
 
         # 1. Create a temporary copy of the module's coursework list + the new one
@@ -175,5 +182,6 @@ class Teacher:
         # G004: Lazy formatting
         logger.info(
             "Successfully added '%s' to module '%s'.",
-            new_coursework.name, module.name,
+            new_coursework.name,
+            module.name,
         )
