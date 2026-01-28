@@ -2,10 +2,8 @@ import datetime as dt
 from collections.abc import Callable
 
 from src import models
-from src.datetime_helpers import ScheduledIntervals, WeeklyInterval
+from src.datetime_helpers import ScheduledIntervals, WeeklyInterval, WorkingIntervals
 
-TimeInterval = tuple[dt.datetime, dt.datetime]
-WorkingIntervals = list[TimeInterval]
 ScheduleKey = str
 ScheduleResult = dict[ScheduleKey, ScheduledIntervals]
 
