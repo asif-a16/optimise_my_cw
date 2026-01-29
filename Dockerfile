@@ -41,6 +41,7 @@ ENV KALEIDO_EXECUTABLE=/usr/bin/chromium
 ENV PYTHONUNBUFFERED=1
 
 COPY src ./src
+COPY public ./public
 
 # Set ownership to the app user for the entire directory
 RUN chown -R app:app /app
