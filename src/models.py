@@ -226,7 +226,7 @@ class Module(BaseModel):
     """
     name: str = Field(..., description="Module name, e.g.deep learning ")
     courseworks: list[Coursework] = Field(default_factory=list, description="List of courseworks for this module")
-
+    module_code: str | None = Field(None, description="The module code associated with the coursework")
     def add_coursework(self, cw: Coursework) -> None:
         """Add a coursework to this module.
 

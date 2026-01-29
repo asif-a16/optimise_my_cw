@@ -146,6 +146,11 @@ class Schedule:
             self.courseworks,
             self.working_intervals,
         )
+        self.metadata = {
+            f"{cw.module} - {cw.name}": cw
+            for cw in self.courseworks
+        }
+
 
     def get_interval(self, cw: ScheduleKey) -> ScheduledIntervals:
         """Get scheduled intervals for a coursework key.
@@ -164,3 +169,56 @@ class Schedule:
     def get_schedule(self) -> ScheduleResult:
         """Return the full schedule mapping."""
         return self.schedule
+
+    def to_calendar_events(self) -> list[dict]:
+        """Convert scheduled intervals to calendar event format.
+
+        Returns:
+            A list of calendar events representing the scheduled intervals.
+        """
+        events = []
+        # same module always same color
+        color_palette = [
+            "#5DADE2",  # Soft Blue
+            "#58D68D",  # Soft Green
+            "#F5B041",  # Soft Orange
+            "#AF7AC5",  # Soft Purple
+            "#EC7063",  # Soft Red
+            "#48C9B0",  # Teal
+            "#F4D03F",  # Yellow
+            "#EB984E",  # Bronze
+            "#8E44AD",  # Deep Purple
+            "#566573",  # Charcoal Grey
+        ]
+        #identify unique modules
+        unique_modules = sorted({cw.module for cw in self.courseworks})
+
+        #dynamic color assignment based on module
+        module_colors = {
+            module: color_palette[i % len(color_palette)]
+            for i, module in enumerate(unique_modules)
+        }
+        for key, intervals in self.schedule.items():
+            # key is {Module} - {CW name}
+            cw_obj = self.metadata[key]
+            #dymamic color assignment, by default is greey
+            bg_color = module_colors.get(cw_obj.module, "#85929E")
+
+            for start, end in intervals:
+                events.append({
+                        "id": key,
+                        "title": cw_obj.name,
+                        "start": start.isoformat(),
+                        "end": end.isoformat(),
+                        "backgroundColor": bg_color,
+                        "borderColor": bg_color,
+                        "textColor": "#FFFFFF",
+                        #for hover
+                        "extendedProps": {
+                        "module": cw_obj.module,
+                        "description": f"Target: {cw_obj.expected_time} mins",
+                        "deadline": cw_obj.end.isoformat(),
+                    },
+                    })
+        return events
+
