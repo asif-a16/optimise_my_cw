@@ -2,7 +2,7 @@ import datetime as dt
 from collections.abc import Callable
 
 from src import models
-from src.datetime_helpers import ScheduledIntervals, WeeklyInterval, WorkingIntervals
+from src.datetime_helpers import *
 
 ScheduleKey = str
 ScheduleResult = dict[ScheduleKey, ScheduledIntervals]
@@ -95,6 +95,44 @@ def edf_schedule(
 
     return schedule
 
+
+def minmaxxed_schedule(
+    courseworks: list[models.Coursework],
+    working_intervals: WorkingIntervals,
+) -> ScheduleResult:
+    """Summary: Schedule courseworks to minimise the maximum daily workload.
+    Uses 15-minute quantisation, prefers blocks >= 1 hour, and spreads
+    work as evenly as possible across days. EDF is used as a tie-breaker.
+
+    Args:
+        courseworks: list of Coursework to be scheduled
+        working_intervals: the time intervals where work can be done
+    
+    Returns:
+        A dictionary mapping "<module> - <coursework>" to scheduled timeslots.
+
+    """
+
+    max_daily = max(
+        int((end - start).total_seconds() // 60)
+        for start, end in working_intervals
+    )
+
+    # lower bound: at least one quantum
+    daily_limit = 60
+
+    while daily_limit <= max_daily:
+        capped = capped_working_intervals(
+            working_intervals,
+            daily_limit_minutes=daily_limit,
+        )
+
+        try:
+            return edf_schedule(courseworks, capped)
+        except ValueError:
+            daily_limit += 15
+
+    raise ValueError("No feasible schedule even with full working intervals.")
 
 def compute_schedule(
     request: models.ScheduleRequest,

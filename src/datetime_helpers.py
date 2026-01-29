@@ -1,4 +1,5 @@
 import datetime
+from collections import defaultdict
 from collections.abc import Sequence
 from enum import IntEnum
 from typing import NamedTuple, Self
@@ -126,3 +127,39 @@ def _create_datetime_interval(
         start = start.replace(tzinfo=tzinfo)
         end = end.replace(tzinfo=tzinfo)
     return start, end
+
+def group_by_day(working_intervals):
+    by_day = defaultdict(list)
+    for start, end in working_intervals:
+        by_day[start.date()].append((start, end))
+    return by_day
+
+def capped_working_intervals(
+    working_intervals: WorkingIntervals,
+    daily_limit_minutes: int,
+) -> WorkingIntervals:
+    """Truncate working intervals so that no calendar day exceeds the given limit."""
+    from collections import defaultdict
+
+    by_date: dict[datetime.date, list[tuple[datetime.datetime, datetime.datetime]]] = defaultdict(list)
+    for start, end in working_intervals:
+        by_date[start.date()].append((start, end))
+
+    result: WorkingIntervals = []
+
+    for day, intervals in by_date.items():
+        used = 0
+        for start, end in sorted(intervals):
+            if used >= daily_limit_minutes:
+                break
+
+            available = int(((end - start).total_seconds() // 60))
+            take = min(available, daily_limit_minutes - used)
+
+            if take > 0:
+                result.append(
+                    (start, start + datetime.timedelta(minutes=take))
+                )
+                used += take
+
+    return result
