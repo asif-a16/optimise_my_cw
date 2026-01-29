@@ -128,37 +128,49 @@ def _create_datetime_interval(
         end = end.replace(tzinfo=tzinfo)
     return start, end
 
-def group_by_day(working_intervals):
-    by_day = defaultdict(list)
+
+def group_by_day(
+    working_intervals: WorkingIntervals,
+) -> dict[datetime.date, WorkingIntervals]:
+    """Group working intervals by their start date.
+
+    Args:
+        working_intervals: A list of (start, end) datetime tuples.
+
+    Returns:
+        A dictionary mapping dates to lists of working intervals.
+    """
+    by_day: dict[datetime.date, WorkingIntervals] = defaultdict(list)
     for start, end in working_intervals:
         by_day[start.date()].append((start, end))
     return by_day
+
 
 def capped_working_intervals(
     working_intervals: WorkingIntervals,
     daily_limit_minutes: int,
 ) -> WorkingIntervals:
     """Truncate working intervals so that no calendar day exceeds the given limit."""
-    from collections import defaultdict
+    # Fixed PLC0415: Removed inner import. `defaultdict` is imported at module level.
 
-    by_date: dict[datetime.date, list[tuple[datetime.datetime, datetime.datetime]]] = defaultdict(list)
+    by_date: dict[datetime.date, WorkingIntervals] = defaultdict(list)
     for start, end in working_intervals:
         by_date[start.date()].append((start, end))
 
     result: WorkingIntervals = []
 
-    for day, intervals in by_date.items():
+    for intervals in by_date.values():
         used = 0
         for start, end in sorted(intervals):
             if used >= daily_limit_minutes:
                 break
 
-            available = int(((end - start).total_seconds() // 60))
+            available = int((end - start).total_seconds() // 60)
             take = min(available, daily_limit_minutes - used)
 
             if take > 0:
                 result.append(
-                    (start, start + datetime.timedelta(minutes=take))
+                    (start, start + datetime.timedelta(minutes=take)),
                 )
                 used += take
 
