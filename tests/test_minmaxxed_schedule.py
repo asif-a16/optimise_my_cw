@@ -4,7 +4,7 @@ import pytest
 
 from src import models
 from src.datetime_helpers import capped_working_intervals
-from src.schedule import edf_schedule, minmaxxed_schedule
+from src.schedule import edf_schedule, minmaxxed_schedule, NoValidScheduleError
 
 
 def _minutes_by_day(intervals: list[tuple[dt.datetime, dt.datetime]]) -> dict[dt.date, int]:
@@ -70,7 +70,7 @@ def test_minmaxxed_schedule_finds_min_daily_limit() -> None:
     assert max(daily_totals.values()) == 120
 
     capped = capped_working_intervals(working_intervals, daily_limit_minutes=105)
-    with pytest.raises(ValueError, match="Cannot schedule coursework"):
+    with pytest.raises(NoValidScheduleError, match="Cannot schedule coursework"):
         edf_schedule([cw], capped)
 
 
@@ -106,7 +106,7 @@ def test_minmaxxed_schedule_raises_when_impossible() -> None:
         ),
     ]
 
-    with pytest.raises(ValueError, match="No feasible schedule"):
+    with pytest.raises(NoValidScheduleError, match="No feasible schedule"):
         minmaxxed_schedule([cw], working_intervals)
 
 

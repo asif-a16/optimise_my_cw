@@ -17,6 +17,15 @@ SchedulerFn = Callable[
     ScheduleResult,
 ]
 
+class NoValidScheduleError(Exception):
+    """Exception raised for not being able to schedule courseworks on time with given work intervals
+    """
+    def __init__(self, message):
+        self.message = message
+        super().__init__(self.message)
+
+    def __str__(self):
+        return self.message
 
 def _coursework_datetime_window(
     courseworks: list[models.Coursework],
@@ -95,7 +104,7 @@ def edf_schedule(
         key = f"{cw.module} - {cw.name}"
         if key in schedule:
             msg = f"Duplicate coursework key detected: '{key}'. Coursework 'module' + 'name' must be unique."
-            raise ValueError(msg)
+            raise NoValidScheduleError(msg)
         schedule[key] = intervals_by_index[i]
 
     return schedule
@@ -133,11 +142,11 @@ def minmaxxed_schedule(
 
         try:
             return edf_schedule(courseworks, capped)
-        except ValueError:
+        except NoValidScheduleError as error:
+            last_exception = error
             daily_limit += 15
 
-    msg = "No feasible schedule even with full working intervals."
-    raise ValueError(msg)
+    raise error
 
 def compute_schedule(
     request: models.ScheduleRequest,

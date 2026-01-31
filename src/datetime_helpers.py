@@ -128,24 +128,6 @@ def _create_datetime_interval(
         end = end.replace(tzinfo=tzinfo)
     return start, end
 
-
-def group_by_day(
-    working_intervals: WorkingIntervals,
-) -> dict[datetime.date, WorkingIntervals]:
-    """Group working intervals by their start date.
-
-    Args:
-        working_intervals: A list of (start, end) datetime tuples.
-
-    Returns:
-        A dictionary mapping dates to lists of working intervals.
-    """
-    by_day: dict[datetime.date, WorkingIntervals] = defaultdict(list)
-    for start, end in working_intervals:
-        by_day[start.date()].append((start, end))
-    return by_day
-
-
 def capped_working_intervals(
     working_intervals: WorkingIntervals,
     daily_limit_minutes: int,
