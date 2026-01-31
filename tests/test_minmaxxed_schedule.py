@@ -4,7 +4,7 @@ import pytest
 
 from src import models
 from src.datetime_helpers import capped_working_intervals
-from src.schedule import edf_schedule, minmaxxed_schedule, NoValidScheduleError
+from src.schedule import NoValidScheduleError, edf_schedule, minmaxxed_schedule
 
 
 def _minutes_by_day(intervals: list[tuple[dt.datetime, dt.datetime]]) -> dict[dt.date, int]:
