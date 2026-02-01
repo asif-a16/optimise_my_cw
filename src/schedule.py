@@ -17,17 +17,8 @@ SchedulerFn = Callable[
     ScheduleResult,
 ]
 
-class NoValidScheduleError(Exception):
-    """Exception raised for not being able to schedule courseworks on time with given work intervals."""
-
-    def __init__(self, message: str) -> None:
-        """Initialize the exception with an error message."""
-        self.message = message
-        super().__init__(self.message)
-
-    def __str__(self) -> str:
-        """Return the string representation of the error message."""
-        return self.message
+class NoValidScheduleError(ValueError):
+    """Raised when courseworks cannot be scheduled within the given intervals."""
 
 def _coursework_datetime_window(
     courseworks: list[models.Coursework],
@@ -97,9 +88,7 @@ def edf_schedule(
             Cannot schedule coursework '{cw.name}' from module '{cw.module}' (due {cw.end}).
             Insufficient time: {remaining_time[i]:.1f} minutes remaining after all working intervals.
             """
-            raise ValueError(
-                msg,
-            )
+            raise NoValidScheduleError(msg)
 
     schedule: ScheduleResult = {}
     for i, cw in enumerate(courseworks):
@@ -147,7 +136,7 @@ def minmaxxed_schedule(
         except NoValidScheduleError:
             daily_limit += 15
 
-    msg = "Unable to find a valid schedule after adjusting limits."
+    msg = "No feasible schedule"
     raise NoValidScheduleError(msg)
 
 def compute_schedule(
