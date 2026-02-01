@@ -133,8 +133,6 @@ def capped_working_intervals(
     daily_limit_minutes: int,
 ) -> WorkingIntervals:
     """Truncate working intervals so that no calendar day exceeds the given limit."""
-    # Fixed PLC0415: Removed inner import. `defaultdict` is imported at module level.
-
     by_date: dict[datetime.date, WorkingIntervals] = defaultdict(list)
     for start, end in working_intervals:
         by_date[start.date()].append((start, end))
