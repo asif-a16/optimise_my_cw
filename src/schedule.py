@@ -2,7 +2,12 @@ import datetime as dt
 from collections.abc import Callable
 
 from src import models
-from src.datetime_helpers import ScheduledIntervals, WeeklyInterval, WorkingIntervals
+from src.datetime_helpers import (
+    ScheduledIntervals,
+    WeeklyInterval,
+    WorkingIntervals,
+    capped_working_intervals,
+)
 
 ScheduleKey = str
 ScheduleResult = dict[ScheduleKey, ScheduledIntervals]
@@ -12,6 +17,8 @@ SchedulerFn = Callable[
     ScheduleResult,
 ]
 
+class NoValidScheduleError(ValueError):
+    """Raised when courseworks cannot be scheduled within the given intervals."""
 
 def _coursework_datetime_window(
     courseworks: list[models.Coursework],
@@ -81,20 +88,56 @@ def edf_schedule(
             Cannot schedule coursework '{cw.name}' from module '{cw.module}' (due {cw.end}).
             Insufficient time: {remaining_time[i]:.1f} minutes remaining after all working intervals.
             """
-            raise ValueError(
-                msg,
-            )
+            raise NoValidScheduleError(msg)
 
     schedule: ScheduleResult = {}
     for i, cw in enumerate(courseworks):
         key = f"{cw.module} - {cw.name}"
         if key in schedule:
             msg = f"Duplicate coursework key detected: '{key}'. Coursework 'module' + 'name' must be unique."
-            raise ValueError(msg)
+            raise NoValidScheduleError(msg)
         schedule[key] = intervals_by_index[i]
 
     return schedule
 
+
+def minmaxxed_schedule(
+    courseworks: list[models.Coursework],
+    working_intervals: WorkingIntervals,
+) -> ScheduleResult:
+    """Summary: Schedule courseworks to minimise the maximum daily workload.
+
+    Uses 15-minute quantisation, prefers blocks >= 1 hour, and spreads
+    work as evenly as possible across days. EDF is used as a tie-breaker.
+
+    Args:
+        courseworks: list of Coursework to be scheduled
+        working_intervals: the time intervals where work can be done
+
+    Returns:
+        A dictionary mapping "<module> - <coursework>" to scheduled timeslots.
+    """
+    max_daily = max(
+        int((end - start).total_seconds() // 60)
+        for start, end in working_intervals
+    )
+
+    # lower bound: at least one quantum
+    daily_limit = 60
+
+    while daily_limit <= max_daily:
+        capped = capped_working_intervals(
+            working_intervals,
+            daily_limit_minutes=daily_limit,
+        )
+
+        try:
+            return edf_schedule(courseworks, capped)
+        except NoValidScheduleError:
+            daily_limit += 15
+
+    msg = "No feasible schedule"
+    raise NoValidScheduleError(msg)
 
 def compute_schedule(
     request: models.ScheduleRequest,
