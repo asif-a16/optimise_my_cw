@@ -189,25 +189,27 @@ class Schedule:
             self.courseworks,
             self.working_intervals,
         )
-        self.metadata = {
-            f"{cw.module} - {cw.name}": cw
-            for cw in self.courseworks
-        }
+
+        self.metadata = {self._key_for(cw): cw for cw in self.courseworks}
+
+    @staticmethod
+    def _key_for(coursework: models.Coursework) -> ScheduleKey:
+        return f"{coursework.module} - {coursework.name}"
 
 
-    def get_interval(self, cw: ScheduleKey) -> ScheduledIntervals:
-        """Get scheduled intervals for a coursework key.
+    def get_interval(self, coursework: models.Coursework) -> ScheduledIntervals:
+        """Get scheduled intervals for a coursework.
 
         Args:
-            cw: Coursework key in the form "<module> - <coursework>".
+            coursework: Coursework model instance.
 
         Returns:
             Scheduled intervals for the coursework.
 
         Raises:
-            KeyError: If the coursework key does not exist in the schedule.
+            KeyError: If the derived coursework key does not exist in the schedule.
         """
-        return self.schedule[cw]
+        return self.schedule[self._key_for(coursework)]
 
     def get_schedule(self) -> ScheduleResult:
         """Return the full schedule mapping."""
