@@ -128,14 +128,19 @@ def _create_datetime_interval(
         end = end.replace(tzinfo=tzinfo)
     return start, end
 
+
+def _group_working_intervals_by_day(working_intervals: WorkingIntervals) -> dict[datetime.date, WorkingIntervals]:
+    by_day: dict[datetime.date, WorkingIntervals] = defaultdict(list)
+    for start, end in working_intervals:
+        by_day[start.date()].append((start, end))
+    return by_day
+
 def capped_working_intervals(
     working_intervals: WorkingIntervals,
     daily_limit_minutes: int,
 ) -> WorkingIntervals:
     """Truncate working intervals so that no calendar day exceeds the given limit."""
-    by_date: dict[datetime.date, WorkingIntervals] = defaultdict(list)
-    for start, end in working_intervals:
-        by_date[start.date()].append((start, end))
+    by_date = _group_working_intervals_by_day(working_intervals)
 
     result: WorkingIntervals = []
 
