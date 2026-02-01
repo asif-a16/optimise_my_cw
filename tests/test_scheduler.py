@@ -79,14 +79,11 @@ def test_edf_scheduler_1() -> None:
         ),
     ]
 
-    key1 = f"{cw1.module} - {cw1.name}"
-    key2 = f"{cw2.module} - {cw2.name}"
-
-    assert scheduler.get_interval(key1) == expected_cw1_intervals, (
-        f"CW1 schedule incorrect: {scheduler.get_interval(key1)}"
+    assert scheduler.get_interval(cw1) == expected_cw1_intervals, (
+        f"CW1 schedule incorrect: {scheduler.get_interval(cw1)}"
     )
-    assert scheduler.get_interval(key2) == expected_cw2_intervals, (
-        f"CW2 schedule incorrect: {scheduler.get_interval(key2)}"
+    assert scheduler.get_interval(cw2) == expected_cw2_intervals, (
+        f"CW2 schedule incorrect: {scheduler.get_interval(cw2)}"
     )
 
 
@@ -398,13 +395,13 @@ def test_edf_scheduler_2() -> None:
         ),
     ]
 
-    assert scheduler.get_interval(f"{cw1.module} - {cw1.name}") == expected_cw1_intervals
-    assert scheduler.get_interval(f"{cw2.module} - {cw2.name}") == expected_cw2_intervals
-    assert scheduler.get_interval(f"{cw3.module} - {cw3.name}") == expected_cw3_intervals
-    assert scheduler.get_interval(f"{cw4.module} - {cw4.name}") == expected_cw4_intervals
-    assert scheduler.get_interval(f"{cw5.module} - {cw5.name}") == expected_cw5_intervals
-    assert scheduler.get_interval(f"{cw6.module} - {cw6.name}") == expected_cw6_intervals
-    assert scheduler.get_interval(f"{cw7.module} - {cw7.name}") == expected_cw7_intervals
-    assert scheduler.get_interval(f"{cw8.module} - {cw8.name}") == expected_cw8_intervals
-    assert scheduler.get_interval(f"{cw9.module} - {cw9.name}") == expected_cw9_intervals
-    assert scheduler.get_interval(f"{cw10.module} - {cw10.name}") == expected_cw10_intervals
+    assert scheduler.get_interval(cw1) == expected_cw1_intervals
+    assert scheduler.get_interval(cw2) == expected_cw2_intervals
+    assert scheduler.get_interval(cw3) == expected_cw3_intervals
+    assert scheduler.get_interval(cw4) == expected_cw4_intervals
+    assert scheduler.get_interval(cw5) == expected_cw5_intervals
+    assert scheduler.get_interval(cw6) == expected_cw6_intervals
+    assert scheduler.get_interval(cw7) == expected_cw7_intervals
+    assert scheduler.get_interval(cw8) == expected_cw8_intervals
+    assert scheduler.get_interval(cw9) == expected_cw9_intervals
+    assert scheduler.get_interval(cw10) == expected_cw10_intervals
