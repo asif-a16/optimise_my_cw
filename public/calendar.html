@@ -57,6 +57,72 @@
         border-radius: 8px;
         padding: 8px;
       }
+      /* --- Strategy Selection Styles --- */
+      .strategy-section {
+        margin-bottom: 20px;
+        border-top: 1px solid #e1e4e8;
+        padding-top: 16px;
+      }
+
+      .strategy-section h3 {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        color: #5f6368;
+        margin: 0 0 10px 0;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+      }
+
+      .radio-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .radio-card {
+        display: flex;
+        align-items: flex-start;
+        padding: 10px;
+        border: 1px solid #dadce0;
+        border-radius: 6px;
+        cursor: pointer;
+        background-color: white;
+        transition: all 0.2s ease;
+      }
+
+      .radio-card:hover {
+        background-color: #f8f9fa;
+        border-color: #1a73e8;
+      }
+
+      /* Style for the selected state */
+      .radio-card:has(input:checked) {
+        border-color: #1a73e8;
+        background-color: #e8f0fe;
+      }
+
+      .radio-card input {
+        margin-top: 4px;
+        margin-right: 10px;
+        accent-color: #1a73e8;
+      }
+
+      .radio-content {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .radio-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #202124;
+      }
+
+      .radio-desc {
+        font-size: 0.75rem;
+        color: #5f6368;
+        margin-top: 2px;
+      }
 
       /* Individual Module Item */
       .module-item {
@@ -240,6 +306,26 @@
       <div id="module-list-container" class="module-list-container">
         <div style="padding: 10px; color: #777; font-style: italic">
           Loading available modules...
+        </div>
+      </div>
+      <div class="strategy-section">
+        <h3>Optimization Goal</h3>
+        <div class="radio-group">
+          <label class="radio-card">
+            <input type="radio" name="scheduler_strategy" value="edf" checked />
+            <div class="radio-content">
+              <span class="radio-title">Earliest Deadline First</span>
+              <span class="radio-desc">Prioritizes closest deadlines.</span>
+            </div>
+          </label>
+
+          <label class="radio-card">
+            <input type="radio" name="scheduler_strategy" value="minmax" />
+            <div class="radio-content">
+              <span class="radio-title">Balanced Load</span>
+              <span class="radio-desc">Spreads work evenly.</span>
+            </div>
+          </label>
         </div>
       </div>
 
@@ -456,6 +542,12 @@
               allCourseworks = allCourseworks.concat(enhancedCWs);
             }
           });
+
+          const strategyInput = document.querySelector(
+            'input[name="scheduler_strategy"]:checked'
+          );
+          // Default to 'edf' if nothing found (safety)
+          const selectedStrategy = strategyInput ? strategyInput.value : "edf";
 
           const requestPayload = {
             courseworks: allCourseworks,
