@@ -51,6 +51,9 @@ def get_calendar_events(request: ScheduleRequest) -> dict:
         return {"events": events}
 
 
+
+
+
 @app.post("/schedule")
 def create_schedule(request: ScheduleRequest) -> ScheduleResult:
     """Generate a raw schedule based on the provided coursework and configuration."""
