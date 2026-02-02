@@ -1,4 +1,5 @@
 import datetime as dt
+from collections import defaultdict
 from collections.abc import Callable
 
 from src import models
@@ -117,10 +118,13 @@ def minmaxxed_schedule(
     Returns:
         A dictionary mapping "<module> - <coursework>" to scheduled timeslots.
     """
-    max_daily = max(
-        int((end - start).total_seconds() // 60)
-        for start, end in working_intervals
-    )
+    daily_totals: dict[dt.date, int] = defaultdict(int)
+
+    for start, end in working_intervals:
+        day = start.date()
+        daily_totals[day] += int((end - start).total_seconds() // 60)
+
+    max_daily = max(daily_totals.values())
 
     # lower bound: at least one quantum
     daily_limit = 60
