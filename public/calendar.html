@@ -419,9 +419,11 @@
           },
 
           // Tooltip Integration
+          // Tooltip Integration
           eventDidMount: function (info) {
             const props = info.event.extendedProps;
 
+            // 1. Format Deadline
             let deadlineHtml = "";
             if (props.deadline) {
               const d = new Date(props.deadline);
@@ -431,27 +433,41 @@
                 minute: "2-digit",
                 hour12: false,
               });
-              deadlineHtml = `<div style="margin-top:4px; font-weight:500;">🕒 Due: ${dateStr} ${timeStr}</div>`;
+              deadlineHtml = `<div style="margin-top:6px; font-weight:500; font-size:0.9em; color:#ffcccc; border-top:1px solid rgba(255,255,255,0.2); padding-top:4px;">🕒 Due: ${dateStr} ${timeStr}</div>`;
             }
 
+            // 2. Format Duration (minutes -> readable string)
+            // Example: 130 mins -> "2h 10m"
+            const durationMins = props.block_duration || 0;
+            const hrs = Math.floor(durationMins / 60);
+            const mins = durationMins % 60;
+            const durationStr = hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+
+            // 3. Render Tooltip
             tippy(info.el, {
               content: `
-                <div style="text-align: left; padding: 4px;">
-                    <strong style="font-size:1.1em">${
+                <div style="text-align: left; padding: 4px; min-width: 180px;">
+                    <strong style="font-size:1.1em; display:block; margin-bottom:2px;">${
                       info.event.title
-                    }</strong><br/>
-                    <span style="color: #bbb; text-transform: uppercase; font-size: 0.8em; letter-spacing: 0.5px;">
+                    }</strong>
+                    <span style="color: #ccc; text-transform: uppercase; font-size: 0.75em; letter-spacing: 0.5px;">
                         ${props.module || "N/A"}
                     </span>
-                    <hr style="margin: 6px 0; border: 0; border-top: 1px solid rgba(255,255,255,0.2);"/>
-                    <div style="margin-bottom:4px;">${
-                      props.description || ""
-                    }</div>
+                    
+                    <hr style="margin: 8px 0; border: 0; border-top: 1px solid rgba(255,255,255,0.2);"/>
+                    
+                    <div style="font-size: 0.9em; line-height: 1.6;">
+                        <div>⏱ <strong>Scheduled:</strong> ${durationStr}</div>
+                        <div>📊 <strong>Progress:</strong> ${
+                          props.progress_display || "N/A"
+                        }</div>
+                    </div>
+
                     ${deadlineHtml}
                 </div>
               `,
               allowHTML: true,
-              theme: "light-border", // Requires Tippy CSS or custom theme
+              theme: "light-border",
               placement: "auto",
               animation: "scale-subtle",
             });

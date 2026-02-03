@@ -226,7 +226,8 @@ class Schedule:
             A list of calendar events representing the scheduled intervals.
         """
         events = []
-        # same module always same color
+
+        # Fixed color palette for consistent module coloring
         color_palette = [
             "#5DADE2",  # Soft Blue
             "#58D68D",  # Soft Green
@@ -239,35 +240,52 @@ class Schedule:
             "#8E44AD",  # Deep Purple
             "#566573",  # Charcoal Grey
         ]
-        #identify unique modules
+
+        # Identify unique modules to map them to specific colors
         unique_modules = sorted({cw.module for cw in self.courseworks})
 
-        #dynamic color assignment based on module
+        # Create a map of module names to hex colors
         module_colors = {
             module: color_palette[i % len(color_palette)]
             for i, module in enumerate(unique_modules)
         }
+
         for key, intervals in self.schedule.items():
-            # key is {Module} - {CW name}
             cw_obj = self.metadata[key]
-            #dymamic color assignment, by default is greey
+            # Get assigned color, default to grey if not found
             bg_color = module_colors.get(cw_obj.module, "#85929E")
 
-            for start, end in intervals:
-                events.append({
-                        "id": key,
-                        "title": cw_obj.name,
-                        "start": start.isoformat(),
-                        "end": end.isoformat(),
-                        "backgroundColor": bg_color,
-                        "borderColor": bg_color,
-                        "textColor": "#FFFFFF",
-                        #for hover
-                        "extendedProps": {
-                        "module": cw_obj.module,
-                        "description": f"Target: {cw_obj.expected_time} mins",
-                        "deadline": cw_obj.end.isoformat(),
-                    },
-                    })
-        return events
+            total_target_mins = cw_obj.expected_time
+            running_progress = 0
 
+            # Sort intervals by start time to ensure cumulative progress is calculated in order
+            sorted_intervals = sorted(intervals, key=lambda x: x[0])
+
+            for start, end in sorted_intervals:
+                # Calculate duration of this specific block in minutes
+                block_duration_mins = int((end - start).total_seconds() // 60)
+
+                # Update cumulative progress
+                running_progress += block_duration_mins
+
+                # Create a concise progress string (e.g., "120 / 600 mins")
+                progress_display = f"{running_progress} / {total_target_mins} mins"
+
+                events.append({
+                    "id": key,
+                    "title": cw_obj.name,
+                    "start": start.isoformat(),
+                    "end": end.isoformat(),
+                    "backgroundColor": bg_color,
+                    "borderColor": bg_color,
+                    "textColor": "#FFFFFF",
+                    "extendedProps": {
+                        "module": cw_obj.module,
+                        "deadline": cw_obj.end.isoformat(),
+                        # Simplified data for the tooltip
+                        "block_duration": block_duration_mins,
+                        "progress_display": progress_display,
+                    },
+                })
+
+        return events
