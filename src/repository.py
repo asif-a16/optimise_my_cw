@@ -37,11 +37,11 @@ class ModuleRepository:
                 end="2026-01-30T17:00:00",
             ),
             Coursework(
-                name="Coursework 1: CNNs",
+                name="Generative Model",
                 module="Deep Learning",
-                expected_time=300,
+                expected_time=16*60,
                 start="2026-02-01T09:00:00",
-                end="2026-02-10T17:00:00",
+                end="2026-02-27T17:00:00",
             ),
         ]
         self.add_module(dl)
@@ -56,6 +56,13 @@ class ModuleRepository:
                 start="2026-01-29T10:00:00",
                 end="2026-02-05T17:00:00",
             ),
+            Coursework(
+                name="Path Planning",
+                module="Robotics",
+                expected_time=5*60,
+                start="2026-02-06T09:00:00",
+                end="2026-02-20T17:00:00",
+            ),
         ]
         self.add_module(robotics)
 
@@ -65,9 +72,9 @@ class ModuleRepository:
             Coursework(
                 name="Image Filtering Quiz",
                 module="Computer Vision",
-                expected_time=60,
+                expected_time=20*60,
                 start="2026-01-30T10:00:00",
-                end="2026-01-30T12:00:00",
+                end="2026-02-20T12:00:00",
             ),
         ]
         self.add_module(cv)

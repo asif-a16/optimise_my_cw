@@ -14,6 +14,12 @@ class WorkloadLevel(str, Enum):
     MEDIUM = "medium"  # 4hr per day
     HIGH = "high"  # 6hr per day
 
+class SchedulingStrategy(str, Enum):
+    """Strategies for allocating coursework to time slots."""
+
+    EDF = "edf"          # Earliest Deadline First
+    MINMAX = "minmax"    # Minimize maximum daily workload
+
 
 class Coursework(BaseModel):
     """Docstring for Coursework."""
@@ -95,6 +101,11 @@ class Config(BaseModel):
     Enforces MUTUAL EXCLUSION between granular 'weekly_availability'
     and high-level 'preferred_minutes'.
     """  # noqa: D205
+
+    strategy: SchedulingStrategy = Field(
+        default=SchedulingStrategy.EDF,
+        description="Scheduling algorithm: 'edf' or 'minmax'.",
+    )
 
     weekly_availability: list[WeeklyInterval] = Field(
         default_factory=_default_availability,
