@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Any, Self
 
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -7,14 +7,14 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from src.datetime_helpers import DayOfWeek, WeeklyInterval
 
 
-class WorkloadLevel(str, Enum):
+class WorkloadLevel(StrEnum):
     """Enum representing different levels of daily workload intensity."""
 
     LOW = "low"  # 2hr per day
     MEDIUM = "medium"  # 4hr per day
     HIGH = "high"  # 6hr per day
 
-class SchedulingStrategy(str, Enum):
+class SchedulingStrategy(StrEnum):
     """Strategies for allocating coursework to time slots."""
 
     EDF = "edf"          # Earliest Deadline First
