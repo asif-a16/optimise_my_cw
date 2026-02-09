@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 
 from src.models import ScheduleRequest, SchedulingStrategy
