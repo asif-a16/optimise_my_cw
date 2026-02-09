@@ -65,6 +65,23 @@ def create_schedule(request: ScheduleRequest) -> ScheduleResult:
     else:
         return schedule
 
+
+@app.post("/schedule/{img_format}", response_class=Response)
+def create_schedule_graph(
+    request: ScheduleRequest, img_format: ChartFormat = ChartFormat.PNG,
+) -> Response:
+    """Generate a visual graph of the schedule in the specified image format."""
+    try:
+        scheduler_fn = _get_scheduler(request.config.strategy)
+        schedule = compute_schedule(request, scheduler_fn=scheduler_fn).get_schedule()
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err)) from err
+
+    return Response(
+        content=plot_schedule(schedule, img_format), media_type=img_format.media_type(),
+    )
+
+
 @app.get("/status")
 def get_status() -> dict:
     """Check the health status of the service."""
