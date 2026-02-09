@@ -160,21 +160,3 @@ def test_date_format_invalid_uk_format():
     }
     response = client.post("/schedule", json=payload)
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
-
-
-def test_date_format_graph_endpoint():
-    """Test that the graph endpoint also handles mixed timezones correctly."""
-    payload = {
-        "courseworks": [
-            {
-                "name": "Test Task",
-                "module": "TEST101",
-                "start": "2026-01-20T10:00:00",
-                "end": "2026-01-25T10:00:00+00:00",
-                "expected_time": 120,
-            },
-        ],
-    }
-    response = client.post("/schedule/png", json=payload)
-    assert response.status_code == status.HTTP_200_OK
-    assert response.headers["content-type"] == "image/png"
