@@ -1,7 +1,6 @@
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.staticfiles import StaticFiles
 
-from src.chart import ChartFormat, plot_schedule
 from src.models import ScheduleRequest, SchedulingStrategy
 from src.repository import ModuleRepository
 from src.schedule import (
