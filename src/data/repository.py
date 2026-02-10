@@ -1,4 +1,4 @@
-from src.models import Coursework, Module
+from src.core.models import Coursework, Module
 
 
 class ModuleRepository:
