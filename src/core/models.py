@@ -4,7 +4,7 @@ from typing import Any, Self
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from src.datetime_helpers import DayOfWeek, WeeklyInterval
+from src.scheduling.datetime_helpers import DayOfWeek, WeeklyInterval
 
 
 class WorkloadLevel(StrEnum):

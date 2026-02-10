@@ -2,8 +2,8 @@ import datetime as dt
 from collections import defaultdict
 from collections.abc import Callable
 
-from src import models
-from src.datetime_helpers import (
+from src.core import models
+from src.scheduling.datetime_helpers import (
     ScheduledIntervals,
     WeeklyInterval,
     WorkingIntervals,

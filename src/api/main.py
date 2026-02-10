@@ -1,9 +1,9 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 
-from src.models import ScheduleRequest, SchedulingStrategy
-from src.repository import ModuleRepository
-from src.schedule import (
+from src.core.models import ScheduleRequest, SchedulingStrategy
+from src.data.repository import ModuleRepository
+from src.scheduling.schedule import (
     ScheduleResult,
     SchedulerFn,
     compute_schedule,
