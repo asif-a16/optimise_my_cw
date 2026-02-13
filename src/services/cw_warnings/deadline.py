@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from datetime import datetime
-from src.data.models.cw_warnings import Coursework, WarningRequest, WarningsResult
+from src.data.models.cw_warnings import Coursework, CourseworkWarning, WarningRequest, WarningType, WarningsResult
 
 def find_deadline_issues(request: WarningRequest) -> WarningsResult:
     """Find all deadline clashing issues within the list of courseworks."""
@@ -12,6 +12,15 @@ def find_deadline_issues(request: WarningRequest) -> WarningsResult:
         for cw2, w in new_clashes:
             clashes.setdefault(cw, {}).setdefault(cw2, w)
             clashes.setdefault(cw2, {}).setdefault(cw, w)
+
+    # Convert clashes into warnings
+    warnings = []
+    for cw, cs in clashes.items():
+        for c, w in cs.items():
+            warnings.append(CourseworkWarning(cws=[cw, c], warning_type=WarningType.DeadlineClash, weight=w))
+            clashes[c].pop(cw, None)
+
+    return WarningsResult(warnings=warnings)
 
 def assess_cw(target: Coursework, index: int, surrounding: list[Coursework]) -> list[tuple[Coursework, float]]:
     clash_threshold = 0.05
@@ -30,6 +39,8 @@ def assess_cw(target: Coursework, index: int, surrounding: list[Coursework]) -> 
             break
 
         clashes.append((cw, clash))
+
+    return clashes
 
 
 

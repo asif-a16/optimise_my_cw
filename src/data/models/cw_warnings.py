@@ -45,9 +45,7 @@ class CourseworkWarning(BaseModel):
 
     This represents that a issue might have been found.
     """
-    name: str = Field(..., description="The name of the coursework", frozen=True)
-    module: str = Field(..., description="The module associated with the coursework", frozen=True)
-    date: datetime = Field(..., description="The date of the issue", frozen=True)
+    cws: list[Coursework] = Field(..., description="List of courseworks causing an issue", frozen=True)
     warning_type: WarningType
     weight: float = Field(..., gt=0.0, le=1.0, description="How critical the issue is", frozen=True)
 
