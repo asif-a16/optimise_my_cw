@@ -1,11 +1,10 @@
-from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any, Self
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, model_validator
 
 from src.data.models import BaseCoursework
-from src.util.datetime_helpers import DayOfWeek, WeeklyInterval, normalise_datetime
+from src.util.datetime_helpers import DayOfWeek, WeeklyInterval
 
 
 class WorkloadLevel(StrEnum):

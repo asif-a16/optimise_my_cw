@@ -1,8 +1,10 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 
+from src.data.models.cw_warnings import Coursework, WarningRequest, WarningsResult
 from src.data.models.scheduler import ScheduleRequest, SchedulingStrategy
 from src.data.repository import ModuleRepository
+from src.services.cw_warnings.deadline import find_deadline_issues
 from src.services.scheduling.schedule import (
     ScheduleResult,
     SchedulerFn,
@@ -29,13 +31,13 @@ def _get_scheduler(strategy: SchedulingStrategy) -> SchedulerFn:
     return SCHEDULERS.get(strategy, edf_schedule)
 
 
-@app.get("/modules")
+@app.get("/modules", tags=["debug"])
 def get_available_modules() -> dict:
     """Retrieve the list of all available modules."""
     return {"modules": repo.get_all_modules()}
 
 
-@app.post("/schedule/calendar")
+@app.post("/schedule/calendar", tags=["scheduling"])
 def get_calendar_events(request: ScheduleRequest) -> dict:
     """Compute the schedule and return events formatted for a calendar view."""
     try:
@@ -50,7 +52,7 @@ def get_calendar_events(request: ScheduleRequest) -> dict:
         return {"events": events}
 
 
-@app.post("/schedule")
+@app.post("/schedule", tags=["scheduling"])
 def create_schedule(request: ScheduleRequest) -> ScheduleResult:
     """Generate a raw schedule based on the provided coursework and configuration."""
     try:
@@ -60,6 +62,16 @@ def create_schedule(request: ScheduleRequest) -> ScheduleResult:
         raise HTTPException(status_code=400, detail=str(err)) from err
     else:
         return schedule
+
+@app.post("/warnings/deadlines", tags=["warnings"])
+def get_deadline_warnings(request: WarningRequest) -> WarningsResult:
+    try:
+        issues = find_deadline_issues(request)
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err)) from err
+    else:
+        return issues
+
 
 @app.get("/status")
 def get_status() -> dict:
