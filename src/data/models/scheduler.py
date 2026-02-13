@@ -4,7 +4,7 @@ from typing import Any, Self
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from src.util.datetime_helpers import DayOfWeek, WeeklyInterval
+from src.util.datetime_helpers import DayOfWeek, WeeklyInterval, normalise_datetime
 
 
 class WorkloadLevel(StrEnum):
@@ -44,9 +44,8 @@ class Coursework(BaseModel):
         Returns:
             A timezone-aware datetime in its original timezone (or UTC if naive)
         """
-        if value.tzinfo is None:
-            return value.replace(tzinfo=UTC)
-        return value
+        return normalise_datetime(value)
+
 
     # hard constraint validation
     @model_validator(mode="after")

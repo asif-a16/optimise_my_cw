@@ -160,3 +160,19 @@ def capped_working_intervals(
                 used += take
 
     return result
+
+def normalise_datetime(value: datetime.datetime) -> datetime.datetime:
+    """Normalize naive datetime objects to UTC.
+
+    If the datetime is naive (no timezone info), add UTC timezone.
+    If it's already aware, return as-is.
+
+    Args:
+        value: The datetime to normalize
+
+    Returns:
+        A timezone-aware datetime in its original timezone (or UTC if naive)
+    """
+    if value.tzinfo is None:
+        return value.replace(tzinfo=datetime.UTC)
+    return value
