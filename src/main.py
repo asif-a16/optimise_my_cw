@@ -1,7 +1,8 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
+from fastapi import status
 
-from src.data.models.cw_warnings import Coursework, WarningRequest, WarningsResult
+from src.data.models.cw_warnings import WarningRequest, WarningsResult
 from src.data.models.scheduler import ScheduleRequest, SchedulingStrategy
 from src.data.repository import ModuleRepository
 from src.services.cw_warnings.deadline import find_deadline_issues
@@ -68,7 +69,7 @@ def get_deadline_warnings(request: WarningRequest) -> WarningsResult:
     try:
         issues = find_deadline_issues(request)
     except ValueError as err:
-        raise HTTPException(status_code=400, detail=str(err)) from err
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(err)) from err
     else:
         return issues
 
