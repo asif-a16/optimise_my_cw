@@ -4,6 +4,7 @@ from typing import Any, Self
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from src.data.models import BaseCoursework
 from src.util.datetime_helpers import DayOfWeek, WeeklyInterval, normalise_datetime
 
 
@@ -21,36 +22,14 @@ class SchedulingStrategy(StrEnum):
     MINMAX = "minmax"    # Minimize maximum daily workload
 
 
-class Coursework(BaseModel):
+class Coursework(BaseCoursework):
     """Docstring for Coursework."""
 
-    name: str = Field(..., description="The name of the coursework")
-    module: str = Field(..., description="The module associated with the coursework")
-    start: datetime
-    end: datetime
     expected_time: int = Field(..., gt=0, description="Expected time to complete in MINUTES")
-
-    @field_validator("start", "end", mode="after")
-    @classmethod
-    def normalize_datetime_to_aware(cls, value: datetime) -> datetime:
-        """Normalize naive datetime objects to UTC.
-
-        If the datetime is naive (no timezone info), add UTC timezone.
-        If it's already aware, return as-is.
-
-        Args:
-            value: The datetime to normalize
-
-        Returns:
-            A timezone-aware datetime in its original timezone (or UTC if naive)
-        """
-        return normalise_datetime(value)
-
 
     # hard constraint validation
     @model_validator(mode="after")
-    # mode == "after" means the validation runs after BaseModel validations and parsing
-    def validate_coursework_logic(self) -> Self:
+    def validate_feasability(self) -> Self:
         """Validate coursework constraints.
 
         Ensures that:
@@ -63,12 +42,6 @@ class Coursework(BaseModel):
         Raises:
             ValueError: If validation constraints are violated
         """
-        # 1. check date logic
-        if self.end <= self.start:
-            msg = "End date must be after start date"
-            raise ValueError(msg)
-
-        # 2. check feasibility
         available_window = (self.end - self.start).total_seconds() / 60
         if self.expected_time > available_window:
             msg = (
