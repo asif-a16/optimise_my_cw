@@ -2,6 +2,7 @@
 
 from datetime import datetime
 from typing import Self
+
 from pydantic import BaseModel, Field, model_validator
 from pydantic.functional_validators import field_validator
 

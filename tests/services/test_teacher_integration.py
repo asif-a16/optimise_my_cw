@@ -9,8 +9,9 @@ import pytest
 sys.path.append(os.path.join(os.path.dirname(__file__), "../src"))  # noqa: PTH118, PTH120
 
 from src.core.models import Coursework
-from src.data.repository import ModuleRepository
 from src.services.teacher import Persona, Teacher
+
+from src.data.repository import ModuleRepository
 
 
 @pytest.fixture

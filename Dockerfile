@@ -20,4 +20,4 @@ USER app
 
 # 6. Command
 # Use xvfb-run to provide a virtual display buffer if headless mode fails
-CMD ["fastapi", "run", "./src/api/main.py", "--host", "0.0.0.0", "--port", "80"]
+CMD ["fastapi", "run", "./src/main.py", "--host", "0.0.0.0", "--port", "80"]

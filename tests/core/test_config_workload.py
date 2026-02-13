@@ -1,5 +1,4 @@
 import pytest
-
 from src.core.models import Config
 from src.scheduling.datetime_helpers import DayOfWeek, WeeklyInterval
 

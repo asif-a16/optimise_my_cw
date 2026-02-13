@@ -1,7 +1,6 @@
 import datetime as dt
 
 import pytest
-
 from src.core import models
 from src.scheduling.datetime_helpers import capped_working_intervals
 from src.scheduling.schedule import NoValidScheduleError, edf_schedule, minmaxxed_schedule

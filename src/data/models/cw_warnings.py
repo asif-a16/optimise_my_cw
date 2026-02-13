@@ -1,8 +1,21 @@
 from datetime import datetime
-from typing import Self
-from pydantic import BaseModel, Field, field_validator
+from enum import Enum
+from typing import Annotated
+
+from pydantic import AfterValidator, BaseModel, BeforeValidator, Field
 
 from src.data.models import BaseCoursework
+
+def group_dates(v: list[tuple[str, str]]) -> dict[str, list[str]]:
+    """Translate the easier to write JSON list[tuple[str, str]] into a more useful dict[str, list[str]]."""
+    grouped = {}
+    for m1, m2 in v:
+        grouped.setdefault(m1, []).append(m2)
+        grouped.setdefault(m2, []).append(m1)
+
+    return grouped
+
+
 
 class Coursework(BaseCoursework):
     """A coursework for checking warnings, such as deadline clashes and significant overlaps."""
@@ -10,25 +23,22 @@ class Coursework(BaseCoursework):
 
 class WarningConfig(BaseModel):
     """Configuration for the warning checking."""
-    xor: dict[str, list[str]] = Field({}, description="List of modules that are mutually exclusive")
+    xor: Annotated[dict[str, list[str]], BeforeValidator(group_dates)] = Field({}, description="List of modules that are mutually exclusive")
 
-    @field_validator("xor", mode="before")
-    @classmethod
-    def transform_data(cls, v: list[tuple[str, str]]) -> dict[str, list[str]]:
-        """Translate the easier to write JSON list[tuple[str, str]] into a more useful dict[str, list[str]]."""
-        new_dict = {}
-        for k, val in v:
-            new_dict.setdefault(k, []).append(val)
-        return new_dict
+def sort_cws(cws: list[Coursework]) -> list[Coursework]:
+    """Sort courseworks by end date."""
+    cws.sort(key = lambda x: x.end)
+    return cws
 
 class WarningRequest(BaseModel):
     """A request for warning checking on courseworks."""
-    courseworks: list[Coursework] = Field(..., description="List of courseworks to check through")
+    courseworks: Annotated[list[Coursework], AfterValidator(sort_cws)] = Field(..., description="List of courseworks to check through")
     config: WarningConfig = Field(default_factory=WarningConfig, description="Configuration for the checking") # pyright: ignore [reportArgumentType]
 
-class WarningType():
+class WarningType(Enum):
     """Type of the Warning."""
-    ...
+    DeadlineClash = 0
+    Overlap = 1
 
 class CourseworkWarning(BaseModel):
     """A warning from coursework checking.

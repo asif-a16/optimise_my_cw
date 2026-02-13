@@ -1,6 +1,5 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, status
 from fastapi.staticfiles import StaticFiles
-from fastapi import status
 
 from src.data.models.cw_warnings import WarningRequest, WarningsResult
 from src.data.models.scheduler import ScheduleRequest, SchedulingStrategy
