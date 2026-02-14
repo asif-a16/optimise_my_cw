@@ -1,10 +1,10 @@
-from datetime import datetime
 from enum import Enum
 from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, Field
 
 from src.data.models import BaseCoursework
+
 
 def group_dates(v: list[tuple[str, str]]) -> dict[str, list[str]]:
     """Translate the easier to write JSON list[tuple[str, str]] into a more useful dict[str, list[str]]."""
@@ -23,7 +23,8 @@ class Coursework(BaseCoursework):
 
 class WarningConfig(BaseModel):
     """Configuration for the warning checking."""
-    xor: Annotated[dict[str, list[str]], BeforeValidator(group_dates)] = Field({}, description="List of modules that are mutually exclusive")
+    xor: Annotated[dict[str, list[str]], BeforeValidator(group_dates)] \
+        = Field({}, description="List of modules that are mutually exclusive")
 
 def sort_cws(cws: list[Coursework]) -> list[Coursework]:
     """Sort courseworks by end date."""
@@ -32,7 +33,8 @@ def sort_cws(cws: list[Coursework]) -> list[Coursework]:
 
 class WarningRequest(BaseModel):
     """A request for warning checking on courseworks."""
-    courseworks: Annotated[list[Coursework], AfterValidator(sort_cws)] = Field(..., description="List of courseworks to check through")
+    courseworks: Annotated[list[Coursework], AfterValidator(sort_cws)] \
+        = Field(..., description="List of courseworks to check through")
     config: WarningConfig = Field(default_factory=WarningConfig, description="Configuration for the checking") # pyright: ignore [reportArgumentType]
 
 class WarningType(Enum):

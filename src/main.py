@@ -65,6 +65,7 @@ def create_schedule(request: ScheduleRequest) -> ScheduleResult:
 
 @app.post("/warnings/deadlines", tags=["warnings"])
 def get_deadline_warnings(request: WarningRequest) -> WarningsResult:
+    """Analyse a list of coursework and find issues with clashing deadlines."""
     try:
         issues = find_deadline_issues(request)
     except ValueError as err:

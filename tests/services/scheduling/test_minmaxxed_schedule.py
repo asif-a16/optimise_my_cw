@@ -1,9 +1,9 @@
 import datetime as dt
 
 import pytest
-from src.core import models
-from src.scheduling.datetime_helpers import capped_working_intervals
-from src.scheduling.schedule import NoValidScheduleError, edf_schedule, minmaxxed_schedule
+from src.data.models import scheduler as models
+from src.util.datetime_helpers import capped_working_intervals
+from src.services.scheduling.schedule import NoValidScheduleError, edf_schedule, minmaxxed_schedule
 
 
 def _minutes_by_day(intervals: list[tuple[dt.datetime, dt.datetime]]) -> dict[dt.date, int]:
