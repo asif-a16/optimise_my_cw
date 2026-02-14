@@ -1,4 +1,3 @@
-import math
 from src.data.models.cw_warnings import Coursework, CourseworkWarning, WarningRequest, WarningsResult, WarningType
 
 
