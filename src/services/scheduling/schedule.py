@@ -143,6 +143,97 @@ def minmaxxed_schedule(
     msg = "No feasible schedule"
     raise NoValidScheduleError(msg)
 
+def procrastination_schedule(
+        courseworks: list[models.Coursework],
+        working_intervals: WorkingIntervals,
+) -> ScheduleResult:
+    """Summary: Procrastination Scheduler - Schedules work as late as possible.
+
+    Processes courseworks in reverse chronological order by deadline, scheduling each
+    as late as possible while respecting deadlines and release dates. For tied deadlines,
+    courseworks with earlier release dates are prioritised, followed by module name.
+
+    Args:
+        courseworks: list of Coursework to be scheduled
+        working_intervals: the time intervals where work can be done
+
+    Returns:
+        A dictionary mapping "<module> - <coursework>" to scheduled timeslots.
+    """
+    remaining_time: list[int] = [cw.expected_time for cw in courseworks]
+    intervals_by_index: list[ScheduledIntervals] = [[] for _ in courseworks]
+
+    # Sort courseworks by deadline (latest first), then by start (earliest first), then by module
+    sorted_indices = sorted(
+        range(len(courseworks)),
+        key=lambda x: (-courseworks[x].end.timestamp(), courseworks[x].start.timestamp(), courseworks[x].module),
+    )
+
+    # Process work intervals in reverse
+    for work_start, work_end in reversed(working_intervals):
+        current_time = work_end
+
+        while current_time > work_start:
+            available_indices = [
+                i for i in sorted_indices
+                if courseworks[i].start <= current_time
+                   and courseworks[i].end >= current_time
+                   and remaining_time[i] > 0
+            ]
+
+            if not available_indices:
+                # Find the latest deadline before current_time
+                latest_deadline = max(
+                    (cw.end for i, cw in enumerate(courseworks)
+                     if cw.end < current_time and remaining_time[i] > 0),
+                    default=work_start,
+                )
+                current_time = max(latest_deadline, work_start)
+                continue
+
+            i = available_indices[0]
+
+            start_time = current_time - dt.timedelta(minutes=remaining_time[i])
+
+            start_time = max(start_time, courseworks[i].start)
+
+            latest_earlier_deadline = max(
+                (cw.end for j, cw in enumerate(courseworks)
+                 if remaining_time[j] > 0 and cw.end > courseworks[i].end),
+                default=work_start,
+            )
+            start_time = max(start_time, latest_earlier_deadline)
+
+            interval_start = max(start_time, work_start)
+
+            if interval_start < current_time:
+                intervals_by_index[i].insert(0, (interval_start, current_time))
+                worked_minutes: int = (current_time - interval_start).total_seconds() // 60
+                remaining_time[i] -= worked_minutes
+                current_time = interval_start
+            else:
+                break
+
+    # Check if all courseworks were scheduled
+    for i, cw in enumerate(courseworks):
+        if remaining_time[i] > 0:
+            msg = f"""
+            Cannot schedule coursework '{cw.name}' from module '{cw.module}' (due {cw.end}).
+            Insufficient time: {remaining_time[i]:.1f} minutes remaining after all working intervals.
+            """
+            raise NoValidScheduleError(msg)
+
+    # Build the result dictionary
+    schedule: ScheduleResult = {}
+    for i, cw in enumerate(courseworks):
+        key = f"{cw.module} - {cw.name}"
+        if key in schedule:
+            msg = f"Duplicate coursework key detected: '{key}'. Coursework 'module' + 'name' must be unique."
+            raise NoValidScheduleError(msg)
+        schedule[key] = intervals_by_index[i]
+
+    return schedule
+
 def compute_schedule(
     request: models.ScheduleRequest,
     *,
