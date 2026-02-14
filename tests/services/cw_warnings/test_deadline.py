@@ -56,6 +56,19 @@ def test_clash_calculation_zero_clash_far_apart():
 
     assert _calculate_clash(cw1, cw2) == 0.0
 
+def test_clash_weight_intensity_comparison():
+    """Verify that higher weights result in higher clash scores for the same time delta."""
+    heavy_1 = create_cw("Heavy 1", 10, weight=0.8)
+    heavy_2 = create_cw("Heavy 2", 11, weight=0.8) # 1 day apart
+
+    light_1 = create_cw("Light 1", 10, weight=0.2)
+    light_2 = create_cw("Light 2", 11, weight=0.2) # 1 day apart
+
+    score_heavy = _calculate_clash(heavy_1, heavy_2)
+    score_light = _calculate_clash(light_1, light_2)
+
+    assert score_heavy > score_light
+
 # find_deadline_issues tests
 
 def test_find_deadline_issues_empty_request():
