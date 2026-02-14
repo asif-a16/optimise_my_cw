@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Self
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.functional_validators import field_validator
 
 from src.util.datetime_helpers import normalise_datetime
@@ -15,6 +15,8 @@ class BaseCoursework(BaseModel):
     module: str = Field(..., description="The module associated with the coursework", frozen=True)
     start: datetime = Field(..., description="The starting date of the coursework", frozen=True)
     end: datetime = Field(..., description="The ending date of the coursework", frozen=True)
+
+    model_config = ConfigDict(frozen=True)
 
     @field_validator("start", "end", mode="after")
     @classmethod
