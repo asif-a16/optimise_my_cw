@@ -1,3 +1,4 @@
+import math
 from src.data.models.cw_warnings import Coursework, CourseworkWarning, WarningRequest, WarningsResult, WarningType
 
 
@@ -39,15 +40,12 @@ def find_deadline_issues(request: WarningRequest) -> WarningsResult:
 
     return WarningsResult(warnings=warnings)
 
-def _calculate_clash(cw1: Coursework, cw2: Coursework, k_days: int = 3) -> float:
-    delta_t = abs((cw1.end - cw2.end).total_seconds()) / 86400
-
-    threshold = k_days * (cw1.weight + cw2.weight)
-
-    if delta_t == 0:
-        return (cw1.weight + cw2.weight) / 2
+def _calculate_clash(cw1: Coursework, cw2: Coursework, k_days: int = 3, falloff: int = 2) -> float:
+    delta_t: float = abs((cw1.end - cw2.end).total_seconds()) / 86400
+    threshold: float = k_days * (cw1.weight + cw2.weight)
+    average: float = (cw1.weight + cw2.weight) / 2
 
     if delta_t >= threshold:
         return 0.0
 
-    return max(0.0, (1 - (delta_t / threshold)) ** 2)
+    return max(0.0, (1 - (delta_t / threshold)) ** falloff) * average

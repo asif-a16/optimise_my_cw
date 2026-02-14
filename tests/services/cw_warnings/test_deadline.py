@@ -34,7 +34,8 @@ def test_clash_calculation_exact_same_end_date():
     cw1 = create_cw("CW1", 10, weight=0.4)
     cw2 = create_cw("CW2", 10, weight=0.6)
 
-    assert _calculate_clash(cw1, cw2) == 0.5
+    # The decay factor is 1, so it returns the average weight
+    assert _calculate_clash(cw1, cw2) == pytest.approx(0.5)
 
 def test_clash_calculation_partial_clash():
     """Test the squared decay formula for partial clashes.
@@ -42,18 +43,16 @@ def test_clash_calculation_partial_clash():
     Weights sum = 1.0, k=3 -> threshold = 3.0 days.
     """
     cw1 = create_cw("CW1", 10, weight=0.5)
-
-    target_end = cw1.end + timedelta(days=1, hours=12)
-
+    target_end = cw1.end + timedelta(days=1, hours=12) # 1.5 days delta
     cw2 = create_cw("CW2", 0, weight=0.5, override_end=target_end)
 
-    result = _calculate_clash(cw1, cw2)
-    assert result == pytest.approx(0.25)
+    # (1 - 1.5/3.0)^2 * 0.5 = 0.125
+    assert _calculate_clash(cw1, cw2) == pytest.approx(0.125)
 
 def test_clash_calculation_zero_clash_far_apart():
     """Test that deadlines beyond the threshold return 0.0."""
     cw1 = create_cw("CW1", 10, weight=0.5)
-    cw2 = create_cw("CW2", 20, weight=0.5) # 10 days apart > 3 day threshold
+    cw2 = create_cw("CW2", 20, weight=0.5)
 
     assert _calculate_clash(cw1, cw2) == 0.0
 
