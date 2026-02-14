@@ -21,6 +21,10 @@ def find_deadline_issues(request: WarningRequest) -> WarningsResult:
         for j in range(i + 1, num_cw):
             comparison: Coursework = courseworks[j]
 
+            # Ignore any exclusive modules
+            if comparison.module in request.config.xor.setdefault(target.module, frozenset()):
+                continue
+
             weight: float = _calculate_clash(target, comparison)
             if weight < clash_threshold:
                 break

@@ -23,7 +23,7 @@ class Coursework(BaseCoursework):
 
 class WarningConfig(BaseModel):
     """Configuration for the warning checking."""
-    xor: Annotated[dict[str, list[str]], BeforeValidator(group_dates)] \
+    xor: Annotated[dict[str, frozenset[str]], BeforeValidator(group_dates)] \
         = Field({}, description="List of modules that are mutually exclusive")
 
 def sort_cws(cws: list[Coursework]) -> list[Coursework]:
