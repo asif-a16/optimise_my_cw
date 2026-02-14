@@ -74,7 +74,7 @@ def get_deadline_warnings(request: WarningRequest) -> WarningsResult:
         return issues
 
 
-@app.get("/status")
+@app.get("/status", tags=["debug"])
 def get_status() -> dict:
     """Check the health status of the service."""
     return {"status": "good"}
