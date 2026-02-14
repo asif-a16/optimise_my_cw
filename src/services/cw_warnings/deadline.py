@@ -1,10 +1,5 @@
-from src.data.models.cw_warnings import (
-    Coursework,
-    CourseworkWarning,
-    WarningRequest,
-    WarningsResult,
-    WarningType
-)
+from src.data.models.cw_warnings import Coursework, CourseworkWarning, WarningRequest, WarningsResult, WarningType
+
 
 def find_deadline_issues(request: WarningRequest) -> WarningsResult:
     """Find unique deadline clashes using a single-pass forward-looking algorithm.

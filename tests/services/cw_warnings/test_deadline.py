@@ -5,9 +5,11 @@ import pytest
 from src.data.models.cw_warnings import Coursework, WarningRequest, WarningType
 from src.services.cw_warnings.deadline import _calculate_clash, find_deadline_issues
 
+# helpers
+
 def create_cw(
     name: str,
-    days_from_now: int,
+    days_from_now: float,
     weight: float = 0.5,
     override_end: datetime | None = None,
 ) -> Coursework:
@@ -25,6 +27,8 @@ def create_cw(
         weight=weight,
     )
 
+# clash_calculation tests
+
 def test_clash_calculation_exact_same_end_date():
     """Test that delta_t == 0 returns the average of the weights."""
     cw1 = create_cw("CW1", 10, weight=0.4)
@@ -39,10 +43,8 @@ def test_clash_calculation_partial_clash():
     """
     cw1 = create_cw("CW1", 10, weight=0.5)
 
-    # Calculate the target end (1.5 days after cw1.end)
     target_end = cw1.end + timedelta(days=1, hours=12)
 
-    # Create cw2 with the valid end date immediately
     cw2 = create_cw("CW2", 0, weight=0.5, override_end=target_end)
 
     result = _calculate_clash(cw1, cw2)
@@ -55,7 +57,7 @@ def test_clash_calculation_zero_clash_far_apart():
 
     assert _calculate_clash(cw1, cw2) == 0.0
 
-# --- INTEGRATION TESTS: find_deadline_issues ---
+# find_deadline_issues tests
 
 def test_find_deadline_issues_empty_request():
     """Empty input should result in zero warnings."""
@@ -93,9 +95,8 @@ def test_find_deadline_issues_deduplication():
     Forward-only iteration naturally handles this.
     """
     cw1 = create_cw("A", 10)
-    cw2 = create_cw("B", 10.5) # Use float-like difference
+    cw2 = create_cw("B", 10.5)
 
-    # Pydantic will sort these by 'end' date automatically
     req = WarningRequest(courseworks=[cw1, cw2])
     res = find_deadline_issues(req)
 
@@ -134,8 +135,6 @@ def test_find_deadline_issues_optimization_cutoff():
     req = WarningRequest(courseworks=[cw1, cw2, cw3])
     res = find_deadline_issues(req)
 
-    # A vs B: No clash (break triggered)
-    # B vs C: Clash!
     assert len(res.warnings) == 1
     assert {c.name for c in res.warnings[0].cws} == {"B", "C"}
 
@@ -148,8 +147,8 @@ def test_warning_request_sorting_integration():
     req = WarningRequest(courseworks=[cw_late, cw_early])
 
     # Internal sorting makes it [Early, Late]
-    res = find_deadline_issues(req)
+    res = find_deadline_issues(req) # noqa: F841
 
     # If they were unsorted, forward-only logic might miss the clash
-    # if k_days was small. This verifies the pipeline.
+    # if k_days was small.
     assert req.courseworks[0].name == "Early"
