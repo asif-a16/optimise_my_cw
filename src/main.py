@@ -47,7 +47,7 @@ def get_calendar_events(request: ScheduleRequest) -> dict:
         schedule_instance = compute_schedule(request, scheduler_fn=scheduler_fn)
         events = schedule_instance.to_calendar_events()
     except ValueError as err:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(err)) from err
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(err)) from err
     else:
         return {"events": events}
 
@@ -59,7 +59,7 @@ def create_schedule(request: ScheduleRequest) -> ScheduleResult:
         scheduler_fn = _get_scheduler(request.config.strategy)
         schedule = compute_schedule(request, scheduler_fn=scheduler_fn).get_schedule()
     except ValueError as err:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(err)) from err
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(err)) from err
     else:
         return schedule
 
@@ -69,7 +69,7 @@ def get_deadline_warnings(request: WarningRequest) -> WarningsResult:
     try:
         issues = find_deadline_issues(request)
     except ValueError as err:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(err)) from err
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(err)) from err
     else:
         return issues
 
