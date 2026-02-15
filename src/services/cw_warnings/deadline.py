@@ -44,6 +44,10 @@ def find_deadline_issues(request: WarningRequest) -> WarningsResult:
 def _calculate_clash(cw1: Coursework, cw2: Coursework, k_days: int = 3, falloff: int = 2) -> float:
     """Calculate the clash weight between 2 courseworks.
 
+    The resultant weight will depend on both how close the deadlines are, and also the initial
+    weights of the 2 courseworks. So a clash between a 0.4 and a 0.4 will weigh lower than a
+    clash between a 1.0 and a 1.0.
+
     Params:
         - cw1: First coursework
         - c2: Second coursework
