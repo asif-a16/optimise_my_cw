@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta
 from typing import Final
 
 from src.data.models.cw_warnings import Coursework, CourseworkWarning, WarningRequest, WarningsResult, WarningType
@@ -17,19 +18,21 @@ def find_deadline_issues(request: WarningRequest) -> WarningsResult:
 
     for i in range(num_cw):
         target: Coursework = courseworks[i]
+        cutoff_date = _reverse_date(target, clash_threshold)
 
         # Only look at courseworks that come AFTER the current one in the timeline.
         # This prevents (A, B) and (B, A) duplicates and skips self-clashes.
         for j in range(i + 1, num_cw):
             comparison: Coursework = courseworks[j]
 
+            if comparison.end >= cutoff_date:
+                break
+
             # Ignore any exclusive modules
             if comparison.module in request.config.xor.setdefault(target.module, frozenset()):
                 continue
 
             weight: float = _calculate_clash(target, comparison)
-            if weight < clash_threshold:
-                break
 
             warnings.append(
                 CourseworkWarning(
@@ -59,7 +62,10 @@ def _calculate_clash(cw1: Coursework, cw2: Coursework, k_days: int = 3, falloff:
     threshold: float = k_days * (cw1.weight + cw2.weight)
     average: float = (cw1.weight + cw2.weight) / 2
 
-    if delta_t >= threshold:
-        return 0.0
+    return (max(0.0, (1 - (delta_t / threshold))) ** falloff )* average
 
-    return max(0.0, (1 - (delta_t / threshold)) ** falloff) * average
+def _reverse_date(target: Coursework, cutoff: float, k_days: int = 3) -> datetime:
+    # Using 1.0 as that is the maximum impact coursework
+    threshold: float = k_days * (target.weight + (1.0 - cutoff))
+
+    return target.end + timedelta(seconds = (threshold * 86400)) # 86400 seconds = 1 day
