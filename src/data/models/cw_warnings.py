@@ -3,7 +3,7 @@ from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, Field
 
-from src.data.models import BaseCoursework
+from src.data.models.base import BaseCoursework
 
 
 class Validators:
