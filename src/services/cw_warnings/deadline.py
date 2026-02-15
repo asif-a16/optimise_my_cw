@@ -55,7 +55,7 @@ def _calculate_clash(cw1: Coursework, cw2: Coursework, k_days: int = 3, falloff:
           are allowed to be
         - falloff: Affects how quickly the weight reduces the further the courseworks are apart
     """
-    delta_t: float = abs((cw1.end - cw2.end).total_seconds()) / 86400 # 86400 seconds for one day
+    delta_t: float = abs((cw1.end - cw2.end).total_seconds()) / 86400 # 86400 seconds = 1 day
     threshold: float = k_days * (cw1.weight + cw2.weight)
     average: float = (cw1.weight + cw2.weight) / 2
 
