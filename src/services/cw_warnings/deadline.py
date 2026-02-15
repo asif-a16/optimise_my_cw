@@ -1,3 +1,5 @@
+from typing import Final
+
 from src.data.models.cw_warnings import Coursework, CourseworkWarning, WarningRequest, WarningsResult, WarningType
 
 
@@ -11,7 +13,7 @@ def find_deadline_issues(request: WarningRequest) -> WarningsResult:
     num_cw: int = len(courseworks)
 
     # Cutoff for considering a clash "significant"
-    clash_threshold: float = 0.05
+    clash_threshold: Final[float] = 0.05
 
     for i in range(num_cw):
         target: Coursework = courseworks[i]
@@ -40,7 +42,16 @@ def find_deadline_issues(request: WarningRequest) -> WarningsResult:
     return WarningsResult(warnings=warnings)
 
 def _calculate_clash(cw1: Coursework, cw2: Coursework, k_days: int = 3, falloff: int = 2) -> float:
-    delta_t: float = abs((cw1.end - cw2.end).total_seconds()) / 86400
+    """Calculate the clash weight between 2 courseworks.
+
+    Params:
+        - cw1: First coursework
+        - c2: Second coursework
+        - k_days: Affects how large the "well" of a coursework is, that is it affects how close together courseworks
+          are allowed to be
+        - falloff: Affects how quickly the weight reduces the further the courseworks are apart
+    """
+    delta_t: float = abs((cw1.end - cw2.end).total_seconds()) / 86400 # 86400 seconds for one day
     threshold: float = k_days * (cw1.weight + cw2.weight)
     average: float = (cw1.weight + cw2.weight) / 2
 
