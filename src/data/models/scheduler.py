@@ -3,7 +3,7 @@ from typing import Any, Self
 
 from pydantic import BaseModel, Field, model_validator
 
-from src.data.models import BaseCoursework
+from src.data.models.base import BaseCoursework
 from src.util.datetime_helpers import DayOfWeek, WeeklyInterval
 
 
