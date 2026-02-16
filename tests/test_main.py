@@ -3,8 +3,8 @@ from datetime import UTC, datetime, timedelta
 from fastapi import status
 from fastapi.testclient import TestClient
 
-from src.api.main import app
-from src.scheduling.datetime_helpers import DayOfWeek
+from src.main import app
+from src.util.datetime_helpers import DayOfWeek
 
 client = TestClient(app)
 

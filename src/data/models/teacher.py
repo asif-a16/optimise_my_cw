@@ -3,9 +3,9 @@ from typing import NamedTuple
 
 from pydantic import BaseModel
 
-from src.core.exceptions import WorkloadError
-from src.core.models import Coursework, Module
-from src.services.validator import Validator
+from src.data.models.scheduler import Coursework, Module
+from src.data.validator import Validator
+from src.util.exceptions import WorkloadError
 
 # Configure a module-level logger
 logger = logging.getLogger(__name__)
