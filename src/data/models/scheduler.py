@@ -14,11 +14,12 @@ class WorkloadLevel(StrEnum):
     MEDIUM = "medium"  # 4hr per day
     HIGH = "high"  # 6hr per day
 
+
 class SchedulingStrategy(StrEnum):
     """Strategies for allocating coursework to time slots."""
 
-    EDF = "edf"          # Earliest Deadline First
-    MINMAX = "minmax"    # Minimize maximum daily workload
+    EDF = "edf"  # Earliest Deadline First
+    MINMAX = "minmax"  # Minimize maximum daily workload
 
 
 class Coursework(BaseCoursework):
@@ -206,9 +207,11 @@ class Module(BaseModel):
         name: Module name (e.g., "Deep Learning")
         courseworks: List of courseworks belonging to this module
     """
+
     name: str = Field(..., description="Module name, e.g.deep learning ")
     courseworks: list[Coursework] = Field(default_factory=list, description="List of courseworks for this module")
     module_code: str | None = Field(None, description="The module code associated with the coursework")
+
     def add_coursework(self, cw: Coursework) -> None:
         """Add a coursework to this module.
 

@@ -39,7 +39,7 @@ class ModuleRepository:
             Coursework(
                 name="Generative Model",
                 module="Deep Learning",
-                expected_time=16*60,
+                expected_time=16 * 60,
                 start="2026-02-01T09:00:00",
                 end="2026-02-27T17:00:00",
             ),
@@ -59,7 +59,7 @@ class ModuleRepository:
             Coursework(
                 name="Path Planning",
                 module="Robotics",
-                expected_time=5*60,
+                expected_time=5 * 60,
                 start="2026-02-06T09:00:00",
                 end="2026-02-20T17:00:00",
             ),
@@ -72,7 +72,7 @@ class ModuleRepository:
             Coursework(
                 name="Image Filtering Quiz",
                 module="Computer Vision",
-                expected_time=20*60,
+                expected_time=20 * 60,
                 start="2026-01-30T10:00:00",
                 end="2026-02-20T12:00:00",
             ),

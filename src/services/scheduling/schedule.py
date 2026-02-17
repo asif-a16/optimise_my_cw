@@ -18,8 +18,10 @@ SchedulerFn = Callable[
     ScheduleResult,
 ]
 
+
 class NoValidScheduleError(ValueError):
     """Raised when courseworks cannot be scheduled within the given intervals."""
+
 
 def _coursework_datetime_window(
     courseworks: list[models.Coursework],
@@ -143,9 +145,10 @@ def minmaxxed_schedule(
     msg = "No feasible schedule"
     raise NoValidScheduleError(msg)
 
+
 def procrastination_schedule(
-        courseworks: list[models.Coursework],
-        working_intervals: WorkingIntervals,
+    courseworks: list[models.Coursework],
+    working_intervals: WorkingIntervals,
 ) -> ScheduleResult:
     """Summary: Procrastination Scheduler - Schedules work as late as possible.
 
@@ -175,17 +178,15 @@ def procrastination_schedule(
 
         while current_time > work_start:
             available_indices = [
-                i for i in sorted_indices
-                if courseworks[i].start <= current_time
-                   and courseworks[i].end >= current_time
-                   and remaining_time[i] > 0
+                i
+                for i in sorted_indices
+                if courseworks[i].start <= current_time and courseworks[i].end >= current_time and remaining_time[i] > 0
             ]
 
             if not available_indices:
                 # Find the latest deadline before current_time
                 latest_deadline = max(
-                    (cw.end for i, cw in enumerate(courseworks)
-                     if cw.end < current_time and remaining_time[i] > 0),
+                    (cw.end for i, cw in enumerate(courseworks) if cw.end < current_time and remaining_time[i] > 0),
                     default=work_start,
                 )
                 current_time = max(latest_deadline, work_start)
@@ -198,8 +199,7 @@ def procrastination_schedule(
             start_time = max(start_time, courseworks[i].start)
 
             latest_earlier_deadline = max(
-                (cw.end for j, cw in enumerate(courseworks)
-                 if remaining_time[j] > 0 and cw.end > courseworks[i].end),
+                (cw.end for j, cw in enumerate(courseworks) if remaining_time[j] > 0 and cw.end > courseworks[i].end),
                 default=work_start,
             )
             start_time = max(start_time, latest_earlier_deadline)
@@ -233,6 +233,7 @@ def procrastination_schedule(
         schedule[key] = intervals_by_index[i]
 
     return schedule
+
 
 def compute_schedule(
     request: models.ScheduleRequest,
@@ -291,7 +292,6 @@ class Schedule:
     def _key_for(coursework: models.Coursework) -> ScheduleKey:
         return f"{coursework.module} - {coursework.name}"
 
-
     def get_interval(self, coursework: models.Coursework) -> ScheduledIntervals:
         """Get scheduled intervals for a coursework.
 
@@ -336,10 +336,7 @@ class Schedule:
         unique_modules = sorted({cw.module for cw in self.courseworks})
 
         # Create a map of module names to hex colors
-        module_colors = {
-            module: color_palette[i % len(color_palette)]
-            for i, module in enumerate(unique_modules)
-        }
+        module_colors = {module: color_palette[i % len(color_palette)] for i, module in enumerate(unique_modules)}
 
         for key, intervals in self.schedule.items():
             cw_obj = self.metadata[key]
@@ -362,21 +359,23 @@ class Schedule:
                 # Create a concise progress string (e.g., "120 / 600 mins")
                 progress_display = f"{running_progress} / {total_target_mins} mins"
 
-                events.append({
-                    "id": key,
-                    "title": cw_obj.name,
-                    "start": start.isoformat(),
-                    "end": end.isoformat(),
-                    "backgroundColor": bg_color,
-                    "borderColor": bg_color,
-                    "textColor": "#FFFFFF",
-                    "extendedProps": {
-                        "module": cw_obj.module,
-                        "deadline": cw_obj.end.isoformat(),
-                        # Simplified data for the tooltip
-                        "block_duration": block_duration_mins,
-                        "progress_display": progress_display,
-                    },
-                })
+                events.append(
+                    {
+                        "id": key,
+                        "title": cw_obj.name,
+                        "start": start.isoformat(),
+                        "end": end.isoformat(),
+                        "backgroundColor": bg_color,
+                        "borderColor": bg_color,
+                        "textColor": "#FFFFFF",
+                        "extendedProps": {
+                            "module": cw_obj.module,
+                            "deadline": cw_obj.end.isoformat(),
+                            # Simplified data for the tooltip
+                            "block_duration": block_duration_mins,
+                            "progress_display": progress_display,
+                        },
+                    }
+                )
 
         return events

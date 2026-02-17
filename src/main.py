@@ -23,6 +23,7 @@ SCHEDULERS = {
     SchedulingStrategy.MINMAX: minmaxxed_schedule,
 }
 
+
 def _get_scheduler(strategy: SchedulingStrategy) -> SchedulerFn:
     """Safely retrieves the scheduler function.
 
@@ -62,6 +63,7 @@ def create_schedule(request: ScheduleRequest) -> ScheduleResult:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(err)) from err
     else:
         return schedule
+
 
 @app.post("/warnings/deadlines", tags=["warnings"])
 def get_deadline_warnings(request: DeadlineConflictRequest) -> DeadlineConflictResult:

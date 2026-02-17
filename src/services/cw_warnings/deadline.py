@@ -1,7 +1,13 @@
 from datetime import datetime, timedelta
 from typing import Final
 
-from src.data.models.cw_warnings import DeadlineConflictCw, DeadlineConflictWarning, DeadlineConflictRequest, DeadlineConflictResult, WarningType
+from src.data.models.cw_warnings import (
+    DeadlineConflictCw,
+    DeadlineConflictWarning,
+    DeadlineConflictRequest,
+    DeadlineConflictResult,
+    WarningType,
+)
 
 
 def find_deadline_issues(request: DeadlineConflictRequest) -> DeadlineConflictResult:
@@ -43,6 +49,7 @@ def find_deadline_issues(request: DeadlineConflictRequest) -> DeadlineConflictRe
 
     return DeadlineConflictResult(warnings=warnings)
 
+
 def _calculate_clash(cw1: DeadlineConflictCw, cw2: DeadlineConflictCw, k_days: int = 3, falloff: int = 2) -> float:
     """Calculate the clash weight between 2 courseworks.
 
@@ -57,14 +64,15 @@ def _calculate_clash(cw1: DeadlineConflictCw, cw2: DeadlineConflictCw, k_days: i
           are allowed to be
         - falloff: Affects how quickly the weight reduces the further the courseworks are apart
     """
-    delta_t: float = abs((cw1.end - cw2.end).total_seconds()) / 86400 # 86400 seconds = 1 day
+    delta_t: float = abs((cw1.end - cw2.end).total_seconds()) / 86400  # 86400 seconds = 1 day
     threshold: float = k_days * (cw1.weight + cw2.weight)
     average: float = (cw1.weight + cw2.weight) / 2
 
-    return (max(0.0, (1 - (delta_t / threshold))) ** falloff )* average
+    return (max(0.0, (1 - (delta_t / threshold))) ** falloff) * average
+
 
 def _reverse_date(target: DeadlineConflictCw, cutoff: float, k_days: int = 3) -> datetime:
     # Using 1.0 as that is the maximum impact coursework
     threshold: float = k_days * (target.weight + (1.0 - cutoff))
 
-    return target.end + timedelta(seconds = (threshold * 86400)) # 86400 seconds = 1 day
+    return target.end + timedelta(seconds=(threshold * 86400))  # 86400 seconds = 1 day
