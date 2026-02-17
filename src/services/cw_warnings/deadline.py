@@ -3,10 +3,9 @@ from typing import Final
 
 from src.data.models.cw_warnings import (
     DeadlineConflictCw,
-    DeadlineConflictWarning,
     DeadlineConflictRequest,
     DeadlineConflictResult,
-    WarningType,
+    DeadlineConflictWarning,
 )
 
 

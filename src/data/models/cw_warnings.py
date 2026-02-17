@@ -91,7 +91,10 @@ class OverlapConflictConfig(BaseModel):
         default={}, description="List of modules that are mutually exclusive"
     )
     conc_mods: int = Field(
-        default=5, gt=1, description="Maximum number of modules that may be taken concurrently by one student"
+        default=5, gt=1, description="Maximum number of modules that may be taken concurrently by one student",
+    )
+    max_daily_work: int = Field(
+        default=120, gt=0, description="Maximum number of minutes that a student is *forced* to work per day",
     )
 
 
