@@ -1,4 +1,3 @@
-from enum import Enum
 from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, Field
@@ -36,7 +35,8 @@ class DeadlineConflictConfig(BaseModel):
     """Configuration for the warning checking."""
 
     xor: Annotated[dict[str, frozenset[str]], BeforeValidator(Validators.group_dates)] = Field(
-        {}, description="List of modules that are mutually exclusive"
+        {},
+        description="List of modules that are mutually exclusive",
     )
 
 
@@ -44,10 +44,12 @@ class DeadlineConflictRequest(BaseModel):
     """The request made to the API, containing all the information required."""
 
     courseworks: Annotated[list[DeadlineConflictCw], AfterValidator(Validators.sort_cws)] = Field(
-        ..., description="List of courseworks to check through"
+        ...,
+        description="List of courseworks to check through",
     )
     config: DeadlineConflictConfig = Field(
-        default_factory=DeadlineConflictConfig, description="Configuration for the checking"
+        default_factory=DeadlineConflictConfig,
+        description="Configuration for the checking",
     )  # pyright: ignore [reportArgumentType]
 
 
@@ -88,13 +90,18 @@ class OverlapConflictConfig(BaseModel):
     """Configuration for the warning checking."""
 
     xor: Annotated[dict[str, frozenset[str]], BeforeValidator(Validators.group_dates)] = Field(
-        default={}, description="List of modules that are mutually exclusive"
+        default={},
+        description="List of modules that are mutually exclusive",
     )
     conc_mods: int = Field(
-        default=5, gt=1, description="Maximum number of modules that may be taken concurrently by one student",
+        default=5,
+        gt=1,
+        description="Maximum number of modules that may be taken concurrently by one student",
     )
     max_daily_work: int = Field(
-        default=120, gt=0, description="Maximum number of minutes that a student is *forced* to work per day",
+        default=120,
+        gt=0,
+        description="Maximum number of minutes that a student is *forced* to work per day",
     )
 
 
@@ -108,8 +115,10 @@ class OverlapConflictRequest(BaseModel):
     """The request made to the API, containing all the information required."""
 
     courseworks: Annotated[list[OverlapConflictCw], AfterValidator(Validators.sort_cws)] = Field(
-        ..., description="List of courseworks to check through"
+        ...,
+        description="List of courseworks to check through",
     )
     config: OverlapConflictConfig = Field(
-        default_factory=OverlapConflictConfig, description="Configuration for the checking"
+        default_factory=OverlapConflictConfig,
+        description="Configuration for the checking",
     )

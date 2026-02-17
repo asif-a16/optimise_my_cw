@@ -375,7 +375,7 @@ class Schedule:
                             "block_duration": block_duration_mins,
                             "progress_display": progress_display,
                         },
-                    }
+                    },
                 )
 
         return events

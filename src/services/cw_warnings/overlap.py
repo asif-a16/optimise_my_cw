@@ -1,10 +1,9 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from functools import reduce
 from operator import mul
 
 from src.data.models.cw_warnings import (
-    DeadlineConflictCw,
     OverlapConflictCw,
     OverlapConflictRequest,
     OverlapConflictResult,
@@ -17,30 +16,36 @@ def _get_start_end(cws: list[OverlapConflictCw]) -> tuple[date, date]:
     end = max(x.end for x in cws)
     return (start, end)
 
+
 @dataclass
 class DailyWork:
     """Aggregation of expected daily work for every possible coursework."""
+
     # list of courseworks and the number of time worked on them
-    cws: list[tuple[OverlapConflictCw, float]] = []
+    cws: list[tuple[OverlapConflictCw, float]] = field(default_factory=list)
 
     def sort(self) -> None:
         """Sort daily workload for each coursework."""
         self.cws.sort(key=lambda x: x[1], reverse=True)
 
+
 def find_overlap_issues(request: OverlapConflictRequest) -> OverlapConflictResult:
-    """Given a list of courseworks, their durations and their 'weights', this
+    """Return problematic overlapping courseworks.
+
+    Given a list of courseworks, their durations and their 'weights', this
     function finds potentially problematic overlaps between pairs of courseworks
     that may cause too much work.
-    """
-    """ This function computes the average work *per day* required to complete
-	a coursework. For each day it sums the average workloads, resulting in a
-	sort of daily work density. Any day that exceeds a certain limit (taking
-	into consideration cw weightings and mutex courseworks and limitations on
-	the number of courseworks one can take) will be flagged as problematic,
-	and the respective courseworks will be reported."""
+    This function computes the average work *per day* required to complete
+    a coursework. For each day it sums the average workloads, resulting in a
+    sort of daily work density.
+    Any day that exceeds a certain limit (taking
+    into consideration cw weightings and mutex courseworks and limitations on
+    the number of courseworks one can take) will be flagged as problematic,
+    and the respective courseworks will be reported.
 
+    """
     (start, end) = _get_start_end(request.courseworks)
-    no_days = (end - start).days + 1 # add one for number of days *inclusive*
+    no_days = (end - start).days + 1  # add one for number of days *inclusive*
 
     daily_work = [DailyWork()] * no_days
 
@@ -65,12 +70,12 @@ def find_overlap_issues(request: OverlapConflictRequest) -> OverlapConflictResul
         # find the top 'n' offending courseworks, ignoring mutex cws
         first = day.cws[0][0]
 
-        def mutually_exclusive(cw: OverlapConflictCw) -> bool:
+        def mutually_exclusive(cw: OverlapConflictCw, first: str = first.module) -> bool:
             d = request.config.xor
-            return (first.module in d[cw.module]) or (cw.module in d[first.module])
+            return (first in d[cw.module]) or (cw.module in d[first])
 
         without_mutexes = list(filter(lambda x: x, day.cws))
-        top_n = without_mutexes[:request.config.conc_mods]
+        top_n = without_mutexes[: request.config.conc_mods]
 
         # now compute how much work this creates
         total_work = sum(x[1] for x in top_n)
