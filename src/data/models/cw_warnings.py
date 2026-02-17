@@ -24,37 +24,35 @@ class Validators:
 
         return grouped
 
-class Coursework(BaseCoursework):
+class DeadlineConflictCw(BaseCoursework):
     """A coursework for checking warnings, such as deadline clashes and significant overlaps."""
     weight: float = Field(..., gt=0.0, le=1.0, description="How 'important' the coursework is")
+    expected_time: int = Field(default=0, gt=0, description="Expected time to complete in MINUTES")
 
-
-class WarningConfig(BaseModel):
+class DeadlineConflictConfig(BaseModel):
     """Configuration for the warning checking."""
     xor: Annotated[dict[str, frozenset[str]], BeforeValidator(Validators.group_dates)] \
         = Field({}, description="List of modules that are mutually exclusive")
 
-class WarningRequest(BaseModel):
+class DeadlineConflictRequest(BaseModel):
     """The request made to the API, containing all the information required."""
-    courseworks: Annotated[list[Coursework], AfterValidator(Validators.sort_cws)] \
+    courseworks: Annotated[list[DeadlineConflictCw], AfterValidator(Validators.sort_cws)] \
         = Field(..., description="List of courseworks to check through")
-    config: WarningConfig = Field(default_factory=WarningConfig, description="Configuration for the checking") # pyright: ignore [reportArgumentType]
-
+    config: DeadlineConflictConfig = Field(default_factory=DeadlineConflictConfig, description="Configuration for the checking") # pyright: ignore [reportArgumentType]
 
 class WarningType(Enum):
     """Type of the Warning."""
     DeadlineClash = 0
     Overlap = 1
 
-class CourseworkWarning(BaseModel):
+class DeadlineConflictWarning(BaseModel):
     """A warning from coursework checking.
 
     This represents that a issue might have been found.
     """
-    cws: list[Coursework] = Field(..., description="List of courseworks causing an issue", frozen=True)
-    warning_type: WarningType
+    cws: list[DeadlineConflictCw] = Field(..., description="List of courseworks causing an issue", frozen=True)
     weight: float = Field(..., gt=0.0, le=1.0, description="How critical the issue is", frozen=True)
 
-class WarningsResult(BaseModel):
+class DeadlineConflictResult(BaseModel):
     """The return result."""
-    warnings: list[CourseworkWarning]
+    warnings: list[DeadlineConflictWarning]

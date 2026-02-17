@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from src.data.models.cw_warnings import Coursework, WarningRequest, WarningType
+from src.data.models.cw_warnings import DeadlineConflictCw, DeadlineConflictRequest
 from src.services.cw_warnings.deadline import _calculate_clash, find_deadline_issues
 
 # helpers
@@ -12,14 +12,14 @@ def create_cw(
     days_from_now: float,
     weight: float = 0.5,
     override_end: datetime | None = None,
-) -> Coursework:
+) -> DeadlineConflictCw:
     """Helper to create a Coursework object with a fixed start and relative end."""
     base_start = datetime(2026, 1, 1, tzinfo=UTC)
 
     # Use override_end if provided, otherwise calculate from days_from_now
     end_date = override_end or (base_start + timedelta(days=days_from_now))
 
-    return Coursework(
+    return DeadlineConflictCw(
         name=name,
         module="TEST-101",
         start=base_start,
@@ -73,7 +73,7 @@ def test_clash_weight_intensity_comparison():
 
 def test_find_deadline_issues_empty_request():
     """Empty input should result in zero warnings."""
-    req = WarningRequest(courseworks=[])
+    req = DeadlineConflictRequest(courseworks=[])
     res = find_deadline_issues(req)
     assert len(res.warnings) == 0
 
@@ -83,7 +83,7 @@ def test_find_deadline_issues_no_self_clash():
     This tests the 'forward-only' logic fix.
     """
     cw = create_cw("Solo", 10)
-    req = WarningRequest(courseworks=[cw])
+    req = DeadlineConflictRequest(courseworks=[cw])
     res = find_deadline_issues(req)
 
     assert len(res.warnings) == 0
@@ -93,12 +93,11 @@ def test_find_deadline_issues_simple_pair():
     cw1 = create_cw("A", 10, weight=0.5)
     cw2 = create_cw("B", 11, weight=0.5)
 
-    req = WarningRequest(courseworks=[cw1, cw2])
+    req = DeadlineConflictRequest(courseworks=[cw1, cw2])
     res = find_deadline_issues(req)
 
     assert len(res.warnings) == 1
     warning = res.warnings[0]
-    assert warning.warning_type == WarningType.DeadlineClash
     assert {c.name for c in warning.cws} == {"A", "B"}
 
 def test_find_deadline_issues_deduplication():
@@ -109,7 +108,7 @@ def test_find_deadline_issues_deduplication():
     cw1 = create_cw("A", 10)
     cw2 = create_cw("B", 10.5)
 
-    req = WarningRequest(courseworks=[cw1, cw2])
+    req = DeadlineConflictRequest(courseworks=[cw1, cw2])
     res = find_deadline_issues(req)
 
     # Should only see one warning despite them being very close
@@ -124,7 +123,7 @@ def test_find_deadline_issues_chain_clash():
     cw2 = create_cw("B", 11)
     cw3 = create_cw("C", 12)
 
-    req = WarningRequest(courseworks=[cw1, cw2, cw3])
+    req = DeadlineConflictRequest(courseworks=[cw1, cw2, cw3])
     res = find_deadline_issues(req)
 
     # Pairs expected: (A,B), (A,C), (B,C)
@@ -144,7 +143,7 @@ def test_find_deadline_issues_optimization_cutoff():
     cw2 = create_cw("B", 50) # Very far
     cw3 = create_cw("C", 51) # Close to B, but A shouldn't see it
 
-    req = WarningRequest(courseworks=[cw1, cw2, cw3])
+    req = DeadlineConflictRequest(courseworks=[cw1, cw2, cw3])
     res = find_deadline_issues(req)
 
     assert len(res.warnings) == 1
@@ -156,7 +155,7 @@ def test_warning_request_sorting_integration():
     cw_early = create_cw("Early", 10)
 
     # Input unsorted
-    req = WarningRequest(courseworks=[cw_late, cw_early])
+    req = DeadlineConflictRequest(courseworks=[cw_late, cw_early])
 
     # Internal sorting makes it [Early, Late]
     res = find_deadline_issues(req) # noqa: F841
