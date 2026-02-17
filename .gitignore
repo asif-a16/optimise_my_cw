@@ -212,3 +212,5 @@ __marimo__/
 
 # Pipeline docs generation
 docs/generated/
+
+.zed/
