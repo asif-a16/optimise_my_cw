@@ -1,9 +1,23 @@
-from typing import Annotated
+from enum import IntEnum
+from typing import Annotated, Final
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, Field
 
 from src.data.models.base import BaseCoursework
 
+class WarningType(IntEnum):
+    Deadline = 0
+    Overlap = 1
+
+class CourseworkWarning[B: BaseCoursework](BaseModel):
+    """A warning from coursework checking.
+
+    This represents that a issue might have been found.
+    """
+
+    cws: list[B] = Field(..., description="List of courseworks causing an issue", frozen=True)
+    weight: float = Field(..., gt=0.0, le=1.0, description="How critical the issue is", frozen=True)
+    warning_type: WarningType = Field(..., description="What type of warning this is", frozen=True)
 
 class Validators:
     """Helpers for validators."""
@@ -48,25 +62,15 @@ class DeadlineConflictRequest(BaseModel):
         description="List of courseworks to check through",
     )
     config: DeadlineConflictConfig = Field(
-        default_factory=DeadlineConflictConfig,
+        default_factory=DeadlineConflictConfig, # pyright: ignore [reportArgumentType]
         description="Configuration for the checking",
-    )  # pyright: ignore [reportArgumentType]
-
-
-class DeadlineConflictWarning(BaseModel):
-    """A warning from coursework checking.
-
-    This represents that a issue might have been found.
-    """
-
-    cws: list[DeadlineConflictCw] = Field(..., description="List of courseworks causing an issue", frozen=True)
-    weight: float = Field(..., gt=0.0, le=1.0, description="How critical the issue is", frozen=True)
+    )
 
 
 class DeadlineConflictResult(BaseModel):
     """The return result."""
 
-    warnings: list[DeadlineConflictWarning]
+    warnings: list[CourseworkWarning[DeadlineConflictCw]]
 
 
 class OverlapConflictCw(BaseCoursework):
@@ -74,16 +78,6 @@ class OverlapConflictCw(BaseCoursework):
 
     weight: float = Field(..., gt=0.0, le=1.0, description="How 'important' the coursework is")
     expected_time: int = Field(default=0, gt=0, description="Expected time to complete in MINUTES")
-
-
-class OverlapConflictWarning(BaseModel):
-    """A warning from coursework checking.
-
-    This represents that an issue has been found.
-    """
-
-    cws: list[OverlapConflictCw] = Field(..., description="List of courseworks causing an issue", frozen=True)
-    weight: float = Field(..., gt=0.0, le=1.0, description="How critical the issue is", frozen=True)
 
 
 class OverlapConflictConfig(BaseModel):
@@ -108,7 +102,7 @@ class OverlapConflictConfig(BaseModel):
 class OverlapConflictResult(BaseModel):
     """The return result."""
 
-    warnings: list[OverlapConflictWarning]
+    warnings: list[CourseworkWarning[OverlapConflictCw]]
 
 
 class OverlapConflictRequest(BaseModel):

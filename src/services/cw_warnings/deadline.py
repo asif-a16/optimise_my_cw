@@ -5,7 +5,8 @@ from src.data.models.cw_warnings import (
     DeadlineConflictCw,
     DeadlineConflictRequest,
     DeadlineConflictResult,
-    DeadlineConflictWarning,
+    CourseworkWarning,
+    WarningType,
 )
 
 
@@ -40,9 +41,10 @@ def find_deadline_issues(request: DeadlineConflictRequest) -> DeadlineConflictRe
             weight: float = _calculate_clash(target, comparison)
 
             warnings.append(
-                DeadlineConflictWarning(
+                CourseworkWarning(
                     cws=[target, comparison],
                     weight=weight,
+                    warning_type=WarningType.Deadline,
                 ),
             )
 
