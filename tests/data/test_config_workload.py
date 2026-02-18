@@ -110,3 +110,43 @@ def test_custom_override_workload():
     # Verify generated schedule: Weekend should be 10h (19:00 - 10h = 09:00)
     sat_slot = next(slot for slot in config.weekly_availability if slot.day_of_week == 5)
     assert sat_slot == WeeklyInterval(5, 9, 19)
+
+
+def test_workload_level_with_zero_preferred_minutes_and_null_availability():
+    """Regression test: the documented API example must not return HTTP 422.
+
+    The Swagger UI generates placeholder payloads with:
+      - weekly_availability: [[null, null, null]]  (all-null placeholder row)
+      - preferred_weekday_minutes: 0               (falsy but explicitly present)
+      - preferred_weekend_minutes: 0               (falsy but explicitly present)
+      - workload_level: "low"
+
+    Two bugs this guards against:
+    1. All-null weekly_availability entries must be stripped before field
+       validation, otherwise Pydantic rejects None as an invalid DayOfWeek/int.
+    2. preferred_*_minutes=0 must be treated as absent (key deleted, not set to
+       None) so that setdefault() in expand_workload can apply the workload_level
+       minutes.  If the key is merely set to None the setdefault() call is a
+       no-op and workload_level is silently ignored.
+    """
+    config = Config(
+        weekly_availability=[[None, None, None]],
+        blocked_days=[0],
+        preferred_weekday_minutes=0,
+        preferred_weekend_minutes=0,
+        workload_level="low",
+    )
+
+    # workload_level="low" must take effect and populate 120-minute slots
+    assert config.workload_level == "low"
+    assert config.preferred_weekday_minutes == 120
+    assert config.preferred_weekend_minutes == 120
+
+    # Monday (day 0) is blocked; Tuesday (day 1) must be present
+    scheduled_days = [slot.day_of_week for slot in config.weekly_availability]
+    assert DayOfWeek.MONDAY not in scheduled_days
+    assert DayOfWeek.TUESDAY in scheduled_days
+
+    # Spot-check slot shape: low weekday = 120 min ending at 22:00 → 20:00-22:00
+    tue_slot = next(s for s in config.weekly_availability if s.day_of_week == DayOfWeek.TUESDAY)
+    assert tue_slot == WeeklyInterval(DayOfWeek.TUESDAY, 20, 22)
