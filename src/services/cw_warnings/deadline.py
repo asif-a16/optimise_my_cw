@@ -2,10 +2,10 @@ from datetime import datetime, timedelta
 from typing import Final
 
 from src.data.models.cw_warnings import (
+    CourseworkWarning,
     DeadlineConflictCw,
     DeadlineConflictRequest,
     DeadlineConflictResult,
-    CourseworkWarning,
     WarningType,
 )
 
@@ -15,7 +15,7 @@ def find_deadline_issues(request: DeadlineConflictRequest) -> DeadlineConflictRe
 
     This implementation relies on request.courseworks being sorted by end date.
     """
-    warnings: list[DeadlineConflictWarning] = []
+    warnings: list[CourseworkWarning] = []
     courseworks: list[DeadlineConflictCw] = request.courseworks
     num_cw: int = len(courseworks)
 

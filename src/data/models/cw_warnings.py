@@ -1,11 +1,13 @@
 from enum import IntEnum
-from typing import Annotated, Final
+from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, Field
 
 from src.data.models.base import BaseCoursework
 
+
 class WarningType(IntEnum):
+    """Different types of warning."""
     Deadline = 0
     Overlap = 1
 
