@@ -11,6 +11,7 @@ from src.services.scheduling.schedule import (
     compute_schedule,
     edf_schedule,
     minmaxxed_schedule,
+    procrastination_schedule,
 )
 
 app = FastAPI()
@@ -21,6 +22,7 @@ repo.populate_dummy_data()
 SCHEDULERS = {
     SchedulingStrategy.EDF: edf_schedule,
     SchedulingStrategy.MINMAX: minmaxxed_schedule,
+    SchedulingStrategy.LATE: procrastination_schedule,
 }
 
 def _get_scheduler(strategy: SchedulingStrategy) -> SchedulerFn:

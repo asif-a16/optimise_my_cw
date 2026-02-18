@@ -19,6 +19,7 @@ class SchedulingStrategy(StrEnum):
 
     EDF = "edf"          # Earliest Deadline First
     MINMAX = "minmax"    # Minimize maximum daily workload
+    LATE = "procrastination" # Procrastinate everything
 
 
 class Coursework(BaseCoursework):
