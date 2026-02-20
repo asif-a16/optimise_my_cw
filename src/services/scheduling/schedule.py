@@ -14,7 +14,7 @@ ScheduleKey = str
 ScheduleResult = dict[ScheduleKey, ScheduledIntervals]
 
 SchedulerFn = Callable[
-    [list[models.Coursework], WorkingIntervals],
+    [list[models.Coursework], WorkingIntervals, int | None],
     ScheduleResult,
 ]
 
@@ -29,20 +29,40 @@ def _coursework_datetime_window(
     return start_dt, end_dt
 
 
+def apply_buffer(courseworks: list[models.Coursework], buffer_days: int) -> list[models.Coursework]:
+    """Apply a buffer to the end dates of a list of courseworks.
+
+    Args:
+        courseworks: The list of courseworks to apply the buffer to.
+        buffer_days: The number of days to move the end dates up by.
+
+    Returns:
+        A new list of courseworks with the end dates moved up by the buffer amount.
+    """
+    return [
+        coursework.model_copy(update={"end": coursework.end - dt.timedelta(days=buffer_days)})
+        for coursework in courseworks
+    ]
+
 def edf_schedule(
     courseworks: list[models.Coursework],
     working_intervals: WorkingIntervals,
+    buffer: int | None = None,
 ) -> ScheduleResult:
     """Summary: Earliest Deadline First Scheduler - Assumes schedule is possible.
 
     Args:
         courseworks: List of courseworks to schedule.
         working_intervals: List of available working timeslots to schedule the courseworks.
+        buffer: Number of days to move the end dates up by.
 
     Returns:
         A dictionary mapping "<module> - <coursework>" to scheduled timeslots.
 
     """
+    if buffer is not None:
+        courseworks = apply_buffer(courseworks, buffer)
+
     remaining_time: list[int] = [cw.expected_time for cw in courseworks]
 
     intervals_by_index: list[ScheduledIntervals] = [[] for _ in courseworks]
@@ -105,6 +125,7 @@ def edf_schedule(
 def minmaxxed_schedule(
     courseworks: list[models.Coursework],
     working_intervals: WorkingIntervals,
+    buffer: int | None = None,
 ) -> ScheduleResult:
     """Summary: Schedule courseworks to minimise the maximum daily workload.
 
@@ -114,6 +135,7 @@ def minmaxxed_schedule(
     Args:
         courseworks: list of Coursework to be scheduled
         working_intervals: the time intervals where work can be done
+        buffer: Number of days to move the end dates up by.
 
     Returns:
         A dictionary mapping "<module> - <coursework>" to scheduled timeslots.
@@ -136,7 +158,7 @@ def minmaxxed_schedule(
         )
 
         try:
-            return edf_schedule(courseworks, capped)
+            return edf_schedule(courseworks, capped, buffer)
         except NoValidScheduleError:
             daily_limit += 15
 
@@ -146,6 +168,7 @@ def minmaxxed_schedule(
 def procrastination_schedule(
         courseworks: list[models.Coursework],
         working_intervals: WorkingIntervals,
+        buffer: int | None = None,
 ) -> ScheduleResult:
     """Summary: Procrastination Scheduler - Schedules work as late as possible.
 
@@ -156,10 +179,14 @@ def procrastination_schedule(
     Args:
         courseworks: list of Coursework to be scheduled
         working_intervals: the time intervals where work can be done
+        buffer: Number of days to move the end dates up by.
 
     Returns:
         A dictionary mapping "<module> - <coursework>" to scheduled timeslots.
     """
+    if buffer is not None:
+        courseworks = apply_buffer(courseworks, buffer)
+
     remaining_time: list[int] = [cw.expected_time for cw in courseworks]
     intervals_by_index: list[ScheduledIntervals] = [[] for _ in courseworks]
 
