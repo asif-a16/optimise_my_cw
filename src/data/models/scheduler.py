@@ -7,6 +7,11 @@ from src.data.models.base import BaseCoursework
 from src.util.datetime_helpers import DayOfWeek, WeeklyInterval
 
 
+def _is_valid_interval(entry: object) -> bool:
+    """Return True if entry is a non-null interval that can be parsed as a WeeklyInterval."""
+    return not (entry is None or (isinstance(entry, (list, tuple)) and all(v is None for v in entry)))
+
+
 class WorkloadLevel(StrEnum):
     """Enum representing different levels of daily workload intensity."""
 
@@ -18,8 +23,9 @@ class WorkloadLevel(StrEnum):
 class SchedulingStrategy(StrEnum):
     """Strategies for allocating coursework to time slots."""
 
-    EDF = "edf"  # Earliest Deadline First
-    MINMAX = "minmax"  # Minimize maximum daily workload
+    EDF = "edf"          # Earliest Deadline First
+    MINMAX = "minmax"    # Minimize maximum daily workload
+    LATE = "procrastination" # Procrastinate everything
 
 
 class Coursework(BaseCoursework):
@@ -97,7 +103,25 @@ class Config(BaseModel):
     def expand_workload(cls, data: Any) -> Any:  # noqa: ANN401
         """Check if workload_level is chosen before validation.
         If so, set preferred_weekday_minutes and preferred_weekend_minutes accordingly.
+        Also filters null entries from weekly_availability and treats 0-minute
+        preferred_*_minutes values as unset (equivalent to omitting the field).
         """  # noqa: D205
+        if isinstance(data, dict):
+            # Filter null/None entries from weekly_availability.
+            # Removes entries that are None or lists/tuples where all values are None
+            # (e.g. the [[null, null, null]] placeholder from the API example docs).
+            if "weekly_availability" in data and isinstance(data["weekly_availability"], list):
+                data["weekly_availability"] = [
+                    entry for entry in data["weekly_availability"] if _is_valid_interval(entry)
+                ]
+                if not data["weekly_availability"]:
+                    del data["weekly_availability"]
+
+            # Treat 0 as equivalent to omitting preferred_*_minutes
+            for field in ("preferred_weekday_minutes", "preferred_weekend_minutes"):
+                if data.get(field) == 0:
+                    del data[field]
+
         if isinstance(data, dict) and data.get("workload_level"):
             level = data.get("workload_level")
 
@@ -128,7 +152,8 @@ class Config(BaseModel):
 
         has_manual_availability = "weekly_availability" in user_set_fields
         has_preferred_minutes = (
-            "preferred_weekday_minutes" in user_set_fields or "preferred_weekend_minutes" in user_set_fields
+            ("preferred_weekday_minutes" in user_set_fields and self.preferred_weekday_minutes)
+            or ("preferred_weekend_minutes" in user_set_fields and self.preferred_weekend_minutes)
         )
 
         # Mutually Exclusive Check
