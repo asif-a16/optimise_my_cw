@@ -7,7 +7,7 @@ from src.data.models.cw_warnings import (
     OverlapConflictCw,
     OverlapConflictRequest,
     OverlapConflictResult,
-    OverlapConflictWarning,
+    CourseworkWarning,
 )
 
 
