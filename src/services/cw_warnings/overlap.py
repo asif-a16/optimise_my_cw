@@ -8,6 +8,7 @@ from src.data.models.cw_warnings import (
     OverlapConflictRequest,
     OverlapConflictResult,
     CourseworkWarning,
+    WarningType,
 )
 
 
@@ -49,7 +50,7 @@ def find_overlap_issues(request: OverlapConflictRequest) -> OverlapConflictResul
 
     daily_work = [DailyWork()] * no_days
 
-    warnings: list[OverlapConflictWarning] = []
+    warnings: list[CourseworkWarning] = []
 
     # go through each coursework and add its work to `daily_work`
     for cw in request.courseworks:
@@ -85,6 +86,6 @@ def find_overlap_issues(request: OverlapConflictRequest) -> OverlapConflictResul
             # weights
             total_weight = reduce(mul, (x[0].weight for x in top_n))
             cws = [x[0] for x in top_n]
-            warnings.append(OverlapConflictWarning(cws=cws, weight=total_weight))
+            warnings.append(CourseworkWarning(cws=cws, weight=total_weight, warning_type=WarningType.Overlap))
 
     return OverlapConflictResult(warnings=warnings)
