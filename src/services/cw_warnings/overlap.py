@@ -4,10 +4,10 @@ from functools import reduce
 from operator import mul
 
 from src.data.models.cw_warnings import (
+    CourseworkWarning,
     OverlapConflictCw,
     OverlapConflictRequest,
     OverlapConflictResult,
-    CourseworkWarning,
     WarningType,
 )
 
