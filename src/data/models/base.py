@@ -8,14 +8,22 @@ from src.util.datetime_helpers import normalise_datetime
 # This file is for any "base models" that might get reused across
 # different actual models, but never really used just themselves
 
+
 class BaseCoursework(BaseModel):
     """Base coursework, containing the required shared fields."""
+
     name: str = Field(..., description="The name of the coursework", frozen=True)
     module: str = Field(..., description="The module associated with the coursework", frozen=True)
-    start: Annotated[datetime, AfterValidator(normalise_datetime)] \
-        = Field(..., description="The starting date of the coursework", frozen=True)
-    end: Annotated[datetime, AfterValidator(normalise_datetime)] \
-        = Field(..., description="The ending date of the coursework", frozen=True)
+    start: Annotated[datetime, AfterValidator(normalise_datetime)] = Field(
+        ...,
+        description="The starting date of the coursework",
+        frozen=True,
+    )
+    end: Annotated[datetime, AfterValidator(normalise_datetime)] = Field(
+        ...,
+        description="The ending date of the coursework",
+        frozen=True,
+    )
 
     model_config = ConfigDict(frozen=True)
 

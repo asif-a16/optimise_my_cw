@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException, status
 from fastapi.staticfiles import StaticFiles
 
-from src.data.models.cw_warnings import WarningRequest, WarningsResult
+from src.data.models.cw_warnings import DeadlineConflictRequest, DeadlineConflictResult
 from src.data.models.scheduler import ScheduleRequest, SchedulingStrategy
 from src.data.repository import ModuleRepository
 from src.services.cw_warnings.deadline import find_deadline_issues
@@ -24,6 +24,7 @@ SCHEDULERS = {
     SchedulingStrategy.MINMAX: minmaxxed_schedule,
     SchedulingStrategy.LATE: procrastination_schedule,
 }
+
 
 def _get_scheduler(strategy: SchedulingStrategy) -> SchedulerFn:
     """Safely retrieves the scheduler function.
@@ -65,8 +66,9 @@ def create_schedule(request: ScheduleRequest) -> ScheduleResult:
     else:
         return schedule
 
+
 @app.post("/warnings/deadlines", tags=["warnings"])
-def get_deadline_warnings(request: WarningRequest) -> WarningsResult:
+def get_deadline_warnings(request: DeadlineConflictRequest) -> DeadlineConflictResult:
     """Analyse a list of coursework and find issues with clashing deadlines."""
     try:
         issues = find_deadline_issues(request)
