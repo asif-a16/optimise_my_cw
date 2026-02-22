@@ -91,6 +91,11 @@ class Config(BaseModel):
     preferred_weekday_minutes: int | None = Field(None, description="Target minutes for Mon-Fri")
     preferred_weekend_minutes: int | None = Field(None, description="Target minutes for Sat-Sun")
     workload_level: WorkloadLevel | None = Field(None, description="workload level preference")
+    buffer: int | None = Field(
+        default=None, 
+        ge=0, 
+        description="Number of days to move the deadlines up by for a safety margin."
+    )
 
     @model_validator(mode="before")
     @classmethod

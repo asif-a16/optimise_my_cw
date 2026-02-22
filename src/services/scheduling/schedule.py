@@ -279,7 +279,7 @@ def compute_schedule(
     start_dt, end_dt = _coursework_datetime_window(courseworks)
     working_intervals = WeeklyInterval.create(start_dt, end_dt, request.config.weekly_availability)
 
-    return Schedule(courseworks, working_intervals, scheduler_type=scheduler_fn)
+    return Schedule(courseworks, working_intervals, scheduler_type=scheduler_fn, buffer = request.config.buffer)
 
 
 class Schedule:
@@ -295,6 +295,7 @@ class Schedule:
         courseworks: list[models.Coursework],
         working_intervals: WorkingIntervals,
         scheduler_type: SchedulerFn = edf_schedule,
+        buffer: int | None = None,
     ) -> None:
         """Initialize a Schedule with courseworks and working intervals.
 
@@ -310,6 +311,7 @@ class Schedule:
         self.schedule: ScheduleResult = self.scheduler_type(
             self.courseworks,
             self.working_intervals,
+            buffer = buffer,
         )
 
         self.metadata = {self._key_for(cw): cw for cw in self.courseworks}
