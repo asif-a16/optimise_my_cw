@@ -303,6 +303,8 @@ class Schedule:
             courseworks: List of courseworks to schedule.
             working_intervals: List of available working timeslots.
             scheduler_type: The scheduling algorithm to use (defaults to edf_schedule).
+            buffer: Number of days to move deadlines earlier as a safety margin.
+
         """
         self.courseworks = courseworks
         self.working_intervals = working_intervals
