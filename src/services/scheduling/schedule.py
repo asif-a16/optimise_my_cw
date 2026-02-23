@@ -113,6 +113,16 @@ def edf_schedule(
             """
             raise NoValidScheduleError(msg)
 
+    for i, cw in enumerate(courseworks):
+        if intervals_by_index[i]:
+            last_finish = intervals_by_index[i][-1][1]
+            if last_finish > cw.end:
+                msg = f"""
+                Coursework '{cw.name}' from module '{cw.module}' finishes at {last_finish},
+                which is after its deadline ({cw.end}).
+                """
+                raise NoValidScheduleError(msg)
+
     schedule: ScheduleResult = {}
     for i, cw in enumerate(courseworks):
         key = f"{cw.module} - {cw.name}"
@@ -249,6 +259,16 @@ def procrastination_schedule(
             Insufficient time: {remaining_time[i]:.1f} minutes remaining after all working intervals.
             """
             raise NoValidScheduleError(msg)
+
+    for i, cw in enumerate(courseworks):
+        if intervals_by_index[i]:
+            last_finish = intervals_by_index[i][-1][1]
+            if last_finish > cw.end:
+                msg = f"""
+                Coursework '{cw.name}' from module '{cw.module}' finishes at {last_finish},
+                which is after its deadline ({cw.end}).
+                """
+                raise NoValidScheduleError(msg)
 
     # Build the result dictionary
     schedule: ScheduleResult = {}
