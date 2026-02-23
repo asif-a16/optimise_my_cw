@@ -14,7 +14,7 @@ ScheduleKey = str
 ScheduleResult = dict[ScheduleKey, ScheduledIntervals]
 
 SchedulerFn = Callable[
-    [list[models.Coursework], WorkingIntervals, int | None],
+    [list[models.Coursework], WorkingIntervals, int ],
     ScheduleResult,
 ]
 
