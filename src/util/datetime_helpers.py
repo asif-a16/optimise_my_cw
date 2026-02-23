@@ -135,6 +135,7 @@ def _group_working_intervals_by_day(working_intervals: WorkingIntervals) -> dict
         by_day[start.date()].append((start, end))
     return by_day
 
+
 def capped_working_intervals(
     working_intervals: WorkingIntervals,
     daily_limit_minutes: int,
@@ -160,6 +161,7 @@ def capped_working_intervals(
                 used += take
 
     return result
+
 
 def normalise_datetime(value: datetime.datetime) -> datetime.datetime:
     """Normalize naive datetime objects to UTC.
