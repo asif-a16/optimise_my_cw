@@ -47,7 +47,7 @@ def apply_buffer(courseworks: list[models.Coursework], buffer_days: int) -> list
 def edf_schedule(
     courseworks: list[models.Coursework],
     working_intervals: WorkingIntervals,
-    buffer: int | None = None,
+    buffer: int = 0,
 ) -> ScheduleResult:
     """Summary: Earliest Deadline First Scheduler - Assumes schedule is possible.
 
@@ -125,7 +125,7 @@ def edf_schedule(
 def minmaxxed_schedule(
     courseworks: list[models.Coursework],
     working_intervals: WorkingIntervals,
-    buffer: int | None = None,
+    buffer: int  = 0,
 ) -> ScheduleResult:
     """Summary: Schedule courseworks to minimise the maximum daily workload.
 
@@ -168,7 +168,7 @@ def minmaxxed_schedule(
 def procrastination_schedule(
         courseworks: list[models.Coursework],
         working_intervals: WorkingIntervals,
-        buffer: int | None = None,
+        buffer: int = 0,
 ) -> ScheduleResult:
     """Summary: Procrastination Scheduler - Schedules work as late as possible.
 
@@ -295,7 +295,7 @@ class Schedule:
         courseworks: list[models.Coursework],
         working_intervals: WorkingIntervals,
         scheduler_type: SchedulerFn = edf_schedule,
-        buffer: int | None = None,
+        buffer: int  =  0,
     ) -> None:
         """Initialize a Schedule with courseworks and working intervals.
 
