@@ -22,6 +22,43 @@ SchedulerFn = Callable[
 class NoValidScheduleError(ValueError):
     """Raised when courseworks cannot be scheduled within the given intervals."""
 
+def _validate_and_build_schedule(
+    courseworks: list[models.Coursework],
+    remaining_time: list[int],
+    intervals_by_index: list[ScheduledIntervals]
+) -> ScheduleResult:
+    """Validates scheduled intervals and formats the final ScheduleResult."""
+    # Check if all courseworks were scheduled
+    for i, cw in enumerate(courseworks):
+        if remaining_time[i] > 0:
+            msg = f"""
+            Cannot schedule coursework '{cw.name}' from module '{cw.module}' (due {cw.end}).
+            Insufficient time: {remaining_time[i]:.1f} minutes remaining after all working intervals.
+            """
+            raise NoValidScheduleError(msg)
+
+    # Check if any coursework finishes after its deadline
+    for i, cw in enumerate(courseworks):
+        if intervals_by_index[i]:
+            last_finish = intervals_by_index[i][-1][1]
+            if last_finish > cw.end:
+                msg = f"""
+                Coursework '{cw.name}' from module '{cw.module}' finishes at {last_finish},
+                which is after its deadline ({cw.end}).
+                """
+                raise NoValidScheduleError(msg)
+
+    # Build the result dictionary
+    schedule: ScheduleResult = {}
+    for i, cw in enumerate(courseworks):
+        key = f"{cw.module} - {cw.name}"
+        if key in schedule:
+            msg = f"Duplicate coursework key detected: '{key}'. Coursework 'module' + 'name' must be unique."
+            raise NoValidScheduleError(msg)
+        schedule[key] = intervals_by_index[i]
+
+    return schedule
+
 
 def _coursework_datetime_window(
     courseworks: list[models.Coursework],
@@ -102,33 +139,7 @@ def edf_schedule(
             else:
                 break
 
-    for i, cw in enumerate(courseworks):
-        if remaining_time[i] > 0:
-            msg = f"""
-            Cannot schedule coursework '{cw.name}' from module '{cw.module}' (due {cw.end}).
-            Insufficient time: {remaining_time[i]:.1f} minutes remaining after all working intervals.
-            """
-            raise NoValidScheduleError(msg)
-
-    for i, cw in enumerate(courseworks):
-        if intervals_by_index[i]:
-            last_finish = intervals_by_index[i][-1][1]
-            if last_finish > cw.end:
-                msg = f"""
-                Coursework '{cw.name}' from module '{cw.module}' finishes at {last_finish},
-                which is after its deadline ({cw.end}).
-                """
-                raise NoValidScheduleError(msg)
-
-    schedule: ScheduleResult = {}
-    for i, cw in enumerate(courseworks):
-        key = f"{cw.module} - {cw.name}"
-        if key in schedule:
-            msg = f"Duplicate coursework key detected: '{key}'. Coursework 'module' + 'name' must be unique."
-            raise NoValidScheduleError(msg)
-        schedule[key] = intervals_by_index[i]
-
-    return schedule
+    return _validate_and_build_schedule(courseworks, remaining_time, intervals_by_index)
 
 
 def minmaxxed_schedule(
@@ -255,35 +266,8 @@ def procrastination_schedule(
             else:
                 break
 
-    # Check if all courseworks were scheduled
-    for i, cw in enumerate(courseworks):
-        if remaining_time[i] > 0:
-            msg = f"""
-            Cannot schedule coursework '{cw.name}' from module '{cw.module}' (due {cw.end}).
-            Insufficient time: {remaining_time[i]:.1f} minutes remaining after all working intervals.
-            """
-            raise NoValidScheduleError(msg)
+    return _validate_and_build_schedule(courseworks, remaining_time, intervals_by_index)
 
-    for i, cw in enumerate(courseworks):
-        if intervals_by_index[i]:
-            last_finish = intervals_by_index[i][-1][1]
-            if last_finish > cw.end:
-                msg = f"""
-                Coursework '{cw.name}' from module '{cw.module}' finishes at {last_finish},
-                which is after its deadline ({cw.end}).
-                """
-                raise NoValidScheduleError(msg)
-
-    # Build the result dictionary
-    schedule: ScheduleResult = {}
-    for i, cw in enumerate(courseworks):
-        key = f"{cw.module} - {cw.name}"
-        if key in schedule:
-            msg = f"Duplicate coursework key detected: '{key}'. Coursework 'module' + 'name' must be unique."
-            raise NoValidScheduleError(msg)
-        schedule[key] = intervals_by_index[i]
-
-    return schedule
 
 
 def compute_schedule(
