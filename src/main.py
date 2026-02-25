@@ -1,7 +1,12 @@
 from fastapi import FastAPI, HTTPException, status
 from fastapi.staticfiles import StaticFiles
 
-from src.data.models.cw_warnings import DeadlineConflictRequest, DeadlineConflictResult, OverlapConflictRequest, OverlapConflictResult
+from src.data.models.cw_warnings import (
+    DeadlineConflictRequest,
+    DeadlineConflictResult,
+    OverlapConflictRequest,
+    OverlapConflictResult,
+)
 from src.data.models.scheduler import ScheduleRequest, SchedulingStrategy
 from src.services.cw_warnings.deadline import find_deadline_issues
 from src.services.cw_warnings.overlap import find_overlap_issues
