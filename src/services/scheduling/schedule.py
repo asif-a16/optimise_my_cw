@@ -160,11 +160,15 @@ def minmaxxed_schedule(
     Returns:
         A dictionary mapping "<module> - <coursework>" to scheduled timeslots.
     """
+    # Tally up the total working minutes available per day
     daily_totals: dict[dt.date, int] = defaultdict(int)
-
     for start, end in working_intervals:
-        day = start.date()
-        daily_totals[day] += int((end - start).total_seconds() // 60)
+        daily_totals[start.date()] += int((end - start).total_seconds() // 60)
+
+    # If there are no working intervals, prevent a ValueError from max()
+    if not daily_totals:
+        msg = "No working intervals provided."
+        raise NoValidScheduleError(msg)
 
     max_daily = max(daily_totals.values())
 
