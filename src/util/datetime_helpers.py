@@ -2,7 +2,7 @@ import datetime
 from collections import defaultdict
 from collections.abc import Sequence
 from enum import IntEnum
-from typing import NamedTuple, Self
+from typing import Any, Generator, NamedTuple, Self
 
 TimeInterval = tuple[datetime.datetime, datetime.datetime]
 ScheduledIntervals = list[TimeInterval]
@@ -37,17 +37,29 @@ def normalise_datetime(dt: datetime.datetime) -> datetime.datetime:
     # checked explicitly.
     return dt if dt.tzinfo else dt.replace(tzinfo=datetime.UTC)
 
-def _generate_daily_steps(first: datetime.datetime, last: datetime.datetime):
+def _extract_date_range(
+    first: datetime.datetime,
+    last: datetime.datetime,
+) -> tuple[datetime.date, datetime.date, datetime.tzinfo | None]:
+    """Extract date range and tzinfo from datetime boundaries."""
+    # Theoretically we could try and normalise datetimes across timezones, or normalise both to UTC.
+    # But this can get messy very quickly, and datetimes would have to get returned to their
+    # original time zones. Its much easier to just say they both have to be the same and move on.
+    if first.tzinfo != last.tzinfo:
+        msg = "Start and end datetimes must share the same tzinfo"
+        raise ValueError(msg)
+    return first.date(), last.date(), first.tzinfo
+
+def _generate_daily_steps(
+    first: datetime.datetime,
+    last: datetime.datetime,
+) ->  Generator[tuple[datetime.date, datetime.tzinfo | None]]:
     """Shared logic for stepping through a date range."""
-    start_dt = normalise_datetime(first)
-    end_dt = normalise_datetime(last)
+    start, end, tz = _extract_date_range(first, last)
 
-    if start_dt.tzinfo != end_dt.tzinfo:
-        raise ValueError("Start and end datetimes must share the same tzinfo")
-
-    current_date = start_dt.date()
-    while current_date <= end_dt.date():
-        yield current_date, start_dt.tzinfo
+    current_date = start
+    while current_date <= end:
+        yield current_date, tz
         current_date += datetime.timedelta(days=1)
 
 class DailyInterval(NamedTuple):
@@ -71,21 +83,9 @@ class DailyInterval(NamedTuple):
     ) -> ScheduledIntervals:
         """Provides intervals for a range of dates with the same daily interval."""
         result: ScheduledIntervals = []
-        start_date, end_date, tzinfo = _extract_date_range(first, last)
-
-        current_date = start_date
-
-        while current_date <= end_date:
+        for current_date, tz in _generate_daily_steps(first, last):
             for interval in intervals:
-                result.append(
-                    _create_datetime_interval(
-                        current_date,
-                        interval.start_hour,
-                        interval.end_hour,
-                        tzinfo=tzinfo,
-                    ),
-                )
-            current_date += datetime.timedelta(days=1)
+                result.append(_create_datetime_interval(current_date, interval.start_hour, interval.end_hour, tz))
         return result
 
 
@@ -112,38 +112,16 @@ class WeeklyInterval(NamedTuple):
     ) -> ScheduledIntervals:
         """Provides intervals for a range of dates with the same weekly interval."""
         result: ScheduledIntervals = []
-        start_date, end_date, tzinfo = _extract_date_range(first, last)
 
-        current_date = start_date
+        by_day = defaultdict(list)
+        for i in intervals:
+            by_day[i.day_of_week].append(i)
 
-        while current_date <= end_date:
-            day_of_week = current_date.weekday()
-            for interval in intervals:
-                if interval.day_of_week == day_of_week:
-                    result.append(
-                        _create_datetime_interval(
-                            current_date,
-                            interval.start_hour,
-                            interval.end_hour,
-                            tzinfo=tzinfo,
-                        ),
-                    )
-            current_date += datetime.timedelta(days=1)
+        for current_date, tz in _generate_daily_steps(first, last):
+            # Only loop through intervals relevant to today
+            for interval in by_day[current_date.weekday()]:
+                result.append(_create_datetime_interval(current_date, interval.start_hour, interval.end_hour, tz))
         return result
-
-
-def _extract_date_range(
-    first: datetime.datetime,
-    last: datetime.datetime,
-) -> tuple[datetime.date, datetime.date, datetime.tzinfo | None]:
-    """Extract date range and tzinfo from datetime boundaries."""
-    # Theoretically we could try and normalise datetimes across timezones, or normalise both to UTC.
-    # But this can get messy very quickly, and datetimes would have to get returned to their
-    # original time zones. Its much easier to just say they both have to be the same and move on.
-    if first.tzinfo != last.tzinfo:
-        msg = "Start and end datetimes must share the same tzinfo"
-        raise ValueError(msg)
-    return first.date(), last.date(), first.tzinfo
 
 
 def _create_datetime_interval(

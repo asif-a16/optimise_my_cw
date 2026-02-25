@@ -3,7 +3,6 @@ from fastapi.staticfiles import StaticFiles
 
 from src.data.models.cw_warnings import DeadlineConflictRequest, DeadlineConflictResult
 from src.data.models.scheduler import ScheduleRequest, SchedulingStrategy
-from src.data.repository import ModuleRepository
 from src.services.cw_warnings.deadline import find_deadline_issues
 from src.services.scheduling.schedule import (
     ScheduleResult,
@@ -15,9 +14,6 @@ from src.services.scheduling.schedule import (
 )
 
 app = FastAPI()
-
-repo = ModuleRepository()
-repo.populate_dummy_data()
 
 SCHEDULERS = {
     SchedulingStrategy.EDF: edf_schedule,
