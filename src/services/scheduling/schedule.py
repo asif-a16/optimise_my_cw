@@ -22,6 +22,19 @@ SchedulerFn = Callable[
 class NoValidScheduleError(ValueError):
     """Raised when courseworks cannot be scheduled within the given intervals."""
 
+def _init_scheduler(
+    courseworks: list[models.Coursework],
+    buffer: int,
+) -> tuple[list[models.Coursework], list[int], list[ScheduledIntervals]]:
+    """Initialise all the required states for the schedulers."""
+    # Adjust deadlines, moving them earlier depending on the buffer value
+    courseworks = apply_buffer(courseworks, buffer)
+
+    remaining_time: list[int] = [cw.expected_time for cw in courseworks]
+    intervals_by_index: list[ScheduledIntervals] = [[] for _ in courseworks]
+
+    return courseworks, remaining_time, intervals_by_index
+
 def _validate_and_build_schedule(
     courseworks: list[models.Coursework],
     remaining_time: list[int],
@@ -99,9 +112,8 @@ def edf_schedule(
         A dictionary mapping "<module> - <coursework>" to scheduled timeslots.
 
     """
-    courseworks = apply_buffer(courseworks, buffer)
-    remaining_time: list[int] = [cw.expected_time for cw in courseworks]
-    intervals_by_index: list[ScheduledIntervals] = [[] for _ in courseworks]
+    # Setup initial states
+    courseworks, remaining_time, intervals_by_index = _init_scheduler(courseworks, buffer)
 
     for work_start, work_end in working_intervals:
         current_time = work_start
@@ -209,11 +221,8 @@ def procrastination_schedule(
     Returns:
         A dictionary mapping "<module> - <coursework>" to scheduled timeslots.
     """
-    # Adjust deadlines, moving them earlier depending on the buffer value
-    courseworks = apply_buffer(courseworks, buffer)
-
-    remaining_time: list[int] = [cw.expected_time for cw in courseworks]
-    intervals_by_index: list[ScheduledIntervals] = [[] for _ in courseworks]
+    # Setup initial states
+    courseworks, remaining_time, intervals_by_index = _init_scheduler(courseworks, buffer)
 
     # Sort courseworks by:
     # 1. Latest start date (handles strictly constrained release dates first)
