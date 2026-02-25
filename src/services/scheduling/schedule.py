@@ -200,10 +200,17 @@ def procrastination_schedule(
     remaining_time: list[int] = [cw.expected_time for cw in courseworks]
     intervals_by_index: list[ScheduledIntervals] = [[] for _ in courseworks]
 
-    # Sort courseworks (indexes) by deadline (latest first), then by start (earliest first), then by module
+    # Sort courseworks by:
+    # 1. Latest start date (handles strictly constrained release dates first)
+    # 2. Earliest deadline (keeps tied tasks as close to their deadlines as possible)
+    # 3. Module name (tie-breaker)
     sorted_indices = sorted(
         range(len(courseworks)),
-        key=lambda x: (-courseworks[x].end.timestamp(), courseworks[x].start.timestamp(), courseworks[x].module),
+        key=lambda x: (
+            -courseworks[x].start.timestamp(),
+            courseworks[x].end.timestamp(),
+            courseworks[x].module,
+        ),
     )
 
     # Process work intervals in reverse
