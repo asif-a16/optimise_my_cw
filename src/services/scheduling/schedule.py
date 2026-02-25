@@ -335,7 +335,7 @@ class Schedule:
         self.schedule: ScheduleResult = self.scheduler_type(
             self.courseworks,
             self.working_intervals,
-            buffer = buffer,
+            buffer,
         )
 
         self.metadata = {self._key_for(cw): cw for cw in self.courseworks}
