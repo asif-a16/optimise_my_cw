@@ -1,9 +1,10 @@
 from fastapi import FastAPI, HTTPException, status
 from fastapi.staticfiles import StaticFiles
 
-from src.data.models.cw_warnings import DeadlineConflictRequest, DeadlineConflictResult
+from src.data.models.cw_warnings import DeadlineConflictRequest, DeadlineConflictResult, OverlapConflictRequest, OverlapConflictResult
 from src.data.models.scheduler import ScheduleRequest, SchedulingStrategy
 from src.services.cw_warnings.deadline import find_deadline_issues
+from src.services.cw_warnings.overlap import find_overlap_issues
 from src.services.scheduling.schedule import (
     ScheduleResult,
     SchedulerFn,
@@ -47,6 +48,16 @@ def get_deadline_warnings(request: DeadlineConflictRequest) -> DeadlineConflictR
     """Analyse a list of coursework and find issues with clashing deadlines."""
     try:
         issues = find_deadline_issues(request)
+    except ValueError as err:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(err)) from err
+    else:
+        return issues
+
+@app.post("/warnings/overlaps", tags=["warnings"])
+def get_overlaps(request: OverlapConflictRequest) -> OverlapConflictResult:
+    """Analyse a list of coursework and find issues with clashing deadlines."""
+    try:
+        issues = find_overlap_issues(request)
     except ValueError as err:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(err)) from err
     else:
