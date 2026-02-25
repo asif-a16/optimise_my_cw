@@ -62,11 +62,8 @@ def edf_schedule(
         A dictionary mapping "<module> - <coursework>" to scheduled timeslots.
 
     """
-    if buffer is not None:
-        courseworks = apply_buffer(courseworks, buffer)
-
+    courseworks = apply_buffer(courseworks, buffer)
     remaining_time: list[int] = [cw.expected_time for cw in courseworks]
-
     intervals_by_index: list[ScheduledIntervals] = [[] for _ in courseworks]
 
     for work_start, work_end in working_intervals:
@@ -197,13 +194,13 @@ def procrastination_schedule(
     Returns:
         A dictionary mapping "<module> - <coursework>" to scheduled timeslots.
     """
-    if buffer is not None:
-        courseworks = apply_buffer(courseworks, buffer)
+    # Adjust deadlines, moving them earlier depending on the buffer value
+    courseworks = apply_buffer(courseworks, buffer)
 
     remaining_time: list[int] = [cw.expected_time for cw in courseworks]
     intervals_by_index: list[ScheduledIntervals] = [[] for _ in courseworks]
 
-    # Sort courseworks by deadline (latest first), then by start (earliest first), then by module
+    # Sort courseworks (indexes) by deadline (latest first), then by start (earliest first), then by module
     sorted_indices = sorted(
         range(len(courseworks)),
         key=lambda x: (-courseworks[x].end.timestamp(), courseworks[x].start.timestamp(), courseworks[x].module),
@@ -217,7 +214,7 @@ def procrastination_schedule(
             available_indices = [
                 i
                 for i in sorted_indices
-                if courseworks[i].start <= current_time and courseworks[i].end >= current_time and remaining_time[i] > 0
+                if courseworks[i].start < current_time and courseworks[i].end >= current_time and remaining_time[i] > 0
             ]
 
             if not available_indices:
@@ -236,7 +233,7 @@ def procrastination_schedule(
             start_time = max(start_time, courseworks[i].start)
 
             latest_earlier_deadline = max(
-                (cw.end for j, cw in enumerate(courseworks) if remaining_time[j] > 0 and cw.end > courseworks[i].end),
+                (cw.end for j, cw in enumerate(courseworks) if remaining_time[j] > 0 and cw.end < current_time),
                 default=work_start,
             )
             start_time = max(start_time, latest_earlier_deadline)
