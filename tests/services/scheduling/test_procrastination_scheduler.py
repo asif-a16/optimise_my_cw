@@ -1,9 +1,7 @@
 import datetime as dt
 
-import pytest
-
 from src.data.models import scheduler as models
-from src.services.scheduling.schedule import NoValidScheduleError, procrastination_schedule
+from src.services.scheduling.schedule import procrastination_schedule
 
 
 def _minutes_by_day(intervals: list[tuple[dt.datetime, dt.datetime]]) -> dict[dt.date, int]:

@@ -1,8 +1,8 @@
 import datetime
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Generator, Sequence
 from enum import IntEnum
-from typing import Any, Generator, NamedTuple, Self
+from typing import NamedTuple, Self
 
 TimeInterval = tuple[datetime.datetime, datetime.datetime]
 ScheduledIntervals = list[TimeInterval]

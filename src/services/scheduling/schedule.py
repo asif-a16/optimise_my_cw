@@ -38,7 +38,7 @@ def _init_scheduler(
 def _validate_and_build_schedule(
     courseworks: list[models.Coursework],
     remaining_time: list[int],
-    intervals_by_index: list[ScheduledIntervals]
+    intervals_by_index: list[ScheduledIntervals],
 ) -> ScheduleResult:
     """Validates scheduled intervals and formats the final ScheduleResult."""
     # Check if all courseworks were scheduled
