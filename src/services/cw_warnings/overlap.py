@@ -12,8 +12,9 @@ from src.data.models.cw_warnings import (
 
 
 def _get_start_end(cws: list[OverlapConflictCw]) -> tuple[date, date]:
-    start = min(x.start for x in cws)
-    end = max(x.end for x in cws)
+    # work in dates to keep arithmetic simple
+    start = min(x.start.date() for x in cws)
+    end = max(x.end.date() for x in cws)
     return (start, end)
 
 
@@ -44,37 +45,56 @@ def find_overlap_issues(request: OverlapConflictRequest) -> OverlapConflictResul
     and the respective courseworks will be reported.
 
     """
-    (start, end) = _get_start_end(request.courseworks)
-    no_days = (end - start).days + 1  # add one for number of days *inclusive*
+    if len(request.courseworks) == 0:
+        return OverlapConflictResult(warnings=[])
 
-    daily_work = [DailyWork()] * no_days
+    (start, end) = _get_start_end(request.courseworks)
+    no_days = (end - start).days + 1  # inclusive number of days
+
+    daily_work = [DailyWork() for _ in range(no_days)]
 
     warnings: list[OverlapConflictWarning] = []
+    # keep track of already reported groups of modules so we don't add
+    # duplicate warnings for the same combination across multiple days
+    reported_groups: set[tuple[str, ...]] = set()
 
     # go through each coursework and add its work to `daily_work`
     for cw in request.courseworks:
         start_idx = (cw.start.date() - start).days
-        end_idx = (end - cw.end.date()).days
-        # each daily contribution is the same, averaged over each day
-        no_days = end_idx - start_idx
-        avg_daily_work_mins = float(cw.expected_time) / float(no_days)
+        end_idx = (cw.end.date() - start).days
+        # number of days this coursework spans (inclusive)
+        span_days = end_idx - start_idx + 1
+        if span_days <= 0:
+            continue
+
+        avg_daily_work_mins = float(cw.expected_time) / float(span_days)
         avg_daily_work = (cw, avg_daily_work_mins)
 
-        for i in range(end_idx + 1):
+        for i in range(start_idx, end_idx + 1):
             daily_work[i].cws.append(avg_daily_work)
 
     # now for each day find the highest possible workload
     for day in daily_work:
-        # sort by average daily work
-        day.cws.sort()
-        # find the top 'n' offending courseworks, ignoring mutex cws
-        first = day.cws[0][0]
+        # sort by average daily work (highest first)
+        day.cws.sort(key=lambda x: x[1], reverse=True)
 
-        def mutually_exclusive(cw: OverlapConflictCw, first: str = first.module) -> bool:
-            d = request.config.xor
-            return (first in d[cw.module]) or (cw.module in d[first])
+        if not day.cws:
+            continue
 
-        without_mutexes = list(filter(lambda x: x, day.cws))
+        first_module = day.cws[0][0].module
+        d = request.config.xor
+
+        # bind `first_module` and `d` into defaults to avoid closure loop-variable
+        # issues flagged by linters when used inside comprehensions
+        def is_mutex(
+            entry: tuple[OverlapConflictCw, float],
+            first: str = first_module,
+            xor_map: dict[str, frozenset[str]] = d,
+        ) -> bool:
+            mod = entry[0].module
+            return (first in xor_map.get(mod, set())) or (mod in xor_map.get(first, set()))
+
+        without_mutexes = [x for x in day.cws if not is_mutex(x)]
         top_n = without_mutexes[: request.config.conc_mods]
 
         # now compute how much work this creates
@@ -85,6 +105,11 @@ def find_overlap_issues(request: OverlapConflictRequest) -> OverlapConflictResul
             # weights
             total_weight = reduce(mul, (x[0].weight for x in top_n))
             cws = [x[0] for x in top_n]
-            warnings.append(OverlapConflictWarning(cws=cws, weight=total_weight))
+            # deduplicate by module group (sorted tuple) so the same group
+            # isn't reported multiple times across different days
+            group_key = tuple(sorted(c.module for c in cws))
+            if group_key not in reported_groups:
+                warnings.append(OverlapConflictWarning(cws=cws, weight=total_weight))
+                reported_groups.add(group_key)
 
     return OverlapConflictResult(warnings=warnings)
