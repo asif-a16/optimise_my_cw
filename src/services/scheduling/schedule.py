@@ -22,6 +22,56 @@ SchedulerFn = Callable[
 class NoValidScheduleError(ValueError):
     """Raised when courseworks cannot be scheduled within the given intervals."""
 
+def _init_scheduler(
+    courseworks: list[models.Coursework],
+    buffer: int,
+) -> tuple[list[models.Coursework], list[int], list[ScheduledIntervals]]:
+    """Initialise all the required states for the schedulers."""
+    # Adjust deadlines, moving them earlier depending on the buffer value
+    courseworks = apply_buffer(courseworks, buffer)
+
+    remaining_time: list[int] = [cw.expected_time for cw in courseworks]
+    intervals_by_index: list[ScheduledIntervals] = [[] for _ in courseworks]
+
+    return courseworks, remaining_time, intervals_by_index
+
+def _validate_and_build_schedule(
+    courseworks: list[models.Coursework],
+    remaining_time: list[int],
+    intervals_by_index: list[ScheduledIntervals],
+) -> ScheduleResult:
+    """Validates scheduled intervals and formats the final ScheduleResult."""
+    # Check if all courseworks were scheduled
+    for i, cw in enumerate(courseworks):
+        if remaining_time[i] > 0:
+            msg = f"""
+            Cannot schedule coursework '{cw.name}' from module '{cw.module}' (due {cw.end}).
+            Insufficient time: {remaining_time[i]:.1f} minutes remaining after all working intervals.
+            """
+            raise NoValidScheduleError(msg)
+
+    # Check if any coursework finishes after its deadline
+    for i, cw in enumerate(courseworks):
+        if intervals_by_index[i]:
+            last_finish = intervals_by_index[i][-1][1]
+            if last_finish > cw.end:
+                msg = f"""
+                Coursework '{cw.name}' from module '{cw.module}' finishes at {last_finish},
+                which is after its deadline ({cw.end}).
+                """
+                raise NoValidScheduleError(msg)
+
+    # Build the result dictionary
+    schedule: ScheduleResult = {}
+    for i, cw in enumerate(courseworks):
+        key = f"{cw.module} - {cw.name}"
+        if key in schedule:
+            msg = f"Duplicate coursework key detected: '{key}'. Coursework 'module' + 'name' must be unique."
+            raise NoValidScheduleError(msg)
+        schedule[key] = intervals_by_index[i]
+
+    return schedule
+
 
 def _coursework_datetime_window(
     courseworks: list[models.Coursework],
@@ -62,12 +112,8 @@ def edf_schedule(
         A dictionary mapping "<module> - <coursework>" to scheduled timeslots.
 
     """
-    if buffer is not None:
-        courseworks = apply_buffer(courseworks, buffer)
-
-    remaining_time: list[int] = [cw.expected_time for cw in courseworks]
-
-    intervals_by_index: list[ScheduledIntervals] = [[] for _ in courseworks]
+    # Setup initial states
+    courseworks, remaining_time, intervals_by_index = _init_scheduler(courseworks, buffer)
 
     for work_start, work_end in working_intervals:
         current_time = work_start
@@ -105,33 +151,7 @@ def edf_schedule(
             else:
                 break
 
-    for i, cw in enumerate(courseworks):
-        if remaining_time[i] > 0:
-            msg = f"""
-            Cannot schedule coursework '{cw.name}' from module '{cw.module}' (due {cw.end}).
-            Insufficient time: {remaining_time[i]:.1f} minutes remaining after all working intervals.
-            """
-            raise NoValidScheduleError(msg)
-
-    for i, cw in enumerate(courseworks):
-        if intervals_by_index[i]:
-            last_finish = intervals_by_index[i][-1][1]
-            if last_finish > cw.end:
-                msg = f"""
-                Coursework '{cw.name}' from module '{cw.module}' finishes at {last_finish},
-                which is after its deadline ({cw.end}).
-                """
-                raise NoValidScheduleError(msg)
-
-    schedule: ScheduleResult = {}
-    for i, cw in enumerate(courseworks):
-        key = f"{cw.module} - {cw.name}"
-        if key in schedule:
-            msg = f"Duplicate coursework key detected: '{key}'. Coursework 'module' + 'name' must be unique."
-            raise NoValidScheduleError(msg)
-        schedule[key] = intervals_by_index[i]
-
-    return schedule
+    return _validate_and_build_schedule(courseworks, remaining_time, intervals_by_index)
 
 
 def minmaxxed_schedule(
@@ -152,11 +172,15 @@ def minmaxxed_schedule(
     Returns:
         A dictionary mapping "<module> - <coursework>" to scheduled timeslots.
     """
+    # Tally up the total working minutes available per day
     daily_totals: dict[dt.date, int] = defaultdict(int)
-
     for start, end in working_intervals:
-        day = start.date()
-        daily_totals[day] += int((end - start).total_seconds() // 60)
+        daily_totals[start.date()] += int((end - start).total_seconds() // 60)
+
+    # If there are no working intervals, prevent a ValueError from max()
+    if not daily_totals:
+        msg = "No working intervals provided."
+        raise NoValidScheduleError(msg)
 
     max_daily = max(daily_totals.values())
 
@@ -197,16 +221,20 @@ def procrastination_schedule(
     Returns:
         A dictionary mapping "<module> - <coursework>" to scheduled timeslots.
     """
-    if buffer is not None:
-        courseworks = apply_buffer(courseworks, buffer)
+    # Setup initial states
+    courseworks, remaining_time, intervals_by_index = _init_scheduler(courseworks, buffer)
 
-    remaining_time: list[int] = [cw.expected_time for cw in courseworks]
-    intervals_by_index: list[ScheduledIntervals] = [[] for _ in courseworks]
-
-    # Sort courseworks by deadline (latest first), then by start (earliest first), then by module
+    # Sort courseworks by:
+    # 1. Latest start date (handles strictly constrained release dates first)
+    # 2. Earliest deadline (keeps tied tasks as close to their deadlines as possible)
+    # 3. Module name (tie-breaker)
     sorted_indices = sorted(
         range(len(courseworks)),
-        key=lambda x: (-courseworks[x].end.timestamp(), courseworks[x].start.timestamp(), courseworks[x].module),
+        key=lambda x: (
+            -courseworks[x].start.timestamp(),
+            courseworks[x].end.timestamp(),
+            courseworks[x].module,
+        ),
     )
 
     # Process work intervals in reverse
@@ -217,7 +245,7 @@ def procrastination_schedule(
             available_indices = [
                 i
                 for i in sorted_indices
-                if courseworks[i].start <= current_time and courseworks[i].end >= current_time and remaining_time[i] > 0
+                if courseworks[i].start < current_time and courseworks[i].end >= current_time and remaining_time[i] > 0
             ]
 
             if not available_indices:
@@ -236,7 +264,7 @@ def procrastination_schedule(
             start_time = max(start_time, courseworks[i].start)
 
             latest_earlier_deadline = max(
-                (cw.end for j, cw in enumerate(courseworks) if remaining_time[j] > 0 and cw.end > courseworks[i].end),
+                (cw.end for j, cw in enumerate(courseworks) if remaining_time[j] > 0 and cw.end < current_time),
                 default=work_start,
             )
             start_time = max(start_time, latest_earlier_deadline)
@@ -251,35 +279,8 @@ def procrastination_schedule(
             else:
                 break
 
-    # Check if all courseworks were scheduled
-    for i, cw in enumerate(courseworks):
-        if remaining_time[i] > 0:
-            msg = f"""
-            Cannot schedule coursework '{cw.name}' from module '{cw.module}' (due {cw.end}).
-            Insufficient time: {remaining_time[i]:.1f} minutes remaining after all working intervals.
-            """
-            raise NoValidScheduleError(msg)
+    return _validate_and_build_schedule(courseworks, remaining_time, intervals_by_index)
 
-    for i, cw in enumerate(courseworks):
-        if intervals_by_index[i]:
-            last_finish = intervals_by_index[i][-1][1]
-            if last_finish > cw.end:
-                msg = f"""
-                Coursework '{cw.name}' from module '{cw.module}' finishes at {last_finish},
-                which is after its deadline ({cw.end}).
-                """
-                raise NoValidScheduleError(msg)
-
-    # Build the result dictionary
-    schedule: ScheduleResult = {}
-    for i, cw in enumerate(courseworks):
-        key = f"{cw.module} - {cw.name}"
-        if key in schedule:
-            msg = f"Duplicate coursework key detected: '{key}'. Coursework 'module' + 'name' must be unique."
-            raise NoValidScheduleError(msg)
-        schedule[key] = intervals_by_index[i]
-
-    return schedule
 
 
 def compute_schedule(
@@ -334,7 +335,7 @@ class Schedule:
         self.schedule: ScheduleResult = self.scheduler_type(
             self.courseworks,
             self.working_intervals,
-            buffer = buffer,
+            buffer,
         )
 
         self.metadata = {self._key_for(cw): cw for cw in self.courseworks}
@@ -360,73 +361,3 @@ class Schedule:
     def get_schedule(self) -> ScheduleResult:
         """Return the full schedule mapping."""
         return self.schedule
-
-    def to_calendar_events(self) -> list[dict]:
-        """Convert scheduled intervals to calendar event format.
-
-        Returns:
-            A list of calendar events representing the scheduled intervals.
-        """
-        events = []
-
-        # Fixed color palette for consistent module coloring
-        color_palette = [
-            "#5DADE2",  # Soft Blue
-            "#58D68D",  # Soft Green
-            "#F5B041",  # Soft Orange
-            "#AF7AC5",  # Soft Purple
-            "#EC7063",  # Soft Red
-            "#48C9B0",  # Teal
-            "#F4D03F",  # Yellow
-            "#EB984E",  # Bronze
-            "#8E44AD",  # Deep Purple
-            "#566573",  # Charcoal Grey
-        ]
-
-        # Identify unique modules to map them to specific colors
-        unique_modules = sorted({cw.module for cw in self.courseworks})
-
-        # Create a map of module names to hex colors
-        module_colors = {module: color_palette[i % len(color_palette)] for i, module in enumerate(unique_modules)}
-
-        for key, intervals in self.schedule.items():
-            cw_obj = self.metadata[key]
-            # Get assigned color, default to grey if not found
-            bg_color = module_colors.get(cw_obj.module, "#85929E")
-
-            total_target_mins = cw_obj.expected_time
-            running_progress = 0
-
-            # Sort intervals by start time to ensure cumulative progress is calculated in order
-            sorted_intervals = sorted(intervals, key=lambda x: x[0])
-
-            for start, end in sorted_intervals:
-                # Calculate duration of this specific block in minutes
-                block_duration_mins = int((end - start).total_seconds() // 60)
-
-                # Update cumulative progress
-                running_progress += block_duration_mins
-
-                # Create a concise progress string (e.g., "120 / 600 mins")
-                progress_display = f"{running_progress} / {total_target_mins} mins"
-
-                events.append(
-                    {
-                        "id": key,
-                        "title": cw_obj.name,
-                        "start": start.isoformat(),
-                        "end": end.isoformat(),
-                        "backgroundColor": bg_color,
-                        "borderColor": bg_color,
-                        "textColor": "#FFFFFF",
-                        "extendedProps": {
-                            "module": cw_obj.module,
-                            "deadline": cw_obj.end.isoformat(),
-                            # Simplified data for the tooltip
-                            "block_duration": block_duration_mins,
-                            "progress_display": progress_display,
-                        },
-                    },
-                )
-
-        return events
