@@ -63,16 +63,22 @@ build-docker:
   services:
     - name: docker:29.1.3-dind
       alias: docker
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH # Only run the publishing on commit to master
+  # rules:
+  #   - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH # Only run the publishing on commit to master
   variables:
-      IMAGE_TAG: $CI_REGISTRY_IMAGE:latest
+      REGISTRY_USERNAME: xiphiasxiphian
+      REGISTRY_NAME: optimise-my-cw
+      DOCKERHUB_IMAGE_TAG: $REGISTRY_USERNAME/$REGISTRY_NAME:latest
+      IMAGE_TAG: $CI_REGISTRY_NAME:latest
   before_script:
     - docker info
   script:
     - 'echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin'
     - docker build --provenance=false -t $IMAGE_TAG .
     - docker push $IMAGE_TAG
+    - 'echo "$DOCKER_HUB_TOKEN" | docker login -u $REGISTRY_USERNAME --password-stdin'
+    - docker tag $IMAGE_TAG $DOCKERHUB_IMAGE_TAG
+    - docker push $DOCKERHUB_IMAGE_TAG
 
 # There might need to be some deployment here, but that'll mainly just involve pushing the
 
