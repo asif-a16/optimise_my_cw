@@ -69,7 +69,7 @@ build-docker:
       REGISTRY_USERNAME: xiphiasxiphian
       REGISTRY_NAME: optimise-my-cw
       DOCKERHUB_IMAGE_TAG: $REGISTRY_USERNAME/$REGISTRY_NAME:latest
-      IMAGE_TAG: $CI_REGISTRY_NAME:latest
+      IMAGE_TAG: $CI_REGISTRY_IMAGE:latest
   before_script:
     - docker info
   script:
