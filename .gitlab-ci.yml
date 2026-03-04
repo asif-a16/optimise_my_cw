@@ -39,13 +39,15 @@ unit-test-job:   # This job runs in the test stage.
   image: gitlab.doc.ic.ac.uk:4567/g256002104/optimise_my_cw:testing
   stage: test
   script:
-    - pytest
+    - pytest --junitxml=report.xml
+  artifacts:when: always
 
 lint-test-job:
   stage: test
   script:
     - python -m pip install ruff
     - ruff check ./src
+
 
 docs-job:
   stage: docs
