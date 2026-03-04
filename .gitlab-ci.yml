@@ -51,6 +51,7 @@ lint-test-job:
     - python -m pip install ruff
     - ruff check ./src --output-format=gitlab --output-file=code-quality-report.json
   artifacts:
+      when: always
       reports:
         codequality: $CI_PROJECT_DIR/code-quality-report.json
 
