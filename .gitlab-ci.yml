@@ -41,7 +41,9 @@ unit-test-job:   # This job runs in the test stage.
   script:
     - pytest --junitxml=report.xml
   artifacts:
-    when: always
+      when: always
+      reports:
+        junit: report.xml
 
 lint-test-job:
   stage: test
