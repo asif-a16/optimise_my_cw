@@ -49,7 +49,10 @@ lint-test-job:
   stage: test
   script:
     - python -m pip install ruff
-    - ruff check ./src
+    - ruff check ./src --output-format=gitlab --output-file=code-quality-report.json
+  artifacts:
+      reports:
+        codequality: $CI_PROJECT_DIR/code-quality-report.json
 
 
 docs-job:
