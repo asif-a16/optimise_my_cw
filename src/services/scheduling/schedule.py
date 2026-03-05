@@ -115,13 +115,19 @@ def edf_schedule(
     # Setup initial states
     courseworks, remaining_time, intervals_by_index = _init_scheduler(courseworks, buffer)
 
+    # Iteratively schedules work by going through all the working intervals and checking which courseworks have been
+    # released, how soon their deadline is and whether they have been completed or not.
     for work_start, work_end in working_intervals:
         current_time = work_start
         while current_time < work_end:
+            # Finds all available, incomplete courseworks
             available_indices = [
                 i for i, cw in enumerate(courseworks) if cw.start <= current_time and remaining_time[i] > 0
             ]
 
+            # If none are available, wait for the first of:
+            # - the next coursework being released or
+            # - the work interval ending (to skip to the next interval)
             if not available_indices:
                 next_release = min(
                     (cw.start for cw in courseworks if cw.start > current_time),
@@ -130,11 +136,16 @@ def edf_schedule(
                 current_time = min(next_release, work_end)
                 continue
 
+            # Uses the deadline, then remaining time, then module name to decide the coursework to work on
             i = min(
                 available_indices,
                 key=lambda x: (courseworks[x].end, remaining_time[x], courseworks[x].module),
             )
 
+            # Schedules the chosen coursework to be worked on until the first of:
+            # - A coursework release,
+            # - The work interval ending, or
+            # - The coursework is completed
             finish_time = current_time + dt.timedelta(minutes=remaining_time[i])
             next_release = min(
                 (cw.start for cw in courseworks if cw.start > current_time),
@@ -143,6 +154,7 @@ def edf_schedule(
 
             interval_end = min(finish_time, next_release, work_end)
 
+            # Adds the work interval
             if interval_end > current_time:
                 intervals_by_index[i].append((current_time, interval_end))
                 worked_minutes: int = (interval_end - current_time).total_seconds() // 60
@@ -182,22 +194,28 @@ def minmaxxed_schedule(
         msg = "No working intervals provided."
         raise NoValidScheduleError(msg)
 
+    # Finds the highest number of working hours in a single day
     max_daily = max(daily_totals.values())
 
     # lower bound: at least one quantum
     daily_limit = 60
 
+    # Iteratively attempts to make an edf schedule with daily working intervals being capped, starting at 1 hour/day.
     while daily_limit <= max_daily:
         capped = capped_working_intervals(
             working_intervals,
             daily_limit_minutes=daily_limit,
         )
 
+        # Attempts to schedule the courseworks with the given capped intervals.
+        # If not possible, the allocated daily limit is increased by 15 minutes.
         try:
             return edf_schedule(courseworks, capped, buffer)
         except NoValidScheduleError:
             daily_limit += 15
 
+    # If the edf scheduler did not return a valid schedule in the loop,
+    # it means a schedule is not possible and an exception is raised.
     msg = "No feasible schedule"
     raise NoValidScheduleError(msg)
 
@@ -242,12 +260,14 @@ def procrastination_schedule(
         current_time = work_end
 
         while current_time > work_start:
+            # Finds all available, incomplete courseworks
             available_indices = [
                 i
                 for i in sorted_indices
                 if courseworks[i].start < current_time and courseworks[i].end >= current_time and remaining_time[i] > 0
             ]
 
+            # If no courseworks available, we go to the latest deadline or work start, whichever is first.
             if not available_indices:
                 # Find the latest deadline before current_time
                 latest_deadline = max(
@@ -257,6 +277,10 @@ def procrastination_schedule(
                 current_time = max(latest_deadline, work_start)
                 continue
 
+            # Allocates the work interval for the selected coursework, stopping when:
+            # - The coursework is completed,
+            # - The work interval is fully used, or
+            # - It reaches a coursework with a sooner deadline
             i = available_indices[0]
 
             start_time = current_time - dt.timedelta(minutes=remaining_time[i])
@@ -271,6 +295,7 @@ def procrastination_schedule(
 
             interval_start = max(start_time, work_start)
 
+            # Adds the work interval
             if interval_start < current_time:
                 intervals_by_index[i].insert(0, (interval_start, current_time))
                 worked_minutes: int = (current_time - interval_start).total_seconds() // 60
