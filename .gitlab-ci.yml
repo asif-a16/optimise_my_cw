@@ -39,13 +39,22 @@ unit-test-job:   # This job runs in the test stage.
   image: gitlab.doc.ic.ac.uk:4567/g256002104/optimise_my_cw:testing
   stage: test
   script:
-    - pytest
+    - pytest --junitxml=report.xml
+  artifacts:
+      when: always
+      reports:
+        junit: report.xml
 
 lint-test-job:
   stage: test
   script:
     - python -m pip install ruff
-    - ruff check ./src
+    - ruff check ./src --output-format=gitlab --output-file=code-quality-report.json
+  artifacts:
+      when: always
+      reports:
+        codequality: $CI_PROJECT_DIR/code-quality-report.json
+
 
 docs-job:
   stage: docs
@@ -66,6 +75,9 @@ build-docker:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH # Only run the publishing on commit to master
   variables:
+      REGISTRY_USERNAME: xiphiasxiphian
+      REGISTRY_NAME: optimise-my-cw
+      DOCKERHUB_IMAGE_TAG: $REGISTRY_USERNAME/$REGISTRY_NAME:latest
       IMAGE_TAG: $CI_REGISTRY_IMAGE:latest
   before_script:
     - docker info
@@ -73,6 +85,9 @@ build-docker:
     - 'echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin'
     - docker build --provenance=false -t $IMAGE_TAG .
     - docker push $IMAGE_TAG
+    - 'echo "$DOCKER_HUB_TOKEN" | docker login -u $REGISTRY_USERNAME --password-stdin'
+    - docker tag $IMAGE_TAG $DOCKERHUB_IMAGE_TAG
+    - docker push $DOCKERHUB_IMAGE_TAG
 
 # There might need to be some deployment here, but that'll mainly just involve pushing the
 
@@ -92,9 +107,6 @@ deploy:
      - docker compose pull
      - docker compose down
      - docker compose up -d
-  after_script:
-    - sleep 5
-    - wget http://cloud-vm-42-246.doc.ic.ac.uk/status
 
 deploy docs:
   stage: deploy
