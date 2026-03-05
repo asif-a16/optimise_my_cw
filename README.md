@@ -5,6 +5,8 @@ This can only be accessed from **within the DoC network**.
 If you are trying to access the API from outside DoC, use the mirror provided at https://scientia.decesare.dev:8000.
 However, be warned that this version might always be perfectly up to date.
 
+For both of these options, the interactive docs page can be found at `/docs`
+
 Alternatively, build and deploy the docker image yourself:
 
 To build a local version and run:
@@ -26,17 +28,11 @@ To run this service, you will require to install `uv` from https://docs.astral.s
 
 ## Running the API
 To run the api locally, use
-```bash
-fastapi dev ./src/main.py
-```
-Or, alternatively, build the docker image using
-```bash
-docker build -t optimise-cw .
-```
-and run with
-```bash
-docker run -d --name optimise-cw -p 80:80 optimise-cw
-```
+> ```bash
+> uv run fastapi dev ./src/main.py
+> ```
+Or alternatively, you can run it using docker using the steps above
+
 ## Code Style
 ### Python
 Please adhere to the Python [PEP8 Style Guide](https://peps.python.org/pep-0008/).
