@@ -16,11 +16,19 @@ default:
 prepare-env:
   stage: prepare
   script:
-    - uv sync --frozen
+    - |
+      if [ -f "uv.lock" ]; then
+        echo "Lockfile found. Running frozen sync..."
+        uv sync --frozen
+      else
+        echo "uv.lock not found! Generating one now..."
+        uv sync
+      fi
   artifacts:
     paths:
       - .venv/
-    expire_in: 1 hour  # Short-lived as it's only for this pipeline run
+      - uv.lock
+    expire_in: 1 hour
 
 build-job:
   stage: build
