@@ -378,3 +378,36 @@ body.dark-mode .config-table {
     box-shadow: none;
     border: 1px solid var(--hover-bg);
 }
+
+/* Code Copy buttons */
+.code-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start; /* Dots and title on the left */
+}
+
+.copy-button {
+    margin-left: auto; /* This shoves the button to the far right */
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #999;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    font-family: sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.2s ease;
+}
+
+.copy-button:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+}
+
+.copy-button.copied {
+    color: #27c93f;
+    border-color: #27c93f;
+    background: rgba(39, 201, 63, 0.1);
+}

@@ -50,4 +50,34 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     });
+
+    const codeBlocks = document.querySelectorAll('.code-container');
+    codeBlocks.forEach(container => {
+        const header = container.querySelector('.code-header');
+        const codeElement = container.querySelector('pre code');
+
+        if (header && codeElement) {
+            // Create the button
+            const copyBtn = document.createElement('button');
+            copyBtn.className = 'copy-button';
+            copyBtn.innerHTML = 'Copy';
+
+            // Add click functionality
+            copyBtn.addEventListener('click', () => {
+                const text = codeElement.innerText.trim();
+                navigator.clipboard.writeText(text).then(() => {
+                    // Feedback UI
+                    copyBtn.innerText = 'Copied!';
+                    copyBtn.classList.add('copied');
+
+                    setTimeout(() => {
+                        copyBtn.innerText = 'Copy';
+                        copyBtn.classList.remove('copied');
+                    }, 2000);
+                });
+            });
+
+            header.appendChild(copyBtn);
+        }
+    });
 });
