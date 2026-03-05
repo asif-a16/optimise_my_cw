@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!--<!DOCTYPE html>
 <html>
   <head>
     <meta charset="utf-8" />
@@ -18,4 +18,58 @@
       department.
     </p>
   </body>
+</html>-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Wiki</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js"></script>
+</head>
+<body>
+    <button id="theme-toggle" style="cursor:pointer; border:none; background:none; font-size: 1.2rem;">
+        🌓
+    </button>
+    <div class="container">
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>Wiki</h2>
+            </div>
+
+            <ul class="nav-links">
+                <li class="nav-group">
+                    <button class="dropdown-btn">
+                        <span class="label">API</span>
+                        <span class="arrow">▸</span>
+                    </button>
+                    <ul class="subtabs">
+                        <li><a href="#api-docs">Docs</a></li>
+                        <li><a href="#api-arch">Architecture</a></li>
+                        <li><a href="#api-bg">Background</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-group">
+                    <button class="dropdown-btn">
+                        <span class="label">Scientia</span>
+                        <span class="arrow">▸</span>
+                    </button>
+                    <ul class="subtabs">
+                        <li><a href="#sci-overview">Overview</a></li>
+                        <li><a href="#sci-data">Data Models</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="content">
+            <h1>Project Documentation</h1>
+            <p>Select a tab from the sidebar to begin.</p>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
 </html>
