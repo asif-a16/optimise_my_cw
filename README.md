@@ -33,6 +33,17 @@ To run the api locally, use
 > ```
 Or alternatively, you can run it using docker using the steps above
 
+## Testing
+A test suite is provided in the `tests/` folder. These can be run using
+> ```bash
+> uv run pytest
+> ```
+
+A linter is also provided, and can be run with
+> ```bash
+> uv run ruff check src/
+> ```
+
 ## Code Style
 ### Python
 Please adhere to the Python [PEP8 Style Guide](https://peps.python.org/pep-0008/).
