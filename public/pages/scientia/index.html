@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientia - Project Wiki</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/script.js"></script>
+    <script src="/components/sidebar.js"></script>
+    <script src="/components/theme-toggle.js"></script>
+</head>
+<body>
+    <theme-toggle></theme-toggle>
+    <div class="container">
+        <wiki-sidebar></wiki-sidebar>
+
+        <main class="content">
+            <h1>Scientia</h1>
+            <hr class="section-divider">
+
+            <section id="sci-overview" class="external-links-wrapper">
+                <h2 class="group-heading">Overview</h2>
+
+                <div class="doc-section">
+                    <h3>Background</h3>
+                    <p>
+                        <b>Scientia</b> is the backbone of our data ecosystem. It acts as a centralized repository designed to
+                        standardize how coursework metadata and academic requirements are stored and retrieved across all
+                        sub-services.
+                    </p>
+                    <p>
+                        Unlike the stateless API, Scientia maintains the "Source of Truth," ensuring that every analysis
+                        is performed against validated, up-to-date academic structures.
+                    </p>
+                </div>
+
+                <div class="doc-section">
+                    <h3>Quick Start</h3>
+                    <p>To pull the latest knowledge schema and spin up the database instance:</p>
+
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                            <span class="code-title">bash</span>
+                        </div>
+                        <pre><code>docker pull xiphiasxiphian/scientia:latest
+docker compose up -d scientia-db</code></pre>
+                    </div>
+
+                    <p>
+                        The internal management dashboard will then be live at:
+                        <a href="http://localhost:5432" target="_blank" class="tech-link">localhost:5432</a>
+                    </p>
+                </div>
+            </section>
+
+            <section id="sci-developers" class="doc-section-wrapper">
+                <h2 class="group-heading">For Developers</h2>
+
+                <div class="doc-section">
+                    <h3>Environment Setup</h3>
+                    <p>
+                        Scientia uses <code>uv</code> for environment management. Ensure you have your
+                        <code>.env</code> file configured with the correct database credentials before starting.
+                    </p>
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                            <span class="code-title">Setup</span>
+                        </div>
+                        <pre><code>uv sync
+cp .env.example .env</code></pre>
+                    </div>
+                </div>
+
+                <div class="doc-section">
+                    <h3>Migrations & Models</h3>
+                    <p>We use <b>Alembic</b> for database versioning. To apply the latest schema changes:</p>
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                            <span class="code-title">Alembic</span>
+                        </div>
+                        <pre><code>uv run alembic upgrade head</code></pre>
+                    </div>
+                </div>
+
+                <div class="doc-section">
+                    <h3>Quality Control</h3>
+                    <p>Strict type checking is enforced via <b>Mypy</b> alongside your standard linting suite.</p>
+
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                            <span class="code-title">Run Validation</span>
+                        </div>
+                        <pre><code>uv run mypy src/
+uv run ruff check src/
+uv run pytest tests/</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="external-links-wrapper">
+                <h2 class="group-heading">External Links</h2>
+
+                <div id="repo-link" class="doc-section">
+                    <h3>Source Code</h3>
+                    <p>Access the private repository and version history on GitHub.</p>
+                    <a href="https://github.com/xiphiasxiphian/scientia" class="action-link">GitHub Repository</a>
+                </div>
+
+                <div id="db-docs" class="doc-section">
+                    <h3>Schema Documentation</h3>
+                    <p>View the detailed Entity Relationship Diagram (ERD) and table definitions.</p>
+                    <a href="/docs/schema" class="action-link" style="background-color: var(--var2-colour);">View Schema Docs</a>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>
