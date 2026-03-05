@@ -1,3 +1,22 @@
+[project]
+name = "optimise-my-cw"
+version = "0.1.0"
+description = "Optimise My Coursework API"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]==0.128.0",
+    "pandas==2.3.3",
+    "httpx==0.28.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.0.2",
+    "pdoc==16.0.0",
+    "ruff",
+]
+
 [tool.pytest.ini_options]
 pythonpath = [
   "src"
@@ -28,6 +47,3 @@ keep-runtime-typing = true
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
-
-
-
