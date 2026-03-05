@@ -1,4 +1,4 @@
-All the following information can also be found on https://scientia.decesare.dev:8000
+All the following information can also be found on our main wiki page: https://scientia.decesare.dev:8000
 
 # For Users
 The api is deployed to http://cloud-vm-42-246.doc.ic.ac.uk.
