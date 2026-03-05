@@ -1,18 +1,29 @@
 # For Users
-The api is deployed to "http://cloud-vm-42-246".
-This can only be accessed from **within the DoC network**.
+The api is deployed to http://cloud-vm-42-246.doc.ic.ac.uk.
+This can only be accessed from **within the DoC network**. 
+
+If you are trying to access the API from outside DoC, use the mirror provided at https://scientia.decesare.dev:8000.
+However, be warned that this version might always be perfectly up to date.
 
 Alternatively, build and deploy the docker image yourself:
-> First ensure you are authenticated using
+
+To build a local version and run:
 > ```bash
-> docker login gitlab.doc.ic.ac.uk:4567
-> ```
-> Then run
-> ```bash
-> docker run -d --name optimise-cw -p 80:80 gitlab.doc.ic.ac.uk:4567/ac3822/optimise_my_cw:latest
+> docker build -t optimise:latest .
+> docker run -d -p 8000:80 optimise:latest
 > ```
 
+To run a prebuilt image: 
+> ```bash
+> docker run -d -p 8000:80 xiphiasxiphian/optimise-my-cw:latest
+> ```
+
+The service can now be found at `localhost:8000`, with the docs at `localhost:8000/docs`
+
 # For Developers
+## Dependencies
+To run this service, you will require to install `uv` from https://docs.astral.sh/uv/getting-started/installation/
+
 ## Running the API
 To run the api locally, use
 ```bash
