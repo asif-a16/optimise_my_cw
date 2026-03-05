@@ -32,4 +32,22 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     });
+
+    const accordionHeaders = document.querySelectorAll('.accordion-header');
+
+    accordionHeaders.forEach(header => {
+        header.addEventListener('click', () => {
+            const item = header.parentElement;
+
+            // Toggle active class
+            item.classList.toggle('active');
+
+            // Optional: Close other items when one opens
+            document.querySelectorAll('.accordion-item').forEach(otherItem => {
+                if (otherItem !== item) {
+                    otherItem.classList.remove('active');
+                }
+            });
+        });
+    });
 });

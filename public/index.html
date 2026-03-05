@@ -25,11 +25,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Project Wiki</title>
-    <link rel="stylesheet" href="styles.css">
-    <script src="script.js"></script>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/script.js"></script>
 </head>
 <body>
-    <button id="theme-toggle" style="cursor:pointer; border:none; background:none; font-size: 1.2rem;">
+    <button id="theme-toggle" style="position: fixed; top: 10px; right: 10px; cursor:pointer; border:none; background:none; font-size: 1.2rem; z-index: 1000;">
         🌓
     </button>
     <div class="container">
@@ -45,9 +45,9 @@
                         <span class="arrow">▸</span>
                     </button>
                     <ul class="subtabs">
-                        <li><a href="#api-docs">Docs</a></li>
-                        <li><a href="#api-arch">Architecture</a></li>
-                        <li><a href="#api-bg">Background</a></li>
+                        <li><a href="/pages/api/index.html#api-bg">Quick Start</a></li>
+                        <li><a href="/pages/api/index.html#endpoints-summary">Endpoints</a></li>
+                        <li><a href="/pages/api/index.html#api-docs">Docs</a></li>
                     </ul>
                 </li>
 
@@ -69,7 +69,5 @@
             <p>Select a tab from the sidebar to begin.</p>
         </main>
     </div>
-
-    <script src="script.js"></script>
 </body>
 </html>

@@ -1,8 +1,10 @@
+All the following information can also be found on https://scientia.decesare.dev:8000
+
 # For Users
 The api is deployed to http://cloud-vm-42-246.doc.ic.ac.uk.
 This can only be accessed from **within the DoC network**. 
 
-If you are trying to access the API from outside DoC, use the mirror provided at https://scientia.decesare.dev:8000.
+If you are trying to access the API from outside DoC, use the mirror provided at https://scientia.decesare.dev:8000/docs.
 However, be warned that this version might not always be perfectly up to date.
 
 For both of these options, the interactive docs page can be found at `/docs`
