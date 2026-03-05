@@ -1,82 +1,76 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const dropdownBtns = document.querySelectorAll('.dropdown-btn');
+document.addEventListener('click', (e) => {
+    // 1. Sidebar Dropdown Logic
+    const dropdownBtn = e.target.closest('.dropdown-btn');
+    if (dropdownBtn) {
+        const parent = dropdownBtn.parentElement;
 
-    const themeToggle = document.getElementById('theme-toggle');
+        // Close other groups
+        document.querySelectorAll('.nav-group').forEach(group => {
+            if (group !== parent) group.classList.remove('active');
+        });
+
+        // Toggle current group
+        parent.classList.toggle('active');
+        return; // Exit early
+    }
+
+    // 2. Accordion Logic
+    const accordionHeader = e.target.closest('.accordion-header');
+    if (accordionHeader) {
+        const item = accordionHeader.parentElement;
+
+        // Optional: Close other items
+        document.querySelectorAll('.accordion-item').forEach(otherItem => {
+            if (otherItem !== item) otherItem.classList.remove('active');
+        });
+
+        item.classList.toggle('active');
+        return;
+    }
+});
+
+// Theme Toggle and Code Copy logic (These need specific initialization)
+document.addEventListener('DOMContentLoaded', () => {
+    // 3. Theme Toggle Logic
+    // Note: We search for the tag <theme-toggle> since you removed the ID
+    const themeBtn = document.querySelector('theme-toggle');
     const body = document.body;
 
     const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') {
-        body.classList.add('dark-mode');
+    if (savedTheme === 'dark') body.classList.add('dark-mode');
+
+    if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            localStorage.setItem('theme', body.classList.contains('dark-mode') ? 'dark' : 'light');
+        });
     }
 
-    themeToggle.addEventListener('click', () => {
-        body.classList.toggle('dark-mode');
-
-        // Save preference
-        if (body.classList.contains('dark-mode')) {
-            localStorage.setItem('theme', 'dark');
-        } else {
-            localStorage.setItem('theme', 'light');
-        }
-    });
-
-    dropdownBtns.forEach(btn => {
-        btn.addEventListener('click', function() {
-            const parent = this.parentElement;
-
-            // Toggle the active class on the parent li
-            parent.classList.toggle('active');
-
-            document.querySelectorAll('.nav-group').forEach(group => {
-               if (group !== parent) group.classList.remove('active');
-            });
-        });
-    });
-
-    const accordionHeaders = document.querySelectorAll('.accordion-header');
-
-    accordionHeaders.forEach(header => {
-        header.addEventListener('click', () => {
-            const item = header.parentElement;
-
-            // Toggle active class
-            item.classList.toggle('active');
-
-            // Optional: Close other items when one opens
-            document.querySelectorAll('.accordion-item').forEach(otherItem => {
-                if (otherItem !== item) {
-                    otherItem.classList.remove('active');
-                }
-            });
-        });
-    });
-
+    // 4. Code Copy Logic
+    // We run this once on load. If you add code blocks dynamically later,
+    // we'd move this to a function.
     const codeBlocks = document.querySelectorAll('.code-container');
     codeBlocks.forEach(container => {
         const header = container.querySelector('.code-header');
         const codeElement = container.querySelector('pre code');
 
-        if (header && codeElement) {
-            // Create the button
+        if (header && codeElement && !header.querySelector('.copy-button')) {
             const copyBtn = document.createElement('button');
             copyBtn.className = 'copy-button';
             copyBtn.innerHTML = 'Copy';
 
-            // Add click functionality
-            copyBtn.addEventListener('click', () => {
+            copyBtn.addEventListener('click', (e) => {
+                e.stopPropagation(); // Don't trigger other clicks
                 const text = codeElement.innerText.trim();
                 navigator.clipboard.writeText(text).then(() => {
-                    // Feedback UI
                     copyBtn.innerText = 'Copied!';
                     copyBtn.classList.add('copied');
-
                     setTimeout(() => {
                         copyBtn.innerText = 'Copy';
                         copyBtn.classList.remove('copied');
                     }, 2000);
                 });
             });
-
             header.appendChild(copyBtn);
         }
     });

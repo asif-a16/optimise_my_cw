@@ -79,6 +79,17 @@ body {
 
 .nav-group.active .subtabs { max-height: 200px; }
 
+/* Sidebar Arrow Rotation Fix */
+.dropdown-btn .arrow {
+    display: inline-block;
+    transition: transform 0.3s ease;
+    transform-origin: center;
+}
+
+.nav-group.active .dropdown-btn .arrow {
+    transform: rotate(90deg);
+}
+
 .subtabs li a {
     display: block;
     padding: 8px 16px;

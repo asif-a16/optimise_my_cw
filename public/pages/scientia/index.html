@@ -24,35 +24,73 @@
                 <div class="doc-section">
                     <h3>Background</h3>
                     <p>
-                        <b>Scientia</b> is the backbone of our data ecosystem. It acts as a centralized repository designed to
-                        standardize how coursework metadata and academic requirements are stored and retrieved across all
-                        sub-services.
+                        <b>Scientia</b> is the LMS used by the Department of Computing. In order to demonstrate
+                        our API in practice, we have produced some sample integrations into Scientia.
                     </p>
                     <p>
-                        Unlike the stateless API, Scientia maintains the "Source of Truth," ensuring that every analysis
-                        is performed against validated, up-to-date academic structures.
+                        These uses of our API service all use dummy data to demonstrate what our service is capable of.
                     </p>
                 </div>
 
                 <div class="doc-section">
                     <h3>Quick Start</h3>
-                    <p>To pull the latest knowledge schema and spin up the database instance:</p>
+                    <p>
+                        The latest running version of Scientia can be found
+                        <a href="https://scientia.decesare.dev/" target="_blank" class="tech-link">here</a>, where
+                        you will be prompted with a login page.
+                    </p>
 
-                    <div class="code-container">
-                        <div class="code-header">
-                            <span class="dot red"></span>
-                            <span class="dot yellow"></span>
-                            <span class="dot green"></span>
-                            <span class="code-title">bash</span>
-                        </div>
-                        <pre><code>docker pull xiphiasxiphian/scientia:latest
-docker compose up -d scientia-db</code></pre>
+                    <p>You can access the application with the following development users:</p>
+
+                    <table class="config-table">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Role / Permission</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>hpotter</code>, <code>rweasley</code></td>
+                                <td>Students</td>
+                            </tr>
+                            <tr>
+                                <td><code>adumble</code></td>
+                                <td>Staff</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="alert-note">
+                        <strong>Note:</strong> Passwords are not checked in dev; any string is a valid password for the users above.
+                    </div>
+                </div>
+
+                <div id="sci-using" class="doc-section">
+                    <h3>Using Scientia</h3>
+
+                    <h4>Students</h4>
+                    <p>
+                        To access the demonstration, navigate to the <b>Module Selection</b> tab and scroll to the bottom to find the <b>"Optimise My Coursework"</b> button.
+                        (Note: On mobile devices, you can navigate directly to the <b>"My Choices"</b> tab).
+                    </p>
+                    <p>
+                        Once selected, a dialog box will appear. By default, this shows a workload distribution graph for your chosen modules. You can switch to the <b>Calendar View</b> to visualize your deadlines across the academic year.
+                    </p>
+                    <div class="alert-note">
+                        <strong>Tip:</strong> Use the configuration options to toggle between different scheduler strategies and customize your daily working hours.
                     </div>
 
+                    <h4>Teacher</h4>
                     <p>
-                        The internal management dashboard will then be live at:
-                        <a href="http://localhost:5432" target="_blank" class="tech-link">localhost:5432</a>
+                        If you are logged in as a teacher, navigate to the <b>"Optimise My CW"</b> tab to view coursework distribution insights. The interface is broken down into three primary sections:
                     </p>
+                    <ul class="style-list">
+                        <li><b>Deadlines:</b> Identifies specific deadline clashes and provides a severity rating for each.</li>
+                        <li><b>Overlaps:</b> Outlines instances where coursework durations conflict, including severity metrics.</li>
+                        <li><b>Module Selection:</b> Allows you to simulate different module combinations to observe how they impact the overall workload distribution.</li>
+                    </ul>
+
                 </div>
             </section>
 
@@ -62,66 +100,112 @@ docker compose up -d scientia-db</code></pre>
                 <div class="doc-section">
                     <h3>Environment Setup</h3>
                     <p>
-                        Scientia uses <code>uv</code> for environment management. Ensure you have your
-                        <code>.env</code> file configured with the correct database credentials before starting.
+                        Scientia requires docker to run. If you don't already, please install docker from
+                        <a href="https://docs.docker.com/engine/install/" target="_blank" class="tech-link">their website</a>.
                     </p>
-                    <div class="code-container">
-                        <div class="code-header">
-                            <span class="dot red"></span>
-                            <span class="dot yellow"></span>
-                            <span class="dot green"></span>
-                            <span class="code-title">Setup</span>
+                    <p>
+                        Also, having node.js and yarn installed, will help with development.
+                        To do this, install node.js from
+                        <a href="https://nodejs.org/en/download" target="_blank" class="tech-link">here</a> and then install
+                        yarn using:
+                        <div class="code-container">
+                            <div class="code-header">
+                                <span class="dot red"></span>
+                                <span class="dot yellow"></span>
+                                <span class="dot green"></span>
+                                <span class="code-title">terminal</span>
+                            </div>
+                            <pre><code>npm install --global yarn</code></pre>
                         </div>
-                        <pre><code>uv sync
-cp .env.example .env</code></pre>
-                    </div>
+                    </p>
                 </div>
 
                 <div class="doc-section">
-                    <h3>Migrations & Models</h3>
-                    <p>We use <b>Alembic</b> for database versioning. To apply the latest schema changes:</p>
+                    <h3>Running Scientia</h3>
+                    <p>
+                        As Scientia is a large and complex application, a docker compose file is provided to make
+                        running the application simpler. There is the option to either run the full stack,
+                        allowing development on both the frontend and backend, or just running the frontend.
+                    </p>
+                    <p>
+                        In both cases, once run Scientia will be available at
+                        <a href="http://localhost:8000" target="_blank" class="tech-link">localhost:8000</a>
+                    </p>
+
+                    <h4>Full Stack</h4>
+                    <p>First, clone all the requires repositories</p>
                     <div class="code-container">
                         <div class="code-header">
                             <span class="dot red"></span>
                             <span class="dot yellow"></span>
                             <span class="dot green"></span>
-                            <span class="code-title">Alembic</span>
+                            <span class="code-title">terminal</span>
                         </div>
-                        <pre><code>uv run alembic upgrade head</code></pre>
+                        <pre><code>git clone git@gitlab.doc.ic.ac.uk:g256002104/scientia.git
+git clone git@gitlab.doc.ic.ac.uk:g256002104/scientia-api.git
+git clone git@gitlab.doc.ic.ac.uk:g256002104/optimise-my-cw.git</code></pre>
+                    </div>
+
+                    <p>Next, navigate into the <code>/scientia</code> directory and run the following
+                    commands to start up the local development server and populate the databases</p>
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                            <span class="code-title">terminal</span>
+                        </div>
+                        <pre><code>./scripts/run-dev.sh
+./scripts/load-dev-data.sh 2526</code></pre>
+                    </div>
+
+                    <h4>Frontend Only</h4>
+                    <p>Run the following commands to only run the frontend</p>
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                            <span class="code-title">terminal</span>
+                        </div>
+                        <pre><code>git clone git@gitlab.doc.ic.ac.uk:g256002104/scientia.git
+cd ./scientia
+docker compose -f dev.docker-compose-frontend-only.yml up -d
+./scripts/load-dev-data.sh 2526</code></pre>
                     </div>
                 </div>
 
                 <div class="doc-section">
                     <h3>Quality Control</h3>
-                    <p>Strict type checking is enforced via <b>Mypy</b> alongside your standard linting suite.</p>
+                    <p>To maintain high code standards and consistency, we enforce the following three checks:</p>
+
+                    <ul class="style-list">
+                        <li><strong>Type Checking:</strong> Performed via <code>yarn tsc</code> to ensure strictly typed components and data structures.</li>
+                        <li><strong>Linting:</strong> Enforced with <code>yarn prettier -c src/**/*</code> to maintain a unified code style across the project.</li>
+                        <li><strong>Testing:</strong> Logic verification and component integrity are validated using <code>yarn test</code>.</li>
+                    </ul>
 
                     <div class="code-container">
                         <div class="code-header">
                             <span class="dot red"></span>
                             <span class="dot yellow"></span>
                             <span class="dot green"></span>
-                            <span class="code-title">Run Validation</span>
+                            <span class="code-title">Terminal</span>
                         </div>
-                        <pre><code>uv run mypy src/
-uv run ruff check src/
-uv run pytest tests/</code></pre>
+                        <pre><code># Run all quality checks
+yarn tsc
+yarn prettier -c src/**/*
+yarn test</code></pre>
                     </div>
                 </div>
-            </section>
 
-            <section class="external-links-wrapper">
+            <section id="sci-links" class="external-links-wrapper">
                 <h2 class="group-heading">External Links</h2>
 
                 <div id="repo-link" class="doc-section">
-                    <h3>Source Code</h3>
-                    <p>Access the private repository and version history on GitHub.</p>
-                    <a href="https://github.com/xiphiasxiphian/scientia" class="action-link">GitHub Repository</a>
-                </div>
-
-                <div id="db-docs" class="doc-section">
-                    <h3>Schema Documentation</h3>
-                    <p>View the detailed Entity Relationship Diagram (ERD) and table definitions.</p>
-                    <a href="/docs/schema" class="action-link" style="background-color: var(--var2-colour);">View Schema Docs</a>
+                    <h3>Live Deployment</h3>
+                    <p>Access the current running version of Scientia</p>
+                    <a href="https://scientia.decesare.dev/" class="action-link">Scientia</a>
                 </div>
             </section>
         </main>

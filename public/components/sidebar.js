@@ -27,7 +27,10 @@ class WikiSidebar extends HTMLElement {
                       </button>
                       <ul class="subtabs">
                           <li><a href="/pages/scientia/index.html#sci-overview">Overview</a></li>
+                          <li><a href="/pages/scientia/index.html#sci-using">Using Scientia</a></li>
                           <li><a href="/pages/scientia/index.html#sci-developers">For Developers</a></li>
+                          <li><a href="/pages/scientia/index.html#sci-links">Links</a></li>
+
                       </ul>
                   </li>
               </ul>

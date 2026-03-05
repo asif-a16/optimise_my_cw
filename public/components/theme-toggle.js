@@ -7,4 +7,4 @@ class ThemeToggle extends HTMLElement {
         `;
     }
 }
-customElements.define('theme-toggle', WikiSidebar);
+customElements.define('theme-toggle', ThemeToggle);
