@@ -26,8 +26,8 @@ class WikiSidebar extends HTMLElement {
                           <span class="arrow">▸</span>
                       </button>
                       <ul class="subtabs">
-                          <li><a href="#sci-overview">Overview</a></li>
-                          <li><a href="#sci-data">Data Models</a></li>
+                          <li><a href="/pages/scientia/index.html#sci-overview">Overview</a></li>
+                          <li><a href="/pages/scientia/index.html#sci-developers">For Developers</a></li>
                       </ul>
                   </li>
               </ul>
