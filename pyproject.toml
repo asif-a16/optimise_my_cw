@@ -1,7 +1,7 @@
 [project]
 name = "optimise-my-cw"
 version = "0.1.0"
-description = "FastAPI project managed by uv"
+description = "Optimise My Coursework API"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
