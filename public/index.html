@@ -1,21 +1,23 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <h1>Documentation</h1>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Wiki</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/script.js"></script>
+    <script src="/components/sidebar.js"></script>
+    <script src="/components/theme-toggle.js"></script>
+</head>
+<body>
+    <theme-toggle></theme-toggle>
     <div class="container">
-      <a href="./generated/index.html">Python Backend Documentation (pdoc)</a>
-      <a href="http://cloud-vm-42-246.doc.ic.ac.uk/docs"
-        >External API Documentation (Swagger)</a
-      >
+        <wiki-sidebar></wiki-sidebar>
+
+        <main class="content">
+            <h1>Project Documentation</h1>
+            <p>Select a tab from the sidebar to begin.</p>
+        </main>
     </div>
-    <p class="note">
-      <b>Note</b>: you must be within the DoC network to access the API
-      documentation. Connect via a VPN, SSH tunneling, or travel to the
-      department.
-    </p>
-  </body>
+</body>
 </html>

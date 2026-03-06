@@ -4,47 +4,421 @@
     --var1-colour: #1C5D99;
     --var2-colour: #639FAB;
     --var3-colour: #BBCDE5;
+    --bg-color: #f8fafd;
+    --sidebar-bg: #f0f4f9;
+    --text-main: #1f1f1f;
+    --text-sub: #444746;
+    --hover-bg: #e1e5ea;
+    --active-blue: #0b57d0;
+    --sidebar-width: 260px;
+}
+
+body.dark-mode {
+    --bg-color: #0f1114;
+    --sidebar-bg: #1e1f20;
+    --text-main: #e3e3e3;
+    --text-sub: #c4c7c5;
+    --hover-bg: #333537;
+    --active-blue: #a8c7fa;
 }
 
 body {
-    font-family: Arial;
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-ul {
+/* Layout */
+.container { display: flex; }
+
+.content {
+    margin-left: var(--sidebar-width);
+    padding: 60px 80px;
+    flex: 1;
+    max-width: 900px;
+}
+
+/* Sidebar (same as your root) */
+.sidebar {
+    width: var(--sidebar-width);
+    height: 100vh;
+    background-color: var(--sidebar-bg);
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    box-sizing: border-box;
+}
+
+.nav-links { list-style: none; padding: 0; }
+
+.dropdown-btn {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 12px 16px;
+    text-align: left;
+    color: var(--text-main);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 24px;
+}
+
+.subtabs {
     list-style: none;
+    padding: 0;
+    margin-left: 12px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out;
 }
 
-div.container {
+.nav-group.active .subtabs { max-height: 200px; }
+
+/* Sidebar Arrow Rotation Fix */
+.dropdown-btn .arrow {
+    display: inline-block;
+    transition: transform 0.3s ease;
+    transform-origin: center;
+}
+
+.nav-group.active .dropdown-btn .arrow {
+    transform: rotate(90deg);
+}
+
+.subtabs li a {
+    display: block;
+    padding: 8px 16px;
+    text-decoration: none;
+    color: var(--text-sub);
+    font-size: 14px;
+    border-radius: 20px;
+}
+
+.subtabs li a:hover { background-color: var(--hover-bg); }
+
+/* New Section Styles */
+.group-heading {
+    color: var(--var1-colour);
+    border-bottom: 2px solid var(--var3-colour);
+    padding-bottom: 8px;
+    margin-top: 40px;
+}
+
+.doc-section {
+    margin: 24px 0;
+    padding: 20px;
+    background: var(--sidebar-bg);
+    border-radius: 12px;
+}
+
+.action-link {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: var(--active-blue);
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 500;
+    margin-top: 10px;
+    transition: opacity 0.2s;
+}
+
+.action-link:hover {
+    opacity: 0.8;
+}
+
+.section-divider {
+    border: 0;
+    height: 1px;
+    background: var(--hover-bg);
+    margin: 40px 0;
+}
+
+/* Inline Code (for small snippets in text) */
+code {
+    font-family: 'Consolas', 'Monaco', monospace;
+    background-color: var(--hover-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+    color: var(--var1-colour);
+}
+
+/* Terminal Code Block */
+.code-container {
+    background-color: #1e1e1e; /* Standard terminal dark */
+    border-radius: 8px;
+    margin: 20px 0;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.code-header {
+    background-color: #323232;
+    padding: 10px 16px;
     display: flex;
     align-items: center;
+    gap: 8px;
 }
 
-a {
-    all: unset;
-    border-radius: 5px;
-    border: 1px solid black;
+.code-header .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.dot.red { background-color: #ff5f56; }
+.dot.yellow { background-color: #ffbd2e; }
+.dot.green { background-color: #27c93f; }
+
+.code-title {
+    color: #999;
+    font-size: 12px;
+    font-family: sans-serif;
+    margin-left: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+pre {
+    margin: 0;
     padding: 20px;
-    margin: 10px;
-    color: var(--light-colour);
-    background-color: var(--var1-colour);
+    overflow-x: auto;
+}
+
+pre code {
+    background: none;
+    padding: 0;
+    color: #d4d4d4; /* Off-white for terminal text */
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Styled Tech Link */
+.tech-link {
+    color: var(--active-blue);
+    text-decoration: none;
+    font-family: 'Consolas', monospace;
+    font-weight: 600;
+    border-bottom: 1px dashed var(--active-blue);
+    transition: all 0.2s ease;
+}
+
+.tech-link:hover {
+    background-color: var(--active-blue);
+    color: white;
+    border-bottom: 1px solid var(--active-blue);
+    border-radius: 4px;
+    padding: 0 4px;
+}
+
+/* Accordion Container */
+.accordion {
+    margin-top: 20px;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.accordion-item {
+    border-bottom: 1px solid var(--hover-bg);
+    background-color: var(--sidebar-bg);
+}
+
+.accordion-header {
+    width: 100%;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    background: none;
+    border: none;
     cursor: pointer;
-    transition: 0.2s ease-in-out;
+    text-align: left;
+    transition: background 0.2s;
 }
 
-a:hover {
-    transform: scale(1.05);
-    background-color: var(--var2-colour);
+.accordion-header:hover {
+    background-color: var(--hover-bg);
 }
 
-h1 {
-    background-color: var(--var2-colour);
-    text-align: center;
-    padding: 10px;
-    color: var(--light-colour);
+/* Method Badges */
+.method-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 6px;
+    margin-right: 15px;
+    color: white;
 }
 
-p.note {
-    border: 1px solid red;
-    padding: 10px;
+.method-badge.post { background-color: #49cc90; }
+.method-badge.get { background-color: #61affe; }
+
+.endpoint-path {
+    flex: 1;
+    font-family: 'Consolas', monospace;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.accordion-arrow {
+    font-size: 10px;
+    color: var(--text-sub);
+    transition: transform 0.3s;
+}
+
+/* Content Area */
+.accordion-content {
+    max-height: 0;
+    overflow: hidden;
+    padding: 0 20px;
+    transition: max-height 0.3s ease-out, padding 0.3s ease;
+    background-color: var(--bg-color);
+}
+
+.accordion-item.active .accordion-content {
+    max-height: 500px; /* Adjust based on content */
+    padding: 20px;
+}
+
+.accordion-item.active .accordion-arrow {
+    transform: rotate(180deg);
+}
+
+.alert-note {
+    font-size: 12px;
+    color: var(--var1-colour);
+    background: var(--var3-colour);
+    padding: 4px 10px;
+    border-radius: 4px;
     display: inline-block;
+    margin-bottom: 10px;
+}
+
+/* Configuration Tables */
+.config-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0 25px 0;
+    font-size: 14px;
+    background-color: var(--sidebar-bg);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.config-table th {
+    text-align: left;
+    padding: 12px 15px;
+    background-color: var(--hover-bg);
+    color: var(--text-sub);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+}
+
+.config-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--hover-bg);
+    color: var(--text-main);
+}
+
+.config-table tr:last-child td {
+    border-bottom: none;
+}
+
+.config-table code {
+    color: var(--active-blue);
+    background: none;
+    padding: 0;
+    font-weight: 600;
+}
+
+/* Try it out Button */
+.try-it-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background-color: #2da44e; /* Success Green */
+    color: white !important;
+    text-decoration: none;
+    border-radius: 24px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+.try-it-btn:hover {
+    background-color: #2c974b;
+    transform: translateY(-2px);
+}
+
+.external-icon {
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+/* Dark mode specific table tweak */
+body.dark-mode .config-table {
+    background-color: rgba(255, 255, 255, 0.03);
+}
+
+.style-list {
+    padding-left: 20px;
+    margin: 15px 0;
+}
+
+.style-list li {
+    margin-bottom: 10px;
+    color: var(--text-main);
+    line-height: 1.6;
+}
+
+.style-list strong {
+    color: var(--var1-colour);
+}
+
+/* Ensure the accordion inside the doc-section looks integrated */
+.doc-section .accordion {
+    margin-top: 15px;
+    box-shadow: none;
+    border: 1px solid var(--hover-bg);
+}
+
+/* Code Copy buttons */
+.code-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start; /* Dots and title on the left */
+}
+
+.copy-button {
+    margin-left: auto; /* This shoves the button to the far right */
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #999;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    font-family: sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.2s ease;
+}
+
+.copy-button:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+}
+
+.copy-button.copied {
+    color: #27c93f;
+    border-color: #27c93f;
+    background: rgba(39, 201, 63, 0.1);
 }
