@@ -1,73 +1,84 @@
+/*
+  Its been a while since I wrote any actual pure javascript
+  so this is a little all over the place, but its just for the documentation
+  so isnt the end of the world.
+*/
+
+const CLASSES = {
+    DROPDOWN_BTN: '.dropdown-btn',
+    NAV_GROUP: '.nav-group',
+    ACCORDION_HEADER: '.accordion-header',
+    ACCORDION_ITEM: '.accordion-item',
+    CODE_CONTAINER: '.code-container',
+    CODE_HEADER: '.code-header',
+    CODE_PRE: 'pre code',
+    COPY_BTN: 'copy-button',
+    COPY_BTN_COPIED: 'copied',
+    ACTIVE: 'active',
+    DARK_MODE: 'dark-mode'
+};
+
 document.addEventListener('click', (e) => {
-    // 1. Sidebar Dropdown Logic
-    const dropdownBtn = e.target.closest('.dropdown-btn');
+    // Sidebar
+    const dropdownBtn = e.target.closest(CLASSES.DROPDOWN_BTN);
     if (dropdownBtn) {
         const parent = dropdownBtn.parentElement;
 
-        // Close other groups
-        document.querySelectorAll('.nav-group').forEach(group => {
-            if (group !== parent) group.classList.remove('active');
+        document.querySelectorAll(CLASSES.NAV_GROUP).forEach(group => {
+            if (group !== parent) group.classList.remove(CLASSES.ACTIVE);
         });
 
-        // Toggle current group
-        parent.classList.toggle('active');
-        return; // Exit early
+        parent.classList.toggle(CLASSES.ACTIVE);
+        return;
     }
 
-    // 2. Accordion Logic
-    const accordionHeader = e.target.closest('.accordion-header');
+    // Accordion management
+    const accordionHeader = e.target.closest(CLASSES.ACCORDION_HEADER);
     if (accordionHeader) {
         const item = accordionHeader.parentElement;
 
-        // Optional: Close other items
-        document.querySelectorAll('.accordion-item').forEach(otherItem => {
-            if (otherItem !== item) otherItem.classList.remove('active');
+        document.querySelectorAll(CLASSES.ACCORDION_ITEM).forEach(otherItem => {
+            if (otherItem !== item) otherItem.classList.remove(CLASSES.ACTIVE);
         });
 
-        item.classList.toggle('active');
+        item.classList.toggle(CLASSES.ACTIVE);
         return;
     }
 });
 
-// Theme Toggle and Code Copy logic (These need specific initialization)
 document.addEventListener('DOMContentLoaded', () => {
-    // 3. Theme Toggle Logic
-    // Note: We search for the tag <theme-toggle> since you removed the ID
     const themeBtn = document.querySelector('theme-toggle');
     const body = document.body;
 
     const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') body.classList.add('dark-mode');
+    if (savedTheme === 'dark') body.classList.add(CLASSES.DARK_MODE);
 
     if (themeBtn) {
         themeBtn.addEventListener('click', () => {
-            body.classList.toggle('dark-mode');
-            localStorage.setItem('theme', body.classList.contains('dark-mode') ? 'dark' : 'light');
+            body.classList.toggle(CLASSES.DARK_MODE);
+            localStorage.setItem('theme', body.classList.contains(CLASSES.DARK_MODE) ? 'dark' : 'light');
         });
     }
 
-    // 4. Code Copy Logic
-    // We run this once on load. If you add code blocks dynamically later,
-    // we'd move this to a function.
-    const codeBlocks = document.querySelectorAll('.code-container');
+    const codeBlocks = document.querySelectorAll(CLASSES.CODE_CONTAINER);
     codeBlocks.forEach(container => {
-        const header = container.querySelector('.code-header');
-        const codeElement = container.querySelector('pre code');
+        const header = container.querySelector(CLASSES.CODE_HEADER);
+        const codeElement = container.querySelector(CLASSES.CODE_PRE);
 
-        if (header && codeElement && !header.querySelector('.copy-button')) {
+        if (header && codeElement && !header.querySelector(`.${CLASSES.COPY_BTN}`)) {
             const copyBtn = document.createElement('button');
-            copyBtn.className = 'copy-button';
+            copyBtn.className = CLASSES.COPY_BTN;
             copyBtn.innerHTML = 'Copy';
 
             copyBtn.addEventListener('click', (e) => {
-                e.stopPropagation(); // Don't trigger other clicks
+                e.stopPropagation();
                 const text = codeElement.innerText.trim();
                 navigator.clipboard.writeText(text).then(() => {
                     copyBtn.innerText = 'Copied!';
-                    copyBtn.classList.add('copied');
+                    copyBtn.classList.add(CLASSES.COPY_BTN_COPIED);
                     setTimeout(() => {
                         copyBtn.innerText = 'Copy';
-                        copyBtn.classList.remove('copied');
+                        copyBtn.classList.remove(CLASSES.COPY_BTN_COPIED);
                     }, 2000);
                 });
             });
